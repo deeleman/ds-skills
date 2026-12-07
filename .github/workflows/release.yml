@@ -30,7 +30,8 @@ jobs:
         uses: changesets/action@v1
         with:
           version: npm run version
-          publish: npx changeset tag
+          # Tags the release and pushes the tag; nothing is published to npm.
+          publish: npm run release
           commit: "chore: version skills"
           title: "chore: version skills"
         env:
