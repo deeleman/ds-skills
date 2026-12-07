@@ -28,6 +28,7 @@
     "references": ["project-context.md"]
   },
   "ds-foundations": {
+    "scripts": ["validate.mjs"],
     "references": ["project-context.md"]
   }
 }

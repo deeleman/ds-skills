@@ -15,16 +15,19 @@ Take the project from where it is to a complete set of **Foundations**, by runni
 | 4 | `/ds-catalogue` → catalogue | `/ds-catalogue` → catalogue |
 | 5 | `/ds-components` (optional) | `/ds-components` (optional) |
 
-`/ds-voice` is optional and rides with `/ds-branding`, which offers it while the brand sources are at hand.
+`/ds-voice` is optional and rides with `/ds-branding`, which offers it while the brand sources are at hand. It is never a step of its own.
 
-**Running a step:** invoke the skill by name. Where skills cannot be invoked, read the skill's `SKILL.md` in the sibling folder (`../ds-audit/SKILL.md` and so on) and follow it. A step skill ends by naming its own next step; here the checkpoint decides what comes next instead.
+**Running a step:** invoke the skill by name. Where skills cannot be invoked, read the skill's `SKILL.md` in the sibling folder (`../ds-audit/SKILL.md` and so on) and follow it. Inside the sequence, two parts of a step skill change:
 
-The project context format is in [references/project-context.md](references/project-context.md); read it before step 1.
+- **Its offers to run another skill** (`/ds-generate` offering `/ds-audit`, `/ds-components` offering `/ds-generate`, `/ds-voice` offering to rebuild the catalogue): decline them, since the sequence covers them, and report the missing input at the checkpoint. The one exception is `/ds-branding`'s offer of `/ds-voice`.
+- **Its closing summary and next step:** keep the summary for the checkpoint, and leave the next step to the checkpoint.
+
+Scripts live in this skill's `scripts/` folder and need Node 22.18 or later. The project context format is in [references/project-context.md](references/project-context.md); read it before step 1.
 
 ## 1. Take stock
 
 1. Check `node --version` is 22.18 or later. If it is older, tell the user every step's scripts need it and stop.
-2. Read the context block in `AGENTS.md`, then find what earlier runs left, at the paths the block gives or else the defaults:
+2. Read the context block in `AGENTS.md`, then find what earlier runs left, at the paths the block gives or else the defaults. Without `DESIGN_SYSTEM_FOLDER`, tokens, catalogue and components are to do.
 
    | Step | Done when |
    | --- | --- |
@@ -32,13 +35,16 @@ The project context format is in [references/project-context.md](references/proj
    | Visual identity | `IDENTITY_AUDIT.md` has a `ds-skills:visual-identity` section |
    | Voice & tone | `IDENTITY_AUDIT.md` has a `ds-skills:voice-and-tone` section |
    | Design Audit | `DESIGN_AUDIT.md` exists |
-   | Tokens | `<TOKENS_PATH>/index.ts` exists |
+   | Tokens | `<TOKENS_PATH>/index.ts` exists, `src/theme/` holds the runtime and `src/theme/tokens.css` (web) or `src/theme/index.native.ts` (React Native), and `node <this skill>/scripts/validate.mjs <tokens entry> --brand <brand entry>` passes; files present but failing these is **incomplete** |
    | Catalogue | `<CATALOGUE_PATH>/index.html` exists, with `<meta name="generator" content="ds-skills build-catalogue">` |
    | Components | `<DESIGN_SYSTEM_FOLDER>/src/components/shared/keys.ts` exists |
 
-   A done step is **stale** when what it was built from changed after it: tokens older than any audit, a catalogue older than the tokens or the Identity Audit, components older than the tokens (compare modification times).
-3. Settle the **starting point**: existing codebase when there is a Code Audit, or the workspace has UI source code (`.tsx`, `.jsx`, `.css`, `.scss` and similar outside `node_modules`, build output and the Design System Folder); greenfield when there is a Design Audit, or no UI code. With both audits present, ask which one `/ds-generate` should build from.
-4. Show the user the plan: the sequence for the starting point, each step marked **done**, **stale** or **to do**, with the step to start from (the first stale or to-do step). Ask them to confirm the starting point and where to start: the recommendation, an earlier step to redo, or a single step.
+3. Mark a done step **stale** when what it was built from changed after it:
+   - **Tokens:** the Code Audit or Design Audit is newer than the newest file under `TOKENS_PATH` and `src/brands/`, or the Visual identity section's "Written by /ds-branding on" date is later than that file's date. Voice & tone changes never make tokens stale.
+   - **Catalogue:** the tokens or `IDENTITY_AUDIT.md` are newer than its `index.html`.
+   - **Components:** the tokens are newer than `keys.ts`.
+4. Settle the **starting point**: an audit decides first (a Code Audit means existing codebase, a Design Audit greenfield); without either, UI source code decides (`.tsx`, `.jsx`, `.css`, `.scss` and similar outside `node_modules`, build output and the Design System Folder means existing codebase, none means greenfield). When both audits exist, ask.
+5. Show the user the plan: the sequence for the starting point, each step marked **done**, **stale**, **incomplete** or **to do**, with Voice & tone as an optional line under `/ds-branding`. A to-do step before a done one is **skipped (later steps built without it)**. Recommend starting from the first stale or incomplete step, else the first to-do step after the last done one. Ask the user to confirm the starting point and where to start: the recommendation, an earlier step to redo, or one single step.
 
 Done when the user has confirmed the starting point and the first step.
 
@@ -46,22 +52,25 @@ Done when the user has confirmed the starting point and the first step.
 
 For each step from the confirmed one onwards:
 
-1. Run the step's skill in full. Skip a done, fresh step unless the user asked to redo it.
-2. **Checkpoint.** When the skill finishes, tell the user in a few lines what it wrote (files and context block keys) and the decisions that shape later steps (Target Platforms, Theme Modes, the Brand Palette). Then ask: continue to the next step (named), redo this one, or stop here. Stopping is safe: running `/ds-foundations` again resumes from step 1 of this skill, which finds what is done.
-3. Before `/ds-components`, ask whether to install primitive components now (recommended for a product with React or React Native UI code), or leave it for later.
+1. Check the step again as in step 1 (an earlier step may have just made it stale). Skip it when it is done and fresh, unless the user asked to redo it.
+2. Run the step's skill in full.
+3. **Checkpoint.** Give the skill's own summary, then the decisions that shape later steps (Target Platforms, Theme Modes, the Brand Palette) and any input a step skill was missing. Ask: continue to the next step (named), redo this one, or stop here. After `/ds-catalogue`, the next step is `/ds-components`: recommend it for a product with React or React Native UI code, and offer to leave it for later. Stopping is safe: running `/ds-foundations` again takes stock and resumes.
+
+When the user chose one single step, run it, give its checkpoint, and go to Hand over.
 
 When a step cannot finish (validation that will not pass, a source the user has to fetch), stop the sequence there, say what is missing, and say that `/ds-foundations` resumes from that step.
 
-Done when every step of the sequence is done or the user chose to stop or skip it.
+Done when every step of the sequence is done, or the user chose to stop or skip it.
 
 ## 3. Hand over
 
-1. Check the context block now holds every key the steps set, and that `CLAUDE.md` imports `@AGENTS.md`.
+1. Check the context block holds the keys the finished steps set, and that `CLAUDE.md` imports `@AGENTS.md`. Report any that are missing, with the skill that sets each.
 2. Summarise the Foundations in one table: each step, its output, and its state (done, skipped, stopped).
 3. Tell the user how to keep them current, running single skills from now on:
 
    | When | Run |
    | --- | --- |
+   | The UI code changes a lot | `/ds-audit`, then `/ds-generate` |
    | The brand changes | `/ds-branding`, then `/ds-generate` and `/ds-catalogue` |
    | The writing guidance or copy changes | `/ds-voice` |
    | Tokens are edited by hand | `tokens:check` and `tokens:build`, then `/ds-catalogue` |
