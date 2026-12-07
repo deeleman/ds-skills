@@ -18,13 +18,14 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { isMain } from "./cli.mjs";
 import { parseColor } from "./color.mjs";
-import { isReference, loadTokenSet, MODES, resolveReference, reversedPath, targetTier, walkLeaves } from "./tokens.mjs";
+import { darkPath, isReference, loadTokenSet, MODES, resolveReference, targetTier, walkLeaves } from "./tokens.mjs";
 
 // DTCG $type for each primitive group; references inherit their target's type.
 const GROUP_TYPES = {
   color: "color",
   space: "dimension",
   size: "dimension",
+  breakpoint: "dimension",
   radius: "dimension",
   borderWidth: "dimension",
   fontSize: "dimension",
@@ -36,6 +37,7 @@ const GROUP_TYPES = {
   easing: "cubicBezier",
   opacity: "number",
   zIndex: "number",
+  shadow: "shadow",
 };
 
 const round = (value) => Math.round(value * 10000) / 10000;
@@ -47,8 +49,38 @@ function colorValue(raw, alpha = 1) {
   return { colorSpace: "srgb", components: [round(color.r), round(color.g), round(color.b)], alpha: round(color.a * alpha), hex };
 }
 
+// Splits a CSS box-shadow into DTCG shadow layers. Returns null when a layer
+// cannot be read, so the caller can keep the raw string instead.
+function shadowValue(css) {
+  const layers = [];
+  let depth = 0;
+  let current = "";
+  for (const character of css) {
+    if (character === "(") depth++;
+    if (character === ")") depth--;
+    if (character === "," && depth === 0) {
+      layers.push(current);
+      current = "";
+    } else current += character;
+  }
+  layers.push(current);
+  const parsed = layers.map((layer) => {
+    const parts = layer.trim().match(/(?:[a-z-]+\([^)]*\)|#[0-9a-fA-F]+|[^\s]+)/g) ?? [];
+    const inset = parts[0] === "inset";
+    const rest = inset ? parts.slice(1) : parts;
+    const colorPart = rest.find((part) => parseColor(part));
+    const lengths = rest.filter((part) => part !== colorPart).map(dimensionValue);
+    if (!colorPart || lengths.length < 2 || lengths.some((length) => !length)) return null;
+    const [offsetX, offsetY, blur = { value: 0, unit: "px" }, spread = { value: 0, unit: "px" }] = lengths;
+    return { color: colorValue(colorPart), offsetX, offsetY, blur, spread, ...(inset && { inset: true }) };
+  });
+  if (parsed.some((layer) => layer === null)) return null;
+  return parsed.length === 1 ? parsed[0] : parsed;
+}
+
 function dimensionValue(raw) {
   if (typeof raw === "number") return { value: raw, unit: "px" };
+  if (raw === "0") return { value: 0, unit: "px" };
   const match = String(raw).match(/^(-?\d*\.?\d+)(px|rem)$/);
   return match ? { value: Number(match[1]), unit: match[2] } : null;
 }
@@ -68,6 +100,13 @@ function primitiveToken(type, raw) {
     }
     case "duration":
       return { $type: type, $value: typeof raw === "number" ? { value: raw, unit: "ms" } : raw };
+    case "shadow": {
+      const value = shadowValue(raw.web);
+      const native = { "ds-skills": { native: raw.native } };
+      return value
+        ? { $type: type, $value: value, $extensions: native }
+        : { $value: raw.web, $extensions: { "ds-skills": { native: raw.native, note: "box-shadow could not be read as DTCG shadow layers" } } };
+    }
     case "fontFamily":
     case "fontWeight":
     case "cubicBezier":
@@ -110,8 +149,8 @@ function brandFile(set, modes) {
 // that mode's brand group. References with alpha cannot be plain aliases in
 // DTCG, so they are written as resolved colours with the source noted.
 function referenceToken(set, reference, mode) {
-  const { ref, dark, alpha } = typeof reference === "string" ? { ref: reference } : reference;
-  const path = mode === "dark" ? (dark ?? reversedPath(ref)) : ref;
+  const { alpha } = typeof reference === "string" ? {} : reference;
+  const path = darkPath(reference, mode);
   const target = targetTier(set, path) === "brand" ? `brand.${mode}.${path.slice("brand.".length)}` : path;
   if (alpha === undefined) return { $value: alias(target) };
   const resolved = resolveReference(set, reference, mode);

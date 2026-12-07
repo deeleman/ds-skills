@@ -22,6 +22,12 @@ describe("resolveReference", () => {
     assert.equal(resolveReference(set, "color.white", "dark").value, "#000000");
   });
 
+  it("keeps translucent references dark in dark mode, so scrims stay black", () => {
+    const scrim = resolveReference(set, { ref: "color.black", alpha: 0.5 }, "dark");
+    assert.equal(scrim.value, "#000000");
+    assert.equal(scrim.alpha, 0.5);
+  });
+
   it("uses an Override's dark reference", () => {
     assert.equal(resolveReference(set, { ref: "color.white", dark: "color.gray.90" }, "dark").value, "#2F333A");
   });
@@ -49,7 +55,7 @@ describe("validate", () => {
     const result = validate(set);
     assert.deepEqual(result.errors, []);
     assert.ok(result.pairs.length > 0 && result.pairs.every((pair) => pair.pass));
-    assert.deepEqual(result.overrides.map((override) => override.token).sort(), ["semantic.bg.surface.raised", "semantic.overlay.scrim"]);
+    assert.deepEqual(result.overrides.map((override) => override.token), ["semantic.bg.surface.raised"]);
   });
 
   it("checks every pair in each requested Theme Mode", () => {

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Copied from shared/scripts/palette.mjs by scripts/sync-shared.mjs. Do not edit this copy: edit the source, then run `npm run sync-shared`.
+// Copied from shared/scripts/palette.mjs in ds-skills (github.com/deeleman/ds-skills). Do not edit this copy: change the source there.
 // Generates a 10-step colour family (steps 10..100, 10 lightest) from one seed
 // colour, and derives its dark-mode twin with the Reversed Palette rule:
 // the dark value of step N is the light value of step 110 - N.
@@ -8,12 +8,15 @@
 //   node palette.mjs ramp <colour> [--neutral]
 //   node palette.mjs ramp "#2F5D50"
 //   node palette.mjs ramp "#6B7280" --neutral
+//   node palette.mjs nearest <colour> <family.json> [<family.json> …]
 //
 // Prints JSON: { seed, hue, chroma, anchorStep, light: { "10": "#…", … }, dark: { … }, contrast, warnings }.
-// hue and chroma are the seed's OKLCH values, for checking families stay apart.
-// The seed is kept exactly at the step whose lightness is closest to it.
-// Every family is solved to meet CONTRAST_TARGETS; misses are listed in warnings.
+// hue and chroma are the seed's OKLCH values, for checking families stay apart
+// (hue is null for an achromatic seed). The seed is kept exactly at the step
+// whose lightness is closest to it. Steps 50, 60 and 100 are solved towards
+// CONTRAST_TARGETS; a target the seed leaves no room for is listed in warnings.
 
+import { readFileSync } from "node:fs";
 import { isMain } from "./cli.mjs";
 import { contrastRatio, deltaEOK, oklchToRgb, parseColor, rgbToOklch, toHex } from "./color.mjs";
 
@@ -39,6 +42,10 @@ const MARGIN = 0.05;
 // distance below which two neighbours are reported as nearly identical.
 const MIN_GAP = 0.04;
 const MIN_DISTINCT = 0.025;
+
+// The darkest step 100 may get when solving for text contrast: dark enough
+// for text, light enough to still read as a tinted fill rather than black.
+const MIN_DEEPEST = 0.18;
 
 // Guarantees every family meets, in both modes. With the Reversed Palette,
 // dark step 60 is light step 50 and dark step 10 is light step 100, so the
@@ -144,8 +151,14 @@ export function ramp(seed, { neutral = false } = {}) {
     const textPasses = (value) => iconsPass(value) && contrastRatio(rgb[50], at(100, value)) >= 4.5 + MARGIN;
     if (!textPasses(lightness[100])) {
       // Some mid-tone seeds cannot reach 4.5:1 even on black; secure 3:1 then.
+      // Never below MIN_DEEPEST: a near-black step 100 becomes the dark
+      // mode's weak fill and would vanish into the page.
+      // Icons (3:1) may go deeper when they must; text gives way first, and the
+      // warning tells /ds-generate to use step 40 for dark-mode text instead.
       const deepest =
-        lightestPassing(0.02, lightness[100], textPasses) ?? lightestPassing(0.02, lightness[100], iconsPass);
+        lightestPassing(MIN_DEEPEST, lightness[100], textPasses) ??
+        lightestPassing(MIN_DEEPEST, lightness[100], iconsPass) ??
+        lightestPassing(0.08, lightness[100], iconsPass);
       if (deepest !== null) place(100, deepest);
     }
   }
@@ -184,21 +197,45 @@ function contrastSummary(steps) {
   );
 }
 
+/**
+ * The step closest to a colour across families, as { family, step, value,
+ * distance } (OKLab distance). families maps a name to { 10: "#…", … }.
+ */
+export function nearest(colour, families) {
+  let best = null;
+  for (const [family, steps] of Object.entries(families)) {
+    for (const [step, value] of Object.entries(steps)) {
+      const distance = deltaEOK(colour, value);
+      if (!best || distance < best.distance) best = { family, step: Number(step), value, distance: Math.round(distance * 1000) / 1000 };
+    }
+  }
+  return best;
+}
+
+function usage(problem) {
+  if (problem) console.error(problem);
+  console.error("Usage: node palette.mjs ramp <colour> [--neutral]\n       node palette.mjs nearest <colour> <family.json> [<family.json> …]");
+  process.exit(2);
+}
+
 function main(argv) {
   const [command, seed, ...flags] = argv;
-  if (command !== "ramp" || !seed) {
-    console.error("Usage: node palette.mjs ramp <colour> [--neutral]");
-    process.exit(2);
+  if (command === "nearest" && seed && flags.length > 0) {
+    // Each file is the JSON this script prints for "ramp"; its light steps are compared.
+    const families = Object.fromEntries(
+      flags.map((file) => [file.replace(/^.*\//, "").replace(/\.json$/, ""), JSON.parse(readFileSync(file, "utf8")).light]),
+    );
+    if (!parseColor(seed)) usage(`"${seed}" is not a colour.`);
+    console.log(JSON.stringify(nearest(seed, families)));
+    return;
   }
-  if (!parseColor(seed)) {
-    console.error(`"${seed}" is not a colour. Use hex with its # (quoted in the shell), rgb(), hsl(), oklch() or a CSS colour name.`);
-    process.exit(2);
-  }
+  if (command !== "ramp" || !seed) usage();
+  if (!parseColor(seed)) usage(`"${seed}" is not a colour. Use hex with its # (quoted in the shell), rgb(), hsl(), oklch() or a CSS colour name.`);
   const { anchorStep, steps, warnings } = ramp(seed, { neutral: flags.includes("--neutral") });
   const { c, h } = rgbToOklch(parseColor(seed));
   const result = {
     seed,
-    hue: Math.round(h),
+    hue: c < 0.005 ? null : Math.round(h),
     chroma: Math.round(c * 1000) / 1000,
     anchorStep,
     light: steps,

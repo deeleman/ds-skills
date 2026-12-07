@@ -1,4 +1,4 @@
-// Copied from shared/scripts/color.mjs by scripts/sync-shared.mjs. Do not edit this copy: edit the source, then run `npm run sync-shared`.
+// Copied from shared/scripts/color.mjs in ds-skills (github.com/deeleman/ds-skills). Do not edit this copy: change the source there.
 // Colour maths shared by every ds-skills script: parsing CSS colour strings,
 // sRGB <-> OKLab/OKLCH conversion with gamut mapping, WCAG 2.x contrast and
 // perceptual distance. Zero dependencies.

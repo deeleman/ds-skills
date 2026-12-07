@@ -5,4 +5,5 @@ export const button = {
   paddingX: { sm: "space.3", md: "space.5" },
   text: "textVariant.body.md",
   background: { primary: "bg.brand.strong" },
+  elevation: "elevation.raised",
 } as const;

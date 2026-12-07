@@ -20,10 +20,13 @@
     "check": "npm run check:plugin-version && npm run check:skills && npm run check:shared",
     "check:plugin-version": "node scripts/sync-plugin-version.mjs --check",
     "check:skills": "node scripts/check-skills.mjs",
-    "check:shared": "node scripts/sync-shared.mjs --check"
+    "check:shared": "node scripts/sync-shared.mjs --check",
+    "typecheck": "node scripts/typecheck.mjs"
   },
   "devDependencies": {
     "@changesets/changelog-github": "^2.0.1",
-    "@changesets/cli": "^3.1.0"
+    "@changesets/cli": "^3.1.0",
+    "@types/react": "^19.3.3",
+    "typescript": "^7.0.2"
   }
 }

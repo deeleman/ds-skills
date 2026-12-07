@@ -19,6 +19,7 @@ This repo ships one plugin, `ds-skills`, made of agent skills for generating des
 - Never edit the `version` field by hand. Add a changeset with `npm run changeset`; the Release workflow bumps `package.json` and syncs `plugin.json`.
 - Scripts shipped inside a skill are zero-dependency `.mjs` files that run on Node 22.18 or later. Write them in `shared/scripts/`, never in a skill's `scripts/` folder: `npm run sync-shared` copies them into each skill that lists them, and CI fails if a copy drifts. Run `npm test` after changing one.
 - A shared script that is also a command-line tool guards its entry point with `isMain(import.meta.url)` from `cli.mjs`, not `import.meta.main`, which needs Node 24.
-- Code the skills generate into users' projects is React or React Native, written in erasable TypeScript only (no `enum`, no `namespace`).
+- Code the skills generate into users' projects is React or React Native, written in erasable TypeScript only (no `enum`, no `namespace`). The theme runtime lives in `plugins/ds-skills/skills/ds-generate/assets/`; `npm run typecheck` assembles it against the example token set and type-checks it, and `shared/test/theme.test.mjs` checks it resolves tokens exactly as the scripts do.
+- The token contract (`ds-generate/references/token-contract.md`) is the single source of truth for token names. Change it there first, then the example tokens in `shared/test/fixtures/`.
 - Skills never write to a user's project before confirming the target paths.
 - Project context in users' projects goes in an `AGENTS.md` `## Design System` block, with `CLAUDE.md` importing `@AGENTS.md`. This repo follows the same convention.

@@ -1,4 +1,4 @@
-// Copied from shared/scripts/cli.mjs by scripts/sync-shared.mjs. Do not edit this copy: edit the source, then run `npm run sync-shared`.
+// Copied from shared/scripts/cli.mjs in ds-skills (github.com/deeleman/ds-skills). Do not edit this copy: change the source there.
 // Helpers for scripts that are both importable modules and command-line tools.
 
 import { realpathSync } from "node:fs";

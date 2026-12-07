@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Copied from shared/scripts/contrast.mjs by scripts/sync-shared.mjs. Do not edit this copy: edit the source, then run `npm run sync-shared`.
+// Copied from shared/scripts/contrast.mjs in ds-skills (github.com/deeleman/ds-skills). Do not edit this copy: change the source there.
 // Checks WCAG 2.x contrast between colour pairs.
 //
 // Usage:
