@@ -1,2 +1,91 @@
-# design-system-ai-kit
-A set of skills and commands to automate design system foundations generation and growth
+# ds-skills
+
+Agent skills that take a product from scattered visual decisions, or none at all, to an opinionated set of design tokens, a visual catalogue and React primitives. They target Claude Code first and work in any agent that reads `SKILL.md`.
+
+The kit covers both starting points:
+
+- **Existing codebase.** Audit the values already in use, read the brand, then formalise everything into tokens.
+- **Greenfield.** Read the brand (or describe it), answer a short design interview, then generate tokens from scratch.
+
+```mermaid
+flowchart LR
+  subgraph existing [Existing codebase]
+    A[/ds-audit/] --> B[/ds-branding/]
+  end
+  subgraph greenfield [Greenfield]
+    B2[/ds-branding/] --> R[/ds-research/]
+  end
+  B --> G[/ds-generate/]
+  R --> G
+  G --> C[/ds-catalogue/]
+  G --> P[/ds-components/]
+  B -. optional .-> V[/ds-voice/]
+  B2 -. optional .-> V
+```
+
+`/ds-foundations` runs the whole sequence with a checkpoint between steps. Every step also works on its own.
+
+## Skills
+
+The kit is under construction. Skills land in this order:
+
+| Skill | What it does | Status |
+| --- | --- | --- |
+| `/ds-audit` | Scans an existing codebase for colours, spacing, radius, borders, typography, elevation and motion, and writes `CODE_AUDIT.md`. | Planned |
+| `/ds-branding` | Reads brand guides, design files and marketing sites (or interviews you when there are none) and writes the visual identity section of `IDENTITY_AUDIT.md`. | Planned |
+| `/ds-research` | Interviews you about palette, density, shape, depth, motion and type for a greenfield product, and writes `DESIGN_AUDIT.md`. | Planned |
+| `/ds-generate` | Turns the audits into primitive, semantic and component tokens in TypeScript, with light and dark themes, React and React Native theme bindings and DTCG JSON. | Planned |
+| `/ds-catalogue` | Builds a self-contained HTML catalogue of every token. | Planned |
+| `/ds-components` | Generates `Box`, `Text`, `Row`, `Column` and `Flex` for React and React Native. | Planned |
+| `/ds-voice` | Extracts voice, tone and copywriting rules into `IDENTITY_AUDIT.md`. | Planned |
+| `/ds-foundations` | Runs the full sequence for either starting point. | Planned |
+
+## Install
+
+### Claude Code
+
+```sh
+claude plugin install ds-skills --marketplace deeleman/ds-skills
+```
+
+Or, inside a session:
+
+```
+/plugin install ds-skills --marketplace deeleman/ds-skills
+```
+
+On Claude Code versions older than 2.1.275, add the marketplace first, then install from it:
+
+```
+/plugin marketplace add deeleman/ds-skills
+/plugin install ds-skills@deeleman
+```
+
+### Codex
+
+```sh
+codex plugin marketplace add deeleman/ds-skills
+codex plugin add ds-skills@deeleman
+```
+
+### Any other agent
+
+This copies editable skill files into your project. Install every skill: they hand off to each other, and each one checks that the files it depends on exist before it starts.
+
+```sh
+npx skills@latest add deeleman/ds-skills --all
+```
+
+Update later with:
+
+```sh
+npx skills@latest update
+```
+
+## Requirements
+
+The skills run small, dependency-free scripts that need **Node 22.18 or later**.
+
+## License
+
+[MIT](./LICENSE)

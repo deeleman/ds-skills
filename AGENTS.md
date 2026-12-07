@@ -1,0 +1,22 @@
+# Contributing to ds-skills
+
+This repo ships one plugin, `ds-skills`, made of agent skills for generating design system foundations. Read `GLOSSARY.md` before writing or editing a skill, and use its terms exactly. Architectural decisions live in `docs/adr/`.
+
+## Layout
+
+- `plugins/ds-skills/` is the plugin root, and the only folder users receive. Keep it to skills and the files they need at runtime.
+- `plugins/ds-skills/skills/<name>/SKILL.md` is one skill. Its frontmatter `name` must equal the folder name.
+- `.claude-plugin/marketplace.json` is the self-hosted marketplace (`deeleman`) that points at the plugin root.
+- `docs/skills/<name>.md` is the human-facing page for each skill. `docs/adr/` holds the ADRs.
+- `fixtures/` holds sample projects for trying skills by hand: `legacy-react-app` for `/ds-audit`, `greenfield` for the greenfield flow, `brand` for `/ds-branding` and `/ds-voice`.
+- `scripts/` holds repo tooling. It is never shipped.
+
+## Rules
+
+- Every skill folder must be listed in `plugins/ds-skills/.claude-plugin/plugin.json` under `skills`, mentioned in `README.md` as `/<name>`, and documented in `docs/skills/<name>.md`. `npm run check` enforces this.
+- After touching either manifest, run `claude plugin validate . --strict`. CI runs it too.
+- Never edit the `version` field by hand. Add a changeset with `npm run changeset`; the Release workflow bumps `package.json` and syncs `plugin.json`.
+- Scripts shipped inside a skill are zero-dependency `.mjs` files that run on Node 22.18 or later.
+- Code the skills generate into users' projects is React or React Native, written in erasable TypeScript only (no `enum`, no `namespace`).
+- Skills never write to a user's project before confirming the target paths.
+- Project context in users' projects goes in an `AGENTS.md` `## Design System` block, with `CLAUDE.md` importing `@AGENTS.md`. This repo follows the same convention.

@@ -1,0 +1,25 @@
+{
+  "name": "ds-skills",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Agent skills for design system foundations",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/deeleman/ds-skills"
+  },
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "changeset": "changeset",
+    "version": "changeset version && node scripts/sync-plugin-version.mjs",
+    "check": "npm run check:plugin-version && npm run check:skills",
+    "check:plugin-version": "node scripts/sync-plugin-version.mjs --check",
+    "check:skills": "node scripts/check-skills.mjs"
+  },
+  "devDependencies": {
+    "@changesets/changelog-github": "^2.0.1",
+    "@changesets/cli": "^3.1.0"
+  }
+}
