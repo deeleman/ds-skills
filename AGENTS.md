@@ -9,6 +9,7 @@ This repo ships one plugin, `ds-skills`, made of agent skills for generating des
 - `.claude-plugin/marketplace.json` is the self-hosted marketplace (`deeleman`) that points at the plugin root.
 - `docs/skills/<name>.md` is the human-facing page for each skill. `docs/adr/` holds the ADRs.
 - `fixtures/` holds sample projects for trying skills by hand: `legacy-react-app` for `/ds-audit`, `greenfield` for the greenfield flow, `brand` for `/ds-branding` and `/ds-voice`.
+- `shared/scripts/` holds the dependency-free scripts skills run (colour maths, palette, contrast, extraction), with tests in `shared/test/`. `shared/skills.json` lists which scripts each skill ships.
 - `scripts/` holds repo tooling. It is never shipped.
 
 ## Rules
@@ -16,7 +17,8 @@ This repo ships one plugin, `ds-skills`, made of agent skills for generating des
 - Every skill folder must be listed in `plugins/ds-skills/.claude-plugin/plugin.json` under `skills`, mentioned in `README.md` as `/<name>`, and documented in `docs/skills/<name>.md`. `npm run check` enforces this.
 - After touching either manifest, run `claude plugin validate . --strict`. CI runs it too.
 - Never edit the `version` field by hand. Add a changeset with `npm run changeset`; the Release workflow bumps `package.json` and syncs `plugin.json`.
-- Scripts shipped inside a skill are zero-dependency `.mjs` files that run on Node 22.18 or later.
+- Scripts shipped inside a skill are zero-dependency `.mjs` files that run on Node 22.18 or later. Write them in `shared/scripts/`, never in a skill's `scripts/` folder: `npm run sync-shared` copies them into each skill that lists them, and CI fails if a copy drifts. Run `npm test` after changing one.
+- A shared script that is also a command-line tool guards its entry point with `isMain(import.meta.url)` from `cli.mjs`, not `import.meta.main`, which needs Node 24.
 - Code the skills generate into users' projects is React or React Native, written in erasable TypeScript only (no `enum`, no `namespace`).
 - Skills never write to a user's project before confirming the target paths.
 - Project context in users' projects goes in an `AGENTS.md` `## Design System` block, with `CLAUDE.md` importing `@AGENTS.md`. This repo follows the same convention.

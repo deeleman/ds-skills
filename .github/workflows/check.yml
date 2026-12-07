@@ -24,8 +24,27 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Check plugin version and skills
+      - name: Check plugin version, skills and shared script copies
         run: npm run check
 
       - name: Validate plugin manifests
         run: npx --yes @anthropic-ai/claude-code plugin validate . --strict
+
+  test:
+    name: Test (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        # 22.18 is the oldest Node the shipped scripts support.
+        node: ["22.18", "24.x"]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+
+      - name: Test shared scripts
+        run: npm test

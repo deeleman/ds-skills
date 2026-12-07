@@ -2,6 +2,7 @@
   "name": "ds-skills",
   "version": "0.0.0",
   "private": true,
+  "type": "module",
   "description": "Agent skills for design system foundations",
   "repository": {
     "type": "git",
@@ -14,9 +15,12 @@
   "scripts": {
     "changeset": "changeset",
     "version": "changeset version && node scripts/sync-plugin-version.mjs",
-    "check": "npm run check:plugin-version && npm run check:skills",
+    "test": "node --test \"shared/test/*.test.mjs\"",
+    "sync-shared": "node scripts/sync-shared.mjs",
+    "check": "npm run check:plugin-version && npm run check:skills && npm run check:shared",
     "check:plugin-version": "node scripts/sync-plugin-version.mjs --check",
-    "check:skills": "node scripts/check-skills.mjs"
+    "check:skills": "node scripts/check-skills.mjs",
+    "check:shared": "node scripts/sync-shared.mjs --check"
   },
   "devDependencies": {
     "@changesets/changelog-github": "^2.0.1",
