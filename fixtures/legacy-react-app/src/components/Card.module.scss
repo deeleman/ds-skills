@@ -1,0 +1,55 @@
+$card-border: #e4e4e7;
+$card-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.08);
+
+.card {
+  padding: 20px;
+  border: 1px solid $card-border;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: $card-shadow;
+  transition: box-shadow 200ms ease;
+
+  &:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  }
+}
+
+.title {
+  margin: 0 0 8px;
+  font-size: 18px;
+  line-height: 26px;
+  font-weight: 600;
+  color: #1f2328;
+}
+
+.body {
+  font-size: 15px;
+  color: #4b5563;
+}
+
+.tag {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+
+  &.roast-light {
+    background: #fdf3d8;
+    color: #8a5a00;
+  }
+  &.roast-medium {
+    background: #f9e0c7;
+    color: #9a4a12;
+  }
+  &.roast-dark {
+    background: #e9ddd6;
+    color: #5b3a29;
+  }
+  &.decaf {
+    background: #e3f1ec;
+    color: #1d6b52;
+  }
+}

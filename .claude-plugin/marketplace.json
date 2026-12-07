@@ -1,0 +1,17 @@
+{
+  "name": "deeleman",
+  "owner": {
+    "name": "Pablo Deeleman",
+    "url": "https://github.com/deeleman"
+  },
+  "description": "Pablo Deeleman's design system skills, as an installable Claude Code plugin.",
+  "plugins": [
+    {
+      "name": "ds-skills",
+      "source": "./plugins/ds-skills",
+      "description": "Agent skills that turn an existing codebase or a blank slate into an opinionated set of design tokens, a visual catalogue and React primitives.",
+      "category": "design",
+      "keywords": ["design-system", "design-tokens", "theming", "react", "react-native"]
+    }
+  ]
+}
