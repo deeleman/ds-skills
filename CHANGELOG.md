@@ -1,0 +1,21 @@
+# ds-skills
+
+## 0.1.0
+
+### Minor Changes
+
+- [#3](https://github.com/deeleman/ds-skills/pull/3) [`1318574`](https://github.com/deeleman/ds-skills/commit/13185740341e8b29c7f7380e9ee33de9de0d7b0a) Thanks [@deeleman](https://github.com/deeleman)! - Add the discovery skills: `/ds-audit` inventories an existing codebase into `CODE_AUDIT.md`, `/ds-branding` captures the brand's visual identity into `IDENTITY_AUDIT.md`, and `/ds-research` interviews you about a greenfield product into `DESIGN_AUDIT.md`. All three record their settings in the `AGENTS.md` context block.
+
+- [#5](https://github.com/deeleman/ds-skills/pull/5) [`2a7e92c`](https://github.com/deeleman/ds-skills/commit/2a7e92cb35f00d5da8af9ac541320e344a1d7335) Thanks [@deeleman](https://github.com/deeleman)! - Add `/ds-catalogue`: builds a self-contained HTML catalogue of every token (colour families, semantic colours, contrast pairs, scales, typography, elevation, motion, component tokens, Voice & tone and the decisions record) in every Theme Mode, styled with the project's own tokens. Adds the `build-catalogue` and `markdown` scripts.
+
+- [#6](https://github.com/deeleman/ds-skills/pull/6) [`c3bdca6`](https://github.com/deeleman/ds-skills/commit/c3bdca6db1c24e53b78ee2240ad380f5016e6835) Thanks [@deeleman](https://github.com/deeleman)! - Add `/ds-components`: installs Box, Text, Flex, Row and Column for React DOM and React Native, with props that accept the project's design tokens only, typed from its token files. Adds a contract-conformant example design system under `fixtures/design-system`.
+
+- [#10](https://github.com/deeleman/ds-skills/pull/10) [`f140017`](https://github.com/deeleman/ds-skills/commit/f140017cc38ddd1bb5d7a687ec5df2e86722e215) Thanks [@deeleman](https://github.com/deeleman)! - Add `/ds-foundations`: runs the whole sequence for an existing codebase (audit, branding, generate) or a greenfield product (branding, research, generate), then the catalogue and optionally the primitive components, with a checkpoint after each step. It finds what earlier runs did, flags stale steps and resumes where it stopped.
+
+- [#4](https://github.com/deeleman/ds-skills/pull/4) [`783d4ba`](https://github.com/deeleman/ds-skills/commit/783d4ba6edfeb4f4f8cd7791742e766fb6fadcd6) Thanks [@deeleman](https://github.com/deeleman)! - Add `/ds-generate`: turns the audits into an opinionated three-tier token set in TypeScript with a Brand Theme, light and dark themes, a theme runtime for React and React Native, CSS custom properties and DTCG JSON, validated for contrast and tier rules. Adds the `emit-css` script and platform-composite shadow tokens.
+
+- [#6](https://github.com/deeleman/ds-skills/pull/6) [`ba8d4db`](https://github.com/deeleman/ds-skills/commit/ba8d4dbb6dd133434f1899c69dec973ae790e920) Thanks [@deeleman](https://github.com/deeleman)! - Add `/ds-voice`: captures the brand's voice, tone per moment and copywriting rules (mechanics, word list, UI copy patterns, examples) from guides, sites and product copy, or from an interview, into the Voice & tone section of `IDENTITY_AUDIT.md`, and offers to rebuild the catalogue with it.
+
+- [#1](https://github.com/deeleman/ds-skills/pull/1) [`e3c1ada`](https://github.com/deeleman/ds-skills/commit/e3c1adae32c85ed01ab9d768e6bd4f6269c12f46) Thanks [@deeleman](https://github.com/deeleman)! - Scaffold the plugin: marketplace and plugin manifests, release and check workflows, contributor docs and audit fixtures.
+
+- [#2](https://github.com/deeleman/ds-skills/pull/2) [`da17108`](https://github.com/deeleman/ds-skills/commit/da17108bcfe864a1efb26348245ed21bceced5d0) Thanks [@deeleman](https://github.com/deeleman)! - Add the shared, dependency-free scripts the skills run: colour maths, palette generation with solved contrast targets and Reversed Palette twins, WCAG contrast checks, codebase value extraction, token set validation and DTCG 2025.10 emission.
