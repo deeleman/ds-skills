@@ -1,0 +1,126 @@
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { rmSync } from "node:fs";
+import { after, before, describe, it } from "node:test";
+import { fileURLToPath } from "node:url";
+import { cssVariableName, emitCss } from "../scripts/emit-css.mjs";
+import { loadTokenSet } from "../scripts/tokens.mjs";
+
+// Compiles the installed components (and the theme runtime they use) against
+// fixtures/design-system, inside the repo so React resolves from node_modules.
+const emitted = fileURLToPath(new URL(".emitted", import.meta.url));
+const repo = fileURLToPath(new URL("../..", import.meta.url));
+let web, native, keys, themes, render, createElement;
+
+before(async () => {
+  execFileSync(process.execPath, [`${repo}/scripts/typecheck.mjs`, "--emit", emitted], { stdio: "pipe" });
+  web = await import(`${emitted}/components/web/index.js`);
+  native = await import(`${emitted}/components/native/style.js`);
+  keys = await import(`${emitted}/components/shared/keys.js`);
+  const tokens = await import(`${emitted}/tokens/index.js`);
+  const { brand } = await import(`${emitted}/brands/fernwood/index.js`);
+  const { createTheme } = await import(`${emitted}/theme/create-theme.js`);
+  themes = createTheme(tokens, brand);
+  ({ renderToStaticMarkup: render } = await import("react-dom/server"));
+  ({ createElement } = await import("react"));
+});
+after(() => rmSync(emitted, { recursive: true, force: true }));
+
+const html = (component, props, ...children) => render(createElement(web[component], props, ...children));
+
+describe("web components", () => {
+  it("Box turns token props into CSS variables", () => {
+    const markup = html("Box", { bg: "neutralDefault", padding: "lg", radius: "md", elevation: "raised" });
+    assert.match(markup, /^<div style="/);
+    assert.match(markup, /background-color:var\(--bg-neutral-default\)/);
+    assert.match(markup, /padding:var\(--space-lg\)/);
+    assert.match(markup, /border-radius:var\(--radius-md\)/);
+    assert.match(markup, /box-shadow:var\(--elevation-raised\)/);
+  });
+
+  it("Box expands axis spacing and defaults the other half of a border", () => {
+    const markup = html("Box", { paddingX: "md", borderColor: "neutralStrong" });
+    assert.match(markup, /padding-left:var\(--space-md\);padding-right:var\(--space-md\)/);
+    assert.match(markup, /border-style:solid;border-width:var\(--border-width-thin\);border-color:var\(--border-neutral-strong\)/);
+  });
+
+  it("Box renders the element asked for, passes other props through, and lets style win", () => {
+    const markup = html("Box", { as: "section", id: "main", "aria-label": "Shop", padding: "lg", style: { padding: 0 } });
+    assert.match(markup, /^<section id="main" aria-label="Shop" style="padding:0"/);
+  });
+
+  it("Box ignores a value that is not a token", () => {
+    assert.equal(html("Box", { bg: "nope" }), "<div></div>");
+  });
+
+  it("Row and Column lay out with flexbox", () => {
+    assert.match(html("Row", { align: "center", justify: "between", gap: "sm" }), /display:flex;flex-direction:row;align-items:center;justify-content:space-between/);
+    assert.match(html("Column", { reverse: true }), /flex-direction:column-reverse/);
+    assert.match(html("Flex", { inline: true, wrap: true, grow: true }), /display:inline-flex;flex-direction:row;flex-wrap:wrap;flex-grow:1/);
+  });
+
+  it("Text applies a Text Variant and a text colour, with bodyMd and primary by default", () => {
+    const markup = html("Text", { as: "h1", variant: "titleLg", color: "secondary" }, "Fresh");
+    assert.match(markup, /^<h1 style="font-family:var\(--text-variant-title-lg-font-family\)/);
+    assert.match(markup, /font-size:var\(--text-variant-title-lg-font-size\)/);
+    assert.match(markup, /color:var\(--text-secondary\)/);
+    assert.match(html("Text", {}, "x"), /^<span style="font-family:var\(--text-variant-body-md-font-family\).*color:var\(--text-primary\)/);
+  });
+
+  it("Text truncates to one line", () => {
+    assert.match(html("Text", { truncate: true }, "x"), /overflow:hidden;text-overflow:ellipsis;white-space:nowrap/);
+  });
+
+  it("only ever references variables tokens.css defines", async () => {
+    const set = await loadTokenSet(`${repo}/fixtures/design-system/src/tokens/index.ts`, `${repo}/fixtures/design-system/src/brands/fernwood/index.ts`);
+    const css = emitCss(set);
+    for (const group of ["space", "size", "radius", "borderWidth", "bg", "borderColor", "textColor", "elevation"]) {
+      const groupKeys = keys.tokenKeys(group);
+      assert.ok(groupKeys.length > 0, group);
+      for (const key of groupKeys) {
+        const name = cssVariableName(keys.tokenPath(group, key));
+        assert.ok(css.includes(`${name}:`), `${group} ${key} -> ${name}`);
+      }
+    }
+    for (const key of keys.tokenKeys("textVariant")) {
+      assert.ok(css.includes(`${cssVariableName(keys.tokenPath("textVariant", key))}-font-size:`), key);
+    }
+  });
+
+  it("accept camelCased keys for nested tokens", () => {
+    assert.ok(keys.tokenKeys("bg").includes("neutralDefault"));
+    assert.ok(keys.tokenKeys("textColor").includes("inversePrimary"));
+    assert.ok(keys.tokenKeys("size").includes("controlMd"));
+    assert.ok(keys.tokenKeys("textVariant").includes("bodyMd"));
+    assert.ok(keys.tokenKeys("space").includes("2xl"));
+  });
+});
+
+describe("native styles", () => {
+  it("resolve token props to the current theme's values", () => {
+    const [style, rest] = native.boxStyle(themes.light, { bg: "neutralDefault", paddingX: "md", radius: "lg", testID: "card" });
+    assert.equal(style.backgroundColor, themes.light.semantic.bg.neutral.default);
+    assert.equal(style.paddingHorizontal, themes.light.primitive.space.md);
+    assert.equal(style.borderRadius, themes.light.primitive.radius.lg);
+    assert.deepEqual(rest, { testID: "card" });
+  });
+
+  it("follow the Theme Mode", () => {
+    const [light] = native.boxStyle(themes.light, { bg: "raisedDefault" });
+    const [dark] = native.boxStyle(themes.dark, { bg: "raisedDefault" });
+    assert.notEqual(light.backgroundColor, dark.backgroundColor);
+  });
+
+  it("spread the native half of an elevation shadow", () => {
+    const [style] = native.boxStyle(themes.light, { elevation: "raised" });
+    assert.equal(typeof style.shadowOpacity, "number");
+    assert.equal(typeof style.elevation, "number");
+    assert.equal(style.boxShadow, undefined);
+  });
+
+  it("default the other half of a border", () => {
+    const [style] = native.boxStyle(themes.light, { borderWidth: "thick" });
+    assert.equal(style.borderWidth, themes.light.primitive.borderWidth.thick);
+    assert.equal(style.borderColor, themes.light.semantic.border.neutral.default);
+  });
+});

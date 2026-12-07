@@ -1,0 +1,16 @@
+// Type-level checks for the React Native components.
+import { Box, Column, Row, Text } from "./components/native/index.ts";
+
+export const valid = (
+  <Column padding="lg" gap="md" bg="neutralDefault" testID="screen">
+    <Row align="center" justify="between" radius="md" elevation="overlay" borderWidth="hairline">
+      <Text variant="titleMd" color="brand" truncate>Fresh beans</Text>
+    </Row>
+    <Box style={{ flex: 1 }} />
+  </Column>
+);
+
+// @ts-expect-error: a misspelt space token
+export const badSpace = <Box margin="medium" />;
+// @ts-expect-error: an unknown text colour
+export const badColor = <Text color="pink" />;
