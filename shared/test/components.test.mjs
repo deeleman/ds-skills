@@ -56,15 +56,29 @@ describe("web components", () => {
   it("Row and Column lay out with flexbox", () => {
     assert.match(html("Row", { align: "center", justify: "between", gap: "sm" }), /display:flex;flex-direction:row;align-items:center;justify-content:space-between/);
     assert.match(html("Column", { reverse: true }), /flex-direction:column-reverse/);
-    assert.match(html("Flex", { inline: true, wrap: true, grow: true }), /display:inline-flex;flex-direction:row;flex-wrap:wrap;flex-grow:1/);
+    assert.match(html("Flex", { inline: true, wrap: true, grow: true }), /display:inline-flex;flex-direction:row;flex-wrap:wrap/);
+    assert.match(html("Flex", { inline: true, wrap: true, grow: true }), /flex-grow:1/);
+  });
+
+  it("Box draws borders on chosen sides, fills its parent, and grows or holds its size", () => {
+    const markup = html("Box", { as: "hr", borderSide: "bottom", borderWidth: "hairline", width: "full", shrink: false });
+    assert.match(markup, /width:100%/);
+    assert.match(markup, /border-bottom-style:solid;border-bottom-width:var\(--border-width-hairline\);border-bottom-color:var\(--border-neutral-default\)/);
+    assert.doesNotMatch(markup, /border-top/);
+    assert.match(markup, /flex-shrink:0/);
+  });
+
+  it("accepts a group's default token by the group's name", () => {
+    assert.equal(html("Box", { bg: "raised" }), html("Box", { bg: "raisedDefault" }));
   });
 
   it("Text applies a Text Variant and a text colour, with bodyMd and primary by default", () => {
     const markup = html("Text", { as: "h1", variant: "titleLg", color: "secondary" }, "Fresh");
-    assert.match(markup, /^<h1 style="font-family:var\(--text-variant-title-lg-font-family\)/);
+    assert.match(markup, /^<h1 style="margin:0;font-family:var\(--text-variant-title-lg-font-family\)/);
     assert.match(markup, /font-size:var\(--text-variant-title-lg-font-size\)/);
     assert.match(markup, /color:var\(--text-secondary\)/);
-    assert.match(html("Text", {}, "x"), /^<span style="font-family:var\(--text-variant-body-md-font-family\).*color:var\(--text-primary\)/);
+    assert.match(html("Text", {}, "x"), /^<span style="margin:0;font-family:var\(--text-variant-body-md-font-family\).*color:var\(--text-primary\)/);
+    assert.match(html("Text", { as: "p", paddingY: "sm", marginBottom: "md" }, "x"), /margin:0;.*padding-top:var\(--space-sm\).*margin-bottom:var\(--space-md\)/);
   });
 
   it("Text truncates to one line", () => {
@@ -116,6 +130,14 @@ describe("native styles", () => {
     assert.equal(typeof style.shadowOpacity, "number");
     assert.equal(typeof style.elevation, "number");
     assert.equal(style.boxShadow, undefined);
+  });
+
+  it("draw borders on chosen sides and fill the parent", () => {
+    const [style] = native.boxStyle(themes.light, { borderSide: "x", borderColor: "neutralStrong", width: "full" });
+    assert.equal(style.borderLeftColor, themes.light.semantic.border.neutral.strong);
+    assert.equal(style.borderRightWidth, themes.light.primitive.borderWidth.thin);
+    assert.equal(style.borderTopWidth, undefined);
+    assert.equal(style.width, "100%");
   });
 
   it("default the other half of a border", () => {

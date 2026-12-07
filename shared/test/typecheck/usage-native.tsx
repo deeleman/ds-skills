@@ -7,6 +7,8 @@ export const valid = (
       <Text variant="titleMd" color="brand" truncate>Fresh beans</Text>
     </Row>
     <Box style={{ flex: 1 }} />
+    <Box borderSide="top" borderColor="neutralSubtle" width="full" grow />
+    <Text paddingX="md" color="secondary">Padded</Text>
   </Column>
 );
 

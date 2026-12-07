@@ -3,11 +3,11 @@
 
 import type { ComponentProps, CSSProperties, ElementType } from "react";
 import type { TextColorKey, TextVariantKey } from "../shared/keys.ts";
-import { boxStyle, tokenVar, type BoxStyleProps } from "./style.ts";
+import { boxStyle, tokenVar, type BoxStyleProps, type SpacingProps } from "./style.ts";
 import { tokenPath } from "../shared/keys.ts";
 import { cssVar } from "{{THEME_DIR}}/css.ts";
 
-export type TextProps<E extends ElementType = "span"> = Pick<BoxStyleProps, "margin" | "marginX" | "marginY" | "marginTop" | "marginRight" | "marginBottom" | "marginLeft"> & {
+export type TextProps<E extends ElementType = "span"> = SpacingProps & {
   /** The element to render: "p", "h1", "label". Defaults to "span". */
   as?: E;
   variant?: TextVariantKey;
@@ -22,12 +22,14 @@ const FIELDS = ["fontFamily", "fontWeight", "fontSize", "lineHeight", "letterSpa
 export function Text<E extends ElementType = "span">({ as, variant = "bodyMd" as TextVariantKey, color = "primary" as TextColorKey, align, truncate, ...props }: TextProps<E>) {
   const [spacing, { style, ...rest }] = boxStyle(props as BoxStyleProps & { style?: CSSProperties });
   const variantPath = tokenPath("textVariant", variant);
-  const textStyle: Record<string, string | undefined> = {
+  const textStyle: Record<string, string | number | undefined> = {
+    // Headings and paragraphs lose the browser's margins; spacing comes from tokens.
+    margin: 0,
     ...Object.fromEntries(variantPath ? FIELDS.map((field) => [field, cssVar(`${variantPath}.${field}`)]) : []),
     color: tokenVar("textColor", color),
     ...(align && { textAlign: align }),
     ...(truncate && { overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }),
   };
   const Element: ElementType = as ?? "span";
-  return <Element {...rest} style={{ ...spacing, ...textStyle, ...style }} />;
+  return <Element {...rest} style={{ ...textStyle, ...spacing, ...style }} />;
 }

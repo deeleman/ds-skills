@@ -4,7 +4,11 @@
 import type { ViewStyle } from "react-native";
 import { tokenPath, type BgKey, type BorderColorKey, type BorderWidthKey, type ElevationKey, type RadiusKey, type SizeKey, type SpaceKey, type TokenGroup } from "../shared/keys.ts";
 
-export interface BoxStyleProps {
+export type BorderSide = "all" | "top" | "right" | "bottom" | "left" | "x" | "y";
+/** A size token, or "full" for the whole of the parent. */
+export type Dimension = SizeKey | "full";
+
+export interface SpacingProps {
   padding?: SpaceKey;
   paddingX?: SpaceKey;
   paddingY?: SpaceKey;
@@ -19,14 +23,27 @@ export interface BoxStyleProps {
   marginRight?: SpaceKey;
   marginBottom?: SpaceKey;
   marginLeft?: SpaceKey;
+}
+
+export interface BoxStyleProps extends SpacingProps {
   gap?: SpaceKey;
-  width?: SizeKey;
-  height?: SizeKey;
+  width?: Dimension;
+  height?: Dimension;
+  minWidth?: Dimension;
+  maxWidth?: Dimension;
+  minHeight?: Dimension;
+  maxHeight?: Dimension;
   bg?: BgKey;
   borderColor?: BorderColorKey;
   borderWidth?: BorderWidthKey;
+  /** Which sides borderColor and borderWidth apply to. Defaults to all. */
+  borderSide?: BorderSide;
   radius?: RadiusKey;
   elevation?: ElevationKey;
+  /** Grow to fill free space in a Flex parent. */
+  grow?: boolean;
+  /** Set false to keep this size when a Flex parent runs out of space. */
+  shrink?: boolean;
 }
 
 /** The slice of a resolved theme the components read. */
@@ -63,12 +80,24 @@ const SPACE: Record<string, (keyof ViewStyle)[]> = {
   gap: ["gap"],
 };
 
+const DIMENSIONS = new Set(["width", "height", "minWidth", "maxWidth", "minHeight", "maxHeight"]);
+
 const OTHER: Record<string, [TokenGroup, keyof ViewStyle]> = {
-  width: ["size", "width"],
-  height: ["size", "height"],
   bg: ["bg", "backgroundColor"],
   radius: ["radius", "borderRadius"],
 };
+
+const SIDES: Record<BorderSide, string[]> = {
+  all: [""],
+  top: ["Top"],
+  right: ["Right"],
+  bottom: ["Bottom"],
+  left: ["Left"],
+  x: ["Left", "Right"],
+  y: ["Top", "Bottom"],
+};
+
+const BORDER_PROPS = new Set(["borderColor", "borderWidth", "borderSide"]);
 
 /** Splits token props from the rest, returning the style they make and the remaining props. */
 export function boxStyle<P extends BoxStyleProps>(theme: ThemeValues, props: P): [ViewStyle, Omit<P, keyof BoxStyleProps>] {
@@ -78,6 +107,9 @@ export function boxStyle<P extends BoxStyleProps>(theme: ThemeValues, props: P):
     if (name in SPACE) {
       const resolved = tokenValue(theme, "space", value as string);
       if (resolved !== undefined) for (const property of SPACE[name]!) style[property] = resolved;
+    } else if (DIMENSIONS.has(name)) {
+      const resolved = value === "full" ? "100%" : tokenValue(theme, "size", value as string);
+      if (resolved !== undefined) style[name] = resolved;
     } else if (name in OTHER) {
       const [group, property] = OTHER[name]!;
       const resolved = tokenValue(theme, group, value as string);
@@ -86,13 +118,21 @@ export function boxStyle<P extends BoxStyleProps>(theme: ThemeValues, props: P):
       // Shadows are platform composites: React Native takes the native half.
       const resolved = tokenValue(theme, "elevation", value as string) as { native?: object } | undefined;
       if (resolved?.native) Object.assign(style, resolved.native);
-    } else if (name !== "borderColor" && name !== "borderWidth") {
+    } else if (name === "grow") {
+      if (value) style.flexGrow = 1;
+    } else if (name === "shrink") {
+      if (value === false) style.flexShrink = 0;
+    } else if (!BORDER_PROPS.has(name)) {
       rest[name] = value;
     }
   }
   if (props.borderColor !== undefined || props.borderWidth !== undefined) {
-    style.borderWidth = tokenValue(theme, "borderWidth", props.borderWidth ?? "thin") ?? 1;
-    style.borderColor = tokenValue(theme, "borderColor", props.borderColor ?? "neutralDefault");
+    const width = tokenValue(theme, "borderWidth", props.borderWidth ?? "thin") ?? 1;
+    const color = tokenValue(theme, "borderColor", props.borderColor ?? "neutralDefault");
+    for (const side of SIDES[props.borderSide ?? "all"]) {
+      style[`border${side}Width`] = width;
+      style[`border${side}Color`] = color;
+    }
   }
   return [style as ViewStyle, rest as Omit<P, keyof BoxStyleProps>];
 }

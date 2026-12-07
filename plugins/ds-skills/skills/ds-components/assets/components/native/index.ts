@@ -4,5 +4,5 @@
 export { Box, type BoxProps } from "./Box.tsx";
 export { Column, Flex, Row, type FlexProps, type RowProps } from "./Flex.tsx";
 export { Text, type TextProps } from "./Text.tsx";
-export type { BoxStyleProps } from "./style.ts";
+export type { BorderSide, BoxStyleProps, Dimension, SpacingProps } from "./style.ts";
 export type { BgKey, BorderColorKey, BorderWidthKey, ElevationKey, RadiusKey, SizeKey, SpaceKey, TextColorKey, TextVariantKey } from "../shared/keys.ts";

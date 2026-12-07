@@ -9,7 +9,11 @@ export const valid = (
       <Text variant="bodySm" color="inverseSecondary" truncate>Roasted this week</Text>
     </Row>
     <Box as="a" href="/shop" bg="brandStrong" width="controlMd" onClick={() => undefined} />
-    <Flex wrap grow inline direction="rowReverse" gap="2xl" />
+    <Flex wrap inline direction="rowReverse" gap="2xl" />
+    <Box as="hr" borderSide="bottom" borderWidth="hairline" borderColor="neutral" width="full" />
+    <Box bg="raised" grow shrink={false} maxWidth="full" />
+    <Text as="p" paddingY="sm" color="secondary">Padded text</Text>
+    <Row as="ul" gap="sm"><li>One</li></Row>
   </Column>
 );
 
@@ -23,3 +27,7 @@ export const badColor = <Text color="gray.100" />;
 export const badVariant = <Text variant="hugeXl" />;
 // @ts-expect-error: anchor-only attributes need as="a"
 export const badAttribute = <Box href="/shop" />;
+// @ts-expect-error: Column with `as` still checks token props
+export const badAs = <Column as="section" bg="white" />;
+// @ts-expect-error: Row with `as` still checks the element's own attributes
+export const badRowAttribute = <Row as="ul" href="/shop" />;

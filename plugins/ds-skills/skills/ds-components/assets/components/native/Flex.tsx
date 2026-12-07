@@ -14,8 +14,6 @@ export interface FlexLayoutProps {
   /** Main-axis distribution. */
   justify?: FlexJustify;
   wrap?: boolean;
-  /** Grow to fill the parent's main axis. */
-  grow?: boolean;
 }
 
 export type FlexProps = BoxProps & FlexLayoutProps;
@@ -26,13 +24,13 @@ const JUSTIFY: Record<FlexJustify, ViewStyle["justifyContent"]> = {
 };
 const DIRECTION = { row: "row", column: "column", rowReverse: "row-reverse", columnReverse: "column-reverse" } as const;
 
-export function Flex({ direction = "column", align, justify, wrap, grow, style, ...props }: FlexProps) {
+// Defaults to "row", as on the web, so Flex behaves the same on both platforms.
+export function Flex({ direction = "row", align, justify, wrap, style, ...props }: FlexProps) {
   const layout: ViewStyle = {
     flexDirection: DIRECTION[direction],
     ...(align && { alignItems: ALIGN[align] }),
     ...(justify && { justifyContent: JUSTIFY[justify] }),
     ...(wrap && { flexWrap: "wrap" }),
-    ...(grow && { flexGrow: 1 }),
   };
   return <Box {...props} style={[layout, style]} />;
 }

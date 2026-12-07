@@ -4,9 +4,9 @@
 import { Text as NativeText, type TextProps as NativeTextProps, type TextStyle } from "react-native";
 import { useTheme } from "{{THEME_DIR}}/index.native.ts";
 import type { TextColorKey, TextVariantKey } from "../shared/keys.ts";
-import { boxStyle, tokenValue, type BoxStyleProps } from "./style.ts";
+import { boxStyle, tokenValue, type SpacingProps } from "./style.ts";
 
-export type TextProps = Pick<BoxStyleProps, "margin" | "marginX" | "marginY" | "marginTop" | "marginRight" | "marginBottom" | "marginLeft"> & {
+export type TextProps = SpacingProps & {
   variant?: TextVariantKey;
   color?: TextColorKey;
   align?: "start" | "center" | "end";

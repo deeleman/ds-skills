@@ -6,7 +6,11 @@ import type { CSSProperties } from "react";
 import { cssVar } from "{{THEME_DIR}}/css.ts";
 import { tokenPath, type BgKey, type BorderColorKey, type BorderWidthKey, type ElevationKey, type RadiusKey, type SizeKey, type SpaceKey, type TokenGroup } from "../shared/keys.ts";
 
-export interface BoxStyleProps {
+export type BorderSide = "all" | "top" | "right" | "bottom" | "left" | "x" | "y";
+/** A size token, or "full" for the whole of the parent. */
+export type Dimension = SizeKey | "full";
+
+export interface SpacingProps {
   padding?: SpaceKey;
   paddingX?: SpaceKey;
   paddingY?: SpaceKey;
@@ -21,14 +25,27 @@ export interface BoxStyleProps {
   marginRight?: SpaceKey;
   marginBottom?: SpaceKey;
   marginLeft?: SpaceKey;
+}
+
+export interface BoxStyleProps extends SpacingProps {
   gap?: SpaceKey;
-  width?: SizeKey;
-  height?: SizeKey;
+  width?: Dimension;
+  height?: Dimension;
+  minWidth?: Dimension;
+  maxWidth?: Dimension;
+  minHeight?: Dimension;
+  maxHeight?: Dimension;
   bg?: BgKey;
   borderColor?: BorderColorKey;
   borderWidth?: BorderWidthKey;
+  /** Which sides borderColor and borderWidth apply to. Defaults to all. */
+  borderSide?: BorderSide;
   radius?: RadiusKey;
   elevation?: ElevationKey;
+  /** Grow to fill free space in a Flex parent. */
+  grow?: boolean;
+  /** Set false to keep this size when a Flex parent runs out of space. */
+  shrink?: boolean;
 }
 
 const SPACE: Record<string, (keyof CSSProperties)[]> = {
@@ -49,13 +66,25 @@ const SPACE: Record<string, (keyof CSSProperties)[]> = {
   gap: ["gap"],
 };
 
+const DIMENSIONS = new Set(["width", "height", "minWidth", "maxWidth", "minHeight", "maxHeight"]);
+
 const OTHER: Record<string, [TokenGroup, keyof CSSProperties]> = {
-  width: ["size", "width"],
-  height: ["size", "height"],
   bg: ["bg", "backgroundColor"],
   radius: ["radius", "borderRadius"],
   elevation: ["elevation", "boxShadow"],
 };
+
+const SIDES: Record<BorderSide, string[]> = {
+  all: [""],
+  top: ["Top"],
+  right: ["Right"],
+  bottom: ["Bottom"],
+  left: ["Left"],
+  x: ["Left", "Right"],
+  y: ["Top", "Bottom"],
+};
+
+const BORDER_PROPS = new Set(["borderColor", "borderWidth", "borderSide"]);
 
 /** A var() for a token prop value, or undefined for a value with no token. */
 export function tokenVar(group: TokenGroup, key: string | undefined): string | undefined {
@@ -65,24 +94,35 @@ export function tokenVar(group: TokenGroup, key: string | undefined): string | u
 
 /** Splits token props from the rest, returning the style they make and the remaining props. */
 export function boxStyle<P extends BoxStyleProps>(props: P): [CSSProperties, Omit<P, keyof BoxStyleProps>] {
-  const style: Record<string, string> = {};
+  const style: Record<string, string | number> = {};
   const rest: Record<string, unknown> = {};
   for (const [name, value] of Object.entries(props)) {
     if (name in SPACE) {
       const variable = tokenVar("space", value as string);
       if (variable) for (const property of SPACE[name]!) style[property] = variable;
+    } else if (DIMENSIONS.has(name)) {
+      const variable = value === "full" ? "100%" : tokenVar("size", value as string);
+      if (variable) style[name] = variable;
     } else if (name in OTHER) {
       const [group, property] = OTHER[name]!;
       const variable = tokenVar(group, value as string);
       if (variable) style[property] = variable;
-    } else if (name !== "borderColor" && name !== "borderWidth") {
+    } else if (name === "grow") {
+      if (value) style.flexGrow = 1;
+    } else if (name === "shrink") {
+      if (value === false) style.flexShrink = 0;
+    } else if (!BORDER_PROPS.has(name)) {
       rest[name] = value;
     }
   }
   if (props.borderColor !== undefined || props.borderWidth !== undefined) {
-    style.borderStyle = "solid";
-    style.borderWidth = tokenVar("borderWidth", props.borderWidth ?? "thin") ?? "1px";
-    style.borderColor = tokenVar("borderColor", props.borderColor ?? "neutralDefault") ?? "currentColor";
+    const width = tokenVar("borderWidth", props.borderWidth ?? "thin") ?? "1px";
+    const color = tokenVar("borderColor", props.borderColor ?? "neutralDefault") ?? "currentColor";
+    for (const side of SIDES[props.borderSide ?? "all"]) {
+      style[`border${side}Style`] = "solid";
+      style[`border${side}Width`] = width;
+      style[`border${side}Color`] = color;
+    }
   }
   return [style as CSSProperties, rest as Omit<P, keyof BoxStyleProps>];
 }

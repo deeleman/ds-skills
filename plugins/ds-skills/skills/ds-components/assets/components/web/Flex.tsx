@@ -14,8 +14,6 @@ export interface FlexLayoutProps {
   /** Main-axis distribution. */
   justify?: FlexJustify;
   wrap?: boolean;
-  /** Grow to fill the parent's main axis. */
-  grow?: boolean;
   /** inline-flex instead of flex. */
   inline?: boolean;
 }
@@ -28,19 +26,20 @@ const JUSTIFY: Record<FlexJustify, CSSProperties["justifyContent"]> = {
 };
 const DIRECTION = { row: "row", column: "column", rowReverse: "row-reverse", columnReverse: "column-reverse" } as const;
 
-export function Flex<E extends ElementType = "div">({ direction = "row", align, justify, wrap, grow, inline, style, ...props }: FlexProps<E>) {
+export function Flex<E extends ElementType = "div">({ direction = "row", align, justify, wrap, inline, style, ...props }: FlexProps<E>) {
   const layout: CSSProperties = {
     display: inline ? "inline-flex" : "flex",
     flexDirection: DIRECTION[direction],
     ...(align && { alignItems: ALIGN[align] }),
     ...(justify && { justifyContent: JUSTIFY[justify] }),
     ...(wrap && { flexWrap: "wrap" }),
-    ...(grow && { flexGrow: 1 }),
   };
   return <Box {...(props as BoxProps<E>)} style={{ ...layout, ...(style as CSSProperties | undefined) }} />;
 }
 
-export type RowProps<E extends ElementType = "div"> = Omit<FlexProps<E>, "direction"> & { reverse?: boolean };
+// Spelled out rather than Omit<FlexProps<E>, …>, which would stop TypeScript
+// inferring E from the `as` prop and switch off prop checking.
+export type RowProps<E extends ElementType = "div"> = BoxProps<E> & Omit<FlexLayoutProps, "direction"> & { reverse?: boolean };
 
 /** Children side by side. */
 export function Row<E extends ElementType = "div">({ reverse, ...props }: RowProps<E>) {
