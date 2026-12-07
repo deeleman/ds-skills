@@ -21,11 +21,12 @@ Write `CODE_AUDIT.md` with exactly these sections, in this order. Tables over pr
 
 ### Families
 
-One row per kept colour, grouped by family: neutral first (OKLCH chroma under 0.02, or under 0.05 when used as a grey), then hues by hue angle. Shadow colours and scrims are not listed here.
+One row per kept colour, grouped by family: neutral first, then hues by hue angle, each hue's tints after its other colours. Families follow the extractor's `family` hint unless a colour's role says otherwise. Shadow colours and scrims are not listed here.
 
 | Family | Colour | OKLCH (L C H) | Uses | Merged from | Notes |
 | --- | --- | --- | --- | --- | --- |
 | neutral | #1F2328 | 0.25 0.01 260 | 6 | #1F2329 | darkest text |
+| green | #E3F1EC | 0.95 0.02 173 | 2 | | tint: success background |
 
 ### By role
 
