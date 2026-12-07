@@ -2,6 +2,7 @@
   "$comment": "Which shared scripts each skill ships. Imports are followed automatically, so list only the entry points. Run `npm run sync-shared` after editing this file or anything in shared/scripts.",
   "ds-audit": ["extract.mjs"],
   "ds-research": ["palette.mjs", "contrast.mjs"],
-  "ds-generate": ["palette.mjs", "contrast.mjs"],
-  "ds-catalogue": ["contrast.mjs"]
+  "ds-generate": ["palette.mjs", "contrast.mjs", "validate.mjs", "emit-dtcg.mjs"],
+  "ds-catalogue": ["validate.mjs"],
+  "ds-components": ["validate.mjs"]
 }

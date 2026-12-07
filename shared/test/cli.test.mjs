@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdtempSync, symlinkSync } from "node:fs";
+import { existsSync, mkdtempSync, symlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it } from "node:test";
@@ -32,5 +32,26 @@ describe("command-line entry points", () => {
   it("prints nothing when imported as a module", async () => {
     const { ramp } = await import("../scripts/palette.mjs");
     assert.equal(typeof ramp, "function");
+  });
+});
+
+describe("validate and emit-dtcg entry points", () => {
+  const fixture = (path) => fileURLToPath(new URL(`fixtures/${path}`, import.meta.url));
+
+  it("validate exits 0 for a valid set and reports its pairs", () => {
+    const output = run("validate.mjs", [fixture("tokens/index.ts"), "--brand", fixture("brands/fernwood/index.ts")]);
+    assert.match(output, /Contrast pairs: 10 of 10 pass/);
+  });
+
+  it("validate exits 1 when a Brand Theme reference has no Brand Theme", () => {
+    const result = spawnSync(process.execPath, [join(scripts, "validate.mjs"), fixture("tokens/index.ts")], { encoding: "utf8" });
+    assert.equal(result.status, 1);
+    assert.match(result.stdout, /needs a Brand Theme/);
+  });
+
+  it("emit-dtcg writes its files to --out", () => {
+    const out = mkdtempSync(join(tmpdir(), "ds-dtcg-"));
+    run("emit-dtcg.mjs", [fixture("tokens/index.ts"), "--brand", fixture("brands/fernwood/index.ts"), "--out", out]);
+    assert.ok(existsSync(join(out, "semantic.dark.tokens.json")));
   });
 });
