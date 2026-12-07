@@ -27,7 +27,7 @@ flowchart LR
 
 ## Skills
 
-The kit is under construction. Skills land in this order:
+Run `/ds-foundations` for the whole sequence, or any skill on its own:
 
 | Skill | What it does | Status |
 | --- | --- | --- |
@@ -38,7 +38,7 @@ The kit is under construction. Skills land in this order:
 | `/ds-catalogue` | Builds a self-contained HTML catalogue of every token. | [Available](docs/skills/ds-catalogue.md) |
 | `/ds-components` | Generates `Box`, `Text`, `Row`, `Column` and `Flex` for React and React Native. | [Available](docs/skills/ds-components.md) |
 | `/ds-voice` | Captures voice, tone per moment and copywriting rules from guides, sites and product copy (or an interview), and writes the voice and tone section of `IDENTITY_AUDIT.md`. | [Available](docs/skills/ds-voice.md) |
-| `/ds-foundations` | Runs the full sequence for either starting point. | Planned |
+| `/ds-foundations` | Runs the full sequence for either starting point, with a checkpoint between steps, and resumes where it stopped. | [Available](docs/skills/ds-foundations.md) |
 
 ## Install
 

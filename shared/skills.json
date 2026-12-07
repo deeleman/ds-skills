@@ -26,5 +26,8 @@
   },
   "ds-voice": {
     "references": ["project-context.md"]
+  },
+  "ds-foundations": {
+    "references": ["project-context.md"]
   }
 }
