@@ -1,6 +1,6 @@
 # Code Audit template
 
-Write `CODE_AUDIT.md` with exactly these sections, in this order. Tables over prose. Every kept value carries its usage count; every merged or dropped value carries its reason. Hex colours in uppercase `#RRGGBB` (`#RRGGBBAA` when translucent).
+Write `CODE_AUDIT.md` with exactly these sections, in this order. Tables over prose. Every kept value carries its use count (uses, not definitions; Tailwind classes resolved and included); every merged or dropped value carries its reason. Hex colours in uppercase `#RRGGBB` (`#RRGGBBAA` when translucent).
 
 ```markdown
 # Code Audit
@@ -11,20 +11,21 @@ Write `CODE_AUDIT.md` with exactly these sections, in this order. Tables over pr
 
 - **Scanned:** <paths>, <n> files
 - **Target Platforms:** <web | react-native | both> (<evidence: n React DOM files, n React Native files>)
-- **Form Factors:** <phone, tablet, desktop>
+- **Form Factors:** <phone, desktop | web: phone, desktop; react-native: phone, tablet>
 - **Styling approaches:** <CSS, SCSS modules, Tailwind, inline styles, StyleSheet, CSS-in-JS, existing tokens>
 - **Colours:** <n> found, <n> after consolidation
 - **Grid:** <4px | 8px | none>, <n> off-grid values
+- **Counting:** uses exclude definitions; Tailwind utilities resolved against <the config | the config and Tailwind vN defaults>; React Native numbers read as px
 
 ## Colour
 
 ### Families
 
-One row per surviving colour, grouped by family (neutral first, then hues by hue angle).
+One row per kept colour, grouped by family: neutral first (OKLCH chroma under 0.02), then hues by hue angle. Shadow colours and scrims are not listed here.
 
-| Family | Colour | Uses | Merged from | Notes |
-| --- | --- | --- | --- | --- |
-| neutral | #1F2328 | 6 | #1F2329 | darkest text |
+| Family | Colour | OKLCH (L C H) | Uses | Merged from | Notes |
+| --- | --- | --- | --- | --- | --- |
+| neutral | #1F2328 | 0.25 0.01 260 | 6 | #1F2329 | darkest text |
 
 ### By role
 
@@ -58,6 +59,15 @@ One row per surviving colour, grouped by family (neutral first, then hues by hue
 
 ## Border width
 
+Including outline widths and offsets (focus rings) and React Native hairlines.
+
+| Value | Uses | Used for |
+| --- | --- | --- |
+
+## Sizing
+
+Fixed widths, heights and minimum sizes: touch targets, control heights, icon and avatar sizes, dialog widths.
+
 | Value | Uses | Used for |
 | --- | --- | --- |
 
@@ -87,10 +97,10 @@ Font size and line height as pairs, smallest first.
 
 ## Elevation
 
-Smallest to largest. React Native `elevation` beside the matching shadow.
+Smallest to largest. React Native shadow parts (`shadowOffset`, `shadowOpacity`, `shadowRadius`, `shadowColor`) and `elevation` beside the matching web shadow.
 
-| Shadow | RN elevation | Uses | Used for |
-| --- | --- | --- | --- |
+| Web shadow | RN shadow | RN elevation | Uses | Used for |
+| --- | --- | --- | --- | --- |
 
 ## Motion
 
@@ -109,10 +119,10 @@ Smallest to largest. React Native `elevation` beside the matching shadow.
 
 ## Existing tokens and variables
 
-CSS custom properties, Sass variables, theme objects and Tailwind theme keys already in the code, with what they hold. These names show the team's own vocabulary.
+CSS custom properties, Sass variables, theme objects and Tailwind theme keys already in the code, with what they hold and how often code references them. These names show the team's own vocabulary; dead ones (no references, no uses) are the definitions dropped from the inventory.
 
-| Name | Value | Where |
-| --- | --- | --- |
+| Name | Value | References | Where |
+| --- | --- | --- | --- |
 
 ## Inconsistencies
 

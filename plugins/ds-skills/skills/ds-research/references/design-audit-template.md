@@ -11,19 +11,20 @@ Write `DESIGN_AUDIT.md` with exactly these sections, in this order. Record value
 
 | Topic | Choice | Values |
 | --- | --- | --- |
-| Platforms | web + react-native; phone, desktop | touch target 44pt / 48dp / 24px |
+| Platforms | web: phone, desktop; react-native: phone | touch target 44pt / 48dp / 44px / 24px; dark mode wanted |
 | Palette | cool neutral + 5 hues | see Palette |
 | Density | comfortable | gap 12px, inset 16px / 32px, controls 40px |
 | Shape | soft | controls 8px, cards 12px, dialogs 16px |
-| Depth | subtle | 3 levels, shadows on raised surfaces |
-| Motion | snappy | 100–250ms, standard easing cubic-bezier(0.2, 0, 0, 1) |
-| Typography | Inter + Fraunces | base 16px, ratio 1.2 |
+| Depth | subtle | 3 levels (cards, menus, dialogs), shadows |
+| Motion | snappy | 100 / 150 / 250ms, cubic-bezier(0.2, 0, 0, 1) |
+| Typography | Inter + Fraunces | base 16px, ratio 1.2, 7 sizes |
 
 ## Platforms
 
 - **Target Platforms:** <web | react-native | both>
-- **Form Factors:** <phone, tablet, desktop>
-- **Minimum touch target:** <values>
+- **Form Factors:** <phone, desktop | web: phone, desktop; react-native: phone, tablet>
+- **Minimum touch target:** <per platform and Form Factor>
+- **Dark mode:** <wanted | not wanted | undecided>, for /ds-generate to confirm
 
 ## Palette
 
@@ -34,13 +35,26 @@ Write `DESIGN_AUDIT.md` with exactly these sections, in this order. Record value
 
 ### Hues
 
-| Hue | Seed | Roles | Anchor step | Preview warnings |
-| --- | --- | --- | --- | --- |
-| green | #2F5D50 | brand primary, success | 70 | none |
+| Hue | Seed | Hue angle | Roles | Anchor step | Accepted warnings |
+| --- | --- | --- | --- | --- | --- |
+| forest | #2F5D50 | 173 | brand primary | 70 | none |
+
+### Families
+
+The previewed steps, as /ds-generate will start from them. One light row and one dark row per family, neutral first.
+
+| Family | Mode | 10 | 20 | 30 | 40 | 50 | 60 | 70 | 80 | 90 | 100 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| forest | light | #F2F8F6 | … | | | | | | | | |
+| forest | dark | #0D241E | … | | | | | | | | |
+
+### Brand colours without a family
+
+Brand Palette colours used as single values (surfaces, a brand-defined hover shade), and what they are for.
 
 ## Density
 
-<choice>, with the grid, gaps, insets and control heights.
+<choice>, with the grid, default gap, screen insets per Form Factor and control heights. Notes for page layouts (a roomier marketing site) go here too.
 
 ## Shape
 
@@ -48,11 +62,11 @@ Write `DESIGN_AUDIT.md` with exactly these sections, in this order. Record value
 
 ## Depth
 
-<choice>, with the number of levels, border or shadow separation, and default border width.
+<choice>, with each elevation level and what sits on it, border or shadow separation, and default border width.
 
 ## Motion
 
-<choice>, with the duration range, standard easing and reduced-motion rule.
+<choice>, with the fast, normal and slow durations, the standard and entrance easings, and the reduced-motion rule.
 
 ## Typography
 
@@ -60,7 +74,8 @@ Write `DESIGN_AUDIT.md` with exactly these sections, in this order. Record value
 | --- | --- | --- | --- |
 
 - **Base size:** <px per Form Factor>
-- **Ratio:** <ratio>
+- **Ratio:** <ratio>, <n> sizes
+- **Line height:** <rule>
 - **Letter spacing:** <rule>
 
 ## References

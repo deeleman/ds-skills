@@ -12,7 +12,7 @@ Scripts live in this skill's `scripts/` folder and need Node 22.18 or later. The
 ## 1. Prepare
 
 1. Read the context block in `AGENTS.md`.
-2. Read the Identity Audit (`IDENTITY_AUDIT` from the context block, else `IDENTITY_AUDIT.md`). The Brand Palette, typography and personality words in it are the starting point for every topic. When it is missing, recommend running `/ds-branding` first and offer to run it; continue without it only if the user says so.
+2. Read the Identity Audit (`IDENTITY_AUDIT` from the context block, else `IDENTITY_AUDIT.md`). Its Brand Palette, typography, personality and "Not defined by the brand" list are the starting point for every topic; where the personality is "Not stated", ask for three to five words before topic 1. When it is missing, recommend running `/ds-branding` first and offer to run it; continue without it only if the user says so.
 3. Check `node --version` is 22.18 or later. If it is older, tell the user the palette previews need it and stop.
 4. Confirm where the audit goes: `DESIGN_AUDIT` from the context block, else `DESIGN_AUDIT.md` at the workspace root. If the file exists, ask whether to start over or revise it topic by topic, keeping the answers the user does not change.
 

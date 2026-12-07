@@ -23,6 +23,19 @@ describe("command-line entry points", () => {
     assert.equal(JSON.parse(output).anchorStep, 70);
   });
 
+  it("contrast works without --min", () => {
+    assert.match(run("contrast.mjs", ["#2F5D50", "#FFFFFF"]), /7\.49:1/);
+  });
+
+  it("contrast and palette reject input that is not a colour with a message, not a stack trace", () => {
+    for (const args of [["contrast.mjs", "2F5D50", "#fff"], ["palette.mjs", "ramp", "nope"]]) {
+      const result = spawnSync(process.execPath, [join(scripts, args[0]), ...args.slice(1)], { encoding: "utf8" });
+      assert.equal(result.status, 2);
+      assert.match(result.stderr, /is not a colour/);
+      assert.doesNotMatch(result.stderr, /at .*\.mjs:\d+/);
+    }
+  });
+
   it("contrast exits 1 when a pair is below its minimum", () => {
     const result = spawnSync(process.execPath, [join(scripts, "contrast.mjs"), "#9CA3AF", "#fff", "--min", "4.5"], { encoding: "utf8" });
     assert.equal(result.status, 1);

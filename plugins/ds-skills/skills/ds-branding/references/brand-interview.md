@@ -11,7 +11,7 @@ For products with no brand assets yet. The goal is the same Visual identity sect
 
 ## Round 2: palette
 
-Propose two or three palette directions that fit round 1. Each direction is one to three brand colours with a name, a hex value and a one-line rationale tied to the personality words. Check each primary candidate with `node <this skill>/scripts/contrast.mjs <colour> "#FFFFFF"` and say whether it can carry white text (4.5:1) or only fills and accents. Ask the user to pick a direction or adjust it.
+Propose two or three palette directions that fit round 1. Each direction is one to three brand colours with a name, a hex value and a one-line rationale tied to the personality words. Check each primary candidate with `node <this skill>/scripts/contrast.mjs "<colour>" "#FFFFFF"` and say whether it can carry white text (4.5:1), only large text and graphics (3:1), or only decoration. Ask the user to pick a direction or adjust it.
 
 ## Round 3: typography
 
@@ -21,5 +21,6 @@ Propose one or two pairings (a display family and a text family, or one family f
 
 When the user has chosen a palette and a pairing. Write the section as the template describes, with:
 
-- **Sources read:** "Interview on YYYY-MM-DD" plus the personality words and references, so `/ds-generate` and `/ds-voice` can use them.
-- **Logo:** "None yet" unless the user shared one.
+- **Sources read:** "Interview on YYYY-MM-DD", with the admired and avoided brands.
+- **Personality:** the words chosen in round 1.
+- **Logo:** "None provided" unless the user shared one.

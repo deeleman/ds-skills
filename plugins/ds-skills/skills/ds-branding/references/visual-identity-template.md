@@ -19,9 +19,12 @@ The section:
 <!-- Written by /ds-branding on YYYY-MM-DD. -->
 
 - **Source:** <assets | interview>
-- **Sources read:** <each guide, file, URL and Figma link, with its date or version when known>
+- **Sources read:** <each guide, file, URL and Figma link, with its date or version when known, and what it contributed>
+- **Personality:** <three to five words, quoted from the sources where possible | Not stated>
 
 ### Brand Palette
+
+Role is one of: primary, secondary, accent, surface, ink, support.
 
 | Name | Value | Role | Usage rules | Source |
 | --- | --- | --- | --- | --- |
@@ -29,7 +32,7 @@ The section:
 
 **Proportions and pairings:** <e.g. Forest and Cream dominate; Ember under 10% of a layout; never Ember text on Forest>
 
-**Dark mode:** <how the brand behaves on dark backgrounds, if the sources say: light/dark pairs, inverted logo>
+**Dark mode:** <how the brand behaves on dark backgrounds: light/dark pairs, inverted logo | Not specified>
 
 ### Typography
 
@@ -44,14 +47,22 @@ The section:
 | Version | File | Use on |
 | --- | --- | --- |
 
+<or: None provided>
+
 ### Contrast of brand pairings
 
-| Foreground | Background | Ratio | Passes 4.5:1 |
-| --- | --- | --- | --- |
+Use is text (needs 4.5:1), large text (3:1: 24px and up, or 18.7px bold and up) or graphics (3:1). Logos and decoration are exempt.
+
+| Foreground | Background | Use | Ratio | Passes |
+| --- | --- | --- | --- | --- |
 
 ### Brand and product
 
 How the Brand Palette relates to `CODE_AUDIT.md`: brand colours the product already uses (and where), product colours that nearly match a brand colour, brand colours the product never uses. "No Code Audit" for greenfield products.
+
+### Not defined by the brand
+
+What a design system needs that the brand leaves open, for /ds-research or /ds-generate to settle: ink (text) colour, neutrals, feedback colours, dark mode.
 
 ### Conflicts and open questions
 

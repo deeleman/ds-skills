@@ -15,7 +15,7 @@ Every ds-skills skill shares one record of the project's design system settings:
 - IDENTITY_AUDIT: IDENTITY_AUDIT.md
 - DESIGN_AUDIT: DESIGN_AUDIT.md
 - TARGET_PLATFORMS: web, react-native
-- FORM_FACTORS: phone, tablet, desktop
+- FORM_FACTORS: web: phone, desktop; react-native: phone, tablet
 - THEME_MODES: light, dark
 <!-- ds-skills:context:end -->
 ```
@@ -31,10 +31,10 @@ The markers delimit what the skills own; everything else in `AGENTS.md` belongs 
 | `IDENTITY_AUDIT` | path, default `IDENTITY_AUDIT.md` | `/ds-branding`, `/ds-voice` |
 | `DESIGN_AUDIT` | path, default `DESIGN_AUDIT.md` | `/ds-research` |
 | `TARGET_PLATFORMS` | `web`, `react-native`, or both | `/ds-audit`, `/ds-research` |
-| `FORM_FACTORS` | any of `phone`, `tablet`, `desktop` | `/ds-audit`, `/ds-research` |
+| `FORM_FACTORS` | any of `phone`, `tablet`, `desktop`, per Target Platform when there are two | `/ds-audit`, `/ds-research` |
 | `THEME_MODES` | `light, dark`, `light` or `dark` | `/ds-generate` |
 
-**Target Platform** is the rendering technology: `web` means React DOM, `react-native` means React Native. **Form Factor** is the screen class the product is designed for. They are independent: a React Native app can target phone and tablet; a web app can target phone and desktop.
+**Target Platform** is the rendering technology: `web` means React DOM, `react-native` means React Native. **Form Factor** is the screen class the product is designed for. They are independent: a React Native app can target phone and tablet while the web app targets phone and desktop. With one Target Platform, write the Form Factors as a plain list (`phone, desktop`); with two, scope them per platform (`web: phone, desktop; react-native: phone, tablet`).
 
 ## Reading
 
@@ -55,7 +55,7 @@ Tell the user which keys you wrote and in which files.
 
 ## Asking for Target Platforms and Form Factors
 
-`/ds-audit` detects them from the code and asks the user to confirm; `/ds-research` asks outright. Ask both in one question round, each multi-select, with the detected or most likely values recommended. They decide different things downstream:
+`/ds-audit` detects them from the code and asks the user to confirm; `/ds-research` asks outright. Ask both in one question round, each multi-select, with the detected or most likely values recommended; with two Target Platforms, ask the Form Factors once per platform. They decide different things downstream:
 
 - **Target Platforms** decide the shape of the output: CSS custom properties on web; `Appearance`, iOS shadows and Android `elevation` on React Native.
-- **Form Factors** decide token values: touch targets (44pt iOS, 48dp Android, 24px minimum on desktop web), spacing density, the base size of the type scale and breakpoints.
+- **Form Factors** decide token values: minimum touch targets (44pt on iOS, 48dp on Android, 44px on phone and tablet web, 24px on desktop web), spacing density, the base size of the type scale and breakpoints.

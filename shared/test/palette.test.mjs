@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { contrastRatio, relativeLuminance, parseColor } from "../scripts/color.mjs";
+import { contrastRatio, deltaEOK, relativeLuminance, parseColor } from "../scripts/color.mjs";
 import { CONTRAST_TARGETS, ramp, reverse, STEPS } from "../scripts/palette.mjs";
 
 // Seeds across the hue wheel and lightness range, including awkward ones.
-const SEEDS = ["#2F5D50", "#1A73E8", "#D93025", "#F9AB00", "#1E8E3E", "#7C3AED", "#E9DDD6", "#C8553D", "#00FFFF", "#FFFF00", "#000000", "#FFFFFF"];
+const SEEDS = ["#2F5D50", "#1A73E8", "#D93025", "#F9AB00", "#1E8E3E", "#7C3AED", "#E9DDD6", "#C8553D", "#D97706", "#B45309", "#BE123C", "#00FFFF", "#FFFF00", "#000000", "#FFFFFF"];
 
 describe("ramp", () => {
   for (const seed of SEEDS) {
@@ -20,6 +20,11 @@ describe("ramp", () => {
       assert.equal(steps[anchorStep], seed.toUpperCase());
     });
 
+    it(`keeps neighbouring steps from ${seed} visibly apart`, () => {
+      const { steps } = ramp(seed);
+      for (const step of STEPS.slice(1)) assert.ok(deltaEOK(steps[step - 10], steps[step]) >= 0.025, `${seed}: ${step - 10}/${step}`);
+    });
+
     it(`meets every contrast target from ${seed} or reports the miss`, () => {
       const { steps, warnings } = ramp(seed);
       for (const { step, on, min } of CONTRAST_TARGETS) {
@@ -30,7 +35,7 @@ describe("ramp", () => {
   }
 
   it("meets every target for typical brand and feedback seeds", () => {
-    for (const seed of ["#2F5D50", "#1A73E8", "#1E8E3E", "#7C3AED", "#F9AB00", "#C8553D"]) {
+    for (const seed of ["#2F5D50", "#1A73E8", "#1E8E3E", "#7C3AED", "#F9AB00", "#C8553D", "#D97706", "#B45309", "#BE123C"]) {
       assert.deepEqual(ramp(seed).warnings, [], seed);
     }
   });

@@ -9,12 +9,13 @@
 //   node palette.mjs ramp "#2F5D50"
 //   node palette.mjs ramp "#6B7280" --neutral
 //
-// Prints JSON: { seed, anchorStep, light: { "10": "#…", … }, dark: { … }, contrast, warnings }.
+// Prints JSON: { seed, hue, chroma, anchorStep, light: { "10": "#…", … }, dark: { … }, contrast, warnings }.
+// hue and chroma are the seed's OKLCH values, for checking families stay apart.
 // The seed is kept exactly at the step whose lightness is closest to it.
 // Every family is solved to meet CONTRAST_TARGETS; misses are listed in warnings.
 
 import { isMain } from "./cli.mjs";
-import { contrastRatio, oklchToRgb, parseColor, rgbToOklch, toHex } from "./color.mjs";
+import { contrastRatio, deltaEOK, oklchToRgb, parseColor, rgbToOklch, toHex } from "./color.mjs";
 
 export const STEPS = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
 
@@ -33,6 +34,11 @@ const NEUTRAL_MAX_CHROMA = 0.02;
 // Solved steps aim this far above each target, so rounding to hex never
 // drops a ratio below it.
 const MARGIN = 0.05;
+
+// The least OKLCH lightness between neighbouring steps, and the least OKLab
+// distance below which two neighbours are reported as nearly identical.
+const MIN_GAP = 0.04;
+const MIN_DISTINCT = 0.025;
 
 // Guarantees every family meets, in both modes. With the Reversed Palette,
 // dark step 60 is light step 50 and dark step 10 is light step 100, so the
@@ -82,7 +88,8 @@ function lightestPassing(low, high, passes) {
  * The seed is kept exactly at the step whose lightness is closest to its own
  * (moved lighter-numbered if it would break a contrast target there), unless
  * the family is neutral. Warnings list contrast targets the family still
- * misses, which only happens with seeds that leave no room to solve around.
+ * misses and neighbouring steps that came out nearly identical; both only
+ * happen with seeds that leave no room to solve around.
  */
 export function ramp(seed, { neutral = false } = {}) {
   const color = parseColor(seed);
@@ -97,55 +104,64 @@ export function ramp(seed, { neutral = false } = {}) {
 
   const lightness = { ...LIGHTNESS };
   if (anchorStep) lightness[anchorStep] = l;
-  const rgb = Object.fromEntries(STEPS.map((step) => [step, at(step, lightness[step])]));
-  if (anchorStep) rgb[anchorStep] = { ...color, a: 1 };
-
-  // Step 60: as light as possible while still reaching 4.5:1 on step 10.
-  if (anchorStep !== 60) {
-    const solved = lightestPassing(0.2, LIGHTNESS[60], (value) => contrastRatio(at(60, value), rgb[10]) >= 4.5 + MARGIN);
-    if (solved !== null) {
-      lightness[60] = solved;
-      rgb[60] = at(60, solved);
+  // A seed anchored at 40 or lighter-numbered moves the steps above it: spread
+  // them between step 10 and the seed in the default proportions, so the
+  // family has no jump into the seed.
+  if (anchorStep && anchorStep > 10 && anchorStep <= 40) {
+    for (const step of STEPS.filter((step) => step > 10 && step < anchorStep)) {
+      const share = (LIGHTNESS[10] - LIGHTNESS[step]) / (LIGHTNESS[10] - LIGHTNESS[anchorStep]);
+      lightness[step] = LIGHTNESS[10] - (LIGHTNESS[10] - l) * share;
     }
   }
-  // Step 50: light enough for 4.5:1 on step 100, dark enough for 3:1 on step 10.
+  const rgb = Object.fromEntries(STEPS.map((step) => [step, at(step, lightness[step])]));
+  if (anchorStep) rgb[anchorStep] = { ...color, a: 1 };
+  const place = (step, value) => {
+    lightness[step] = value;
+    rgb[step] = at(step, value);
+  };
+
+  // Step 50: as light as its default allows while still reaching 3:1 on step
+  // 10, and visibly darker than step 40.
   if (anchorStep !== 50) {
-    const darkest = lightestPassing(lightness[60], 0.95, (value) => contrastRatio(at(50, value), rgb[10]) >= 3 + MARGIN);
-    if (darkest !== null) {
-      const value = Math.min(LIGHTNESS[50], darkest);
-      lightness[50] = Math.max(value, lightness[60] + 0.02);
-      rgb[50] = at(50, lightness[50]);
-    }
+    const darkest = lightestPassing(0.2, 0.95, (value) => contrastRatio(at(50, value), rgb[10]) >= 3 + MARGIN);
+    place(50, Math.min(LIGHTNESS[50], darkest ?? LIGHTNESS[50], lightness[40] - MIN_GAP));
+  }
+  // Step 60: as light as possible while still reaching 4.5:1 on step 10, and
+  // visibly darker than step 50.
+  if (anchorStep !== 60) {
+    const solved = lightestPassing(0.15, LIGHTNESS[60], (value) => contrastRatio(at(60, value), rgb[10]) >= 4.5 + MARGIN);
+    place(60, Math.min(solved ?? LIGHTNESS[60], lightness[50] - MIN_GAP));
+  }
+  // Steps 70 to 90: never closer than MIN_GAP to the step before.
+  for (const step of [70, 80, 90]) {
+    if (step !== anchorStep && lightness[step] > lightness[step - 10] - MIN_GAP) place(step, lightness[step - 10] - MIN_GAP);
   }
   // Step 100: dark enough for 4.5:1 under step 50 and 3:1 under step 60.
   // Darkening 100 is safe, unlike lightening 50, which would break 50 on 10.
   if (anchorStep !== 100) {
+    if (lightness[100] > lightness[90] - MIN_GAP) place(100, lightness[90] - MIN_GAP);
     const iconsPass = (value) => contrastRatio(rgb[60], at(100, value)) >= 3 + MARGIN;
     const textPasses = (value) => iconsPass(value) && contrastRatio(rgb[50], at(100, value)) >= 4.5 + MARGIN;
     if (!textPasses(lightness[100])) {
       // Some mid-tone seeds cannot reach 4.5:1 even on black; secure 3:1 then.
       const deepest =
         lightestPassing(0.02, lightness[100], textPasses) ?? lightestPassing(0.02, lightness[100], iconsPass);
-      if (deepest !== null) {
-        lightness[100] = deepest;
-        rgb[100] = at(100, deepest);
-      }
-    }
-  }
-  // Keep the darker steps strictly darker than step 60.
-  for (const step of [70, 80, 90]) {
-    const previous = lightness[step - 10];
-    if (step !== anchorStep && lightness[step] >= previous - 0.02) {
-      lightness[step] = previous - 0.04;
-      rgb[step] = at(step, lightness[step]);
+      if (deepest !== null) place(100, deepest);
     }
   }
 
   const steps = Object.fromEntries(STEPS.map((step) => [step, toHex(rgb[step])]));
-  const warnings = CONTRAST_TARGETS.flatMap(({ step, on, min }) => {
-    const ratio = contrastRatio(steps[step], steps[on]);
-    return ratio < min ? [`step ${step} on step ${on} is ${ratio.toFixed(2)}:1, below ${min}:1`] : [];
-  });
+  const warnings = [
+    ...CONTRAST_TARGETS.flatMap(({ step, on, min }) => {
+      const ratio = contrastRatio(steps[step], steps[on]);
+      return ratio < min ? [`step ${step} on step ${on} is ${ratio.toFixed(2)}:1, below ${min}:1`] : [];
+    }),
+    ...STEPS.slice(1).flatMap((step) =>
+      deltaEOK(steps[step - 10], steps[step]) < MIN_DISTINCT
+        ? [`steps ${step - 10} and ${step} are nearly identical (${steps[step - 10]}, ${steps[step]})`]
+        : [],
+    ),
+  ];
   return { anchorStep, steps, warnings };
 }
 
@@ -174,8 +190,22 @@ function main(argv) {
     console.error("Usage: node palette.mjs ramp <colour> [--neutral]");
     process.exit(2);
   }
+  if (!parseColor(seed)) {
+    console.error(`"${seed}" is not a colour. Use hex with its # (quoted in the shell), rgb(), hsl(), oklch() or a CSS colour name.`);
+    process.exit(2);
+  }
   const { anchorStep, steps, warnings } = ramp(seed, { neutral: flags.includes("--neutral") });
-  const result = { seed, anchorStep, light: steps, dark: reverse(steps), contrast: contrastSummary(steps), warnings };
+  const { c, h } = rgbToOklch(parseColor(seed));
+  const result = {
+    seed,
+    hue: Math.round(h),
+    chroma: Math.round(c * 1000) / 1000,
+    anchorStep,
+    light: steps,
+    dark: reverse(steps),
+    contrast: contrastSummary(steps),
+    warnings,
+  };
   console.log(JSON.stringify(result, null, 2));
 }
 

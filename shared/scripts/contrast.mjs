@@ -11,7 +11,7 @@
 
 import { readFileSync } from "node:fs";
 import { isMain } from "./cli.mjs";
-import { contrastRatio } from "./color.mjs";
+import { contrastRatio, parseColor } from "./color.mjs";
 
 /**
  * Checks each { label?, fg, bg, min? } pair.
@@ -31,6 +31,12 @@ function formatResult({ label, fg, bg, min, ratio, pass }) {
   return `${name}${fg} on ${bg}  ${ratio.toFixed(2)}:1${verdict}`;
 }
 
+function usage(problem) {
+  if (problem) console.error(problem);
+  console.error("Usage: node contrast.mjs <foreground> <background> [--min 4.5]\n       node contrast.mjs --pairs pairs.json");
+  process.exit(2);
+}
+
 function main(argv) {
   let pairs;
   const pairsIndex = argv.indexOf("--pairs");
@@ -38,12 +44,15 @@ function main(argv) {
     pairs = JSON.parse(readFileSync(argv[pairsIndex + 1], "utf8"));
   } else {
     const minIndex = argv.indexOf("--min");
-    const [fg, bg] = argv.filter((_, index) => index !== minIndex && index !== minIndex + 1);
-    if (!fg || !bg) {
-      console.error("Usage: node contrast.mjs <foreground> <background> [--min 4.5]\n       node contrast.mjs --pairs pairs.json");
-      process.exit(2);
+    const min = minIndex === -1 ? undefined : Number(argv[minIndex + 1]);
+    const [fg, bg] = argv.filter((_, index) => minIndex === -1 || (index !== minIndex && index !== minIndex + 1));
+    if (!fg || !bg || Number.isNaN(min)) usage();
+    pairs = [{ fg, bg, ...(min !== undefined && { min }) }];
+  }
+  for (const { fg, bg } of pairs) {
+    for (const value of [fg, bg]) {
+      if (!parseColor(value)) usage(`"${value}" is not a colour. Use hex with its # (quoted in the shell), rgb(), hsl(), oklch() or a CSS colour name.`);
     }
-    pairs = [{ fg, bg, ...(minIndex !== -1 ? { min: Number(argv[minIndex + 1]) } : {}) }];
   }
   const results = checkPairs(pairs);
   console.log(results.map(formatResult).join("\n"));
