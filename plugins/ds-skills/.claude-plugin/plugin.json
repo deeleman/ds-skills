@@ -10,5 +10,5 @@
   "repository": "https://github.com/deeleman/ds-skills",
   "license": "MIT",
   "keywords": ["design-system", "design-tokens", "theming", "react", "react-native"],
-  "skills": ["./skills/ds-audit", "./skills/ds-branding", "./skills/ds-research", "./skills/ds-generate", "./skills/ds-catalogue", "./skills/ds-components"]
+  "skills": ["./skills/ds-audit", "./skills/ds-branding", "./skills/ds-research", "./skills/ds-generate", "./skills/ds-catalogue", "./skills/ds-components", "./skills/ds-voice"]
 }

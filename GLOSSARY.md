@@ -84,6 +84,14 @@ _Avoid_: Style inventory, color audit (when it covers more than colour)
 A record of the brand's identity, covering visual identity (palette, typography) and voice and tone.
 _Avoid_: Brand audit, brand review
 
+**Voice**:
+The brand's personality in words, kept the same in every sentence the product writes.
+_Avoid_: Tone (when meaning the constant personality), brand style
+
+**Tone**:
+How the Voice adapts to a moment of the product (a sale, an error, an empty screen) without changing personality.
+_Avoid_: Mood, voice (when meaning one moment)
+
 **Design Audit**:
 A record of a greenfield product's intended look and feel and preferred colours, gathered by interviewing the user.
 _Avoid_: Research notes, design brief
