@@ -14,9 +14,9 @@ The project context format is in [references/project-context.md](references/proj
 1. Read the context block in `AGENTS.md`, and the Identity Audit (`IDENTITY_AUDIT` from the context block, else `IDENTITY_AUDIT.md` at the workspace root) if it exists:
    - its Visual identity section lists the sources already read and the brand's personality words;
    - an existing Voice & tone section makes this a **re-run**: it is a source too, and the rules the user confirmed and the conflicts they settled there carry forward unless the user changes them. Rules in it without an `(observed: …)` marker count as confirmed. List it under Sources read as "previous run".
-2. Ask in one message:
+2. When `/ds-branding` started this skill, take the sources it just read and ask only whether there are more about writing (a content style guide, product copy). Otherwise, ask in one message:
    - **Where the audit goes**, only when `IDENTITY_AUDIT` is not set or points at a missing file; default `IDENTITY_AUDIT.md`.
-   - **Every source about writing:** brand and content style guides, marketing sites (URLs), the product's own copy (a folder of UI strings, translation files such as `en.json`, screens or a staging URL), and emails or help articles. Offer the sources the Visual identity section and any earlier Voice & tone section list (or that `/ds-branding` just read, when it started this skill) as the starting point.
+   - **Every source about writing:** brand and content style guides, marketing sites (URLs), the product's own copy (a folder of UI strings, translation files such as `en.json`, screens or a staging URL), and emails or help articles. Offer the sources the Visual identity section and any earlier Voice & tone section list as the starting point.
 3. With no sources at all, run the interview in [references/voice-interview.md](references/voice-interview.md) instead of steps 2 and 3, then continue at step 4.
 
 Done when the output path is known and you have the sources, or the user has said there are none and the interview is complete.
