@@ -1,0 +1,89 @@
+# Design System AI Kit
+
+A set of agent skills that take a product from scattered visual decisions (or none at all) to a formal, opinionated set of design tokens, a visual catalogue and primitive layout components.
+
+## Foundations
+
+**Foundations**:
+The complete set of design tokens a design system is built on, together with the helpers to consume them.
+_Avoid_: Base styles, theme (when meaning the whole set)
+
+**Design System Folder**:
+The directory in the user's project that holds everything the kit generates for their design system.
+_Avoid_: DS root, package folder
+
+**Target Platform**:
+The rendering technology the Foundations ship for: Web (React), React Native, or both.
+_Avoid_: Platform (on its own), mobile (when meaning React Native)
+
+**Form Factor**:
+The screen classes the product is designed for: phone, tablet, desktop.
+_Avoid_: Platform, device type
+
+## Tokens
+
+**Design Token**:
+A named design decision (a colour, a distance, a duration) stored as data so code and design share one source of truth.
+_Avoid_: Variable, style constant
+
+**Primitive Token**:
+A token holding a raw value under a neutral, appearance-based name, such as `blue.60`.
+_Avoid_: Reference token, base token, global token
+
+**Semantic Token**:
+A token named for the job it does, such as `bg.brand.strong`, that points at a Primitive Token and never holds a raw value.
+_Avoid_: Alias token, system token
+
+**Component Token**:
+A token scoped to one component, such as `button.radius`, that points at Semantic Tokens or scale steps.
+_Avoid_: Reference token, local token
+
+**Hue**:
+One of at most six non-neutral colour families in the primitive palette, each with up to ten steps numbered 10 to 100. Feedback roles (error, warning, success, info) borrow from these.
+_Avoid_: Tone, colour (when meaning the family)
+
+**Neutral**:
+The grayscale family of the primitive palette, counted separately from the six Hues.
+_Avoid_: Gray scale as a seventh hue
+
+**Brand Palette**:
+The primitive colours taken from the brand identity, sized to what the brand needs rather than to a fixed number of steps.
+_Avoid_: Brand hue, accent palette
+
+**Reversed Palette**:
+The strategy where the dark theme reuses each colour family with its step order inverted: the dark value of step N is the light value of step 110 − N.
+_Avoid_: Inverted theme, auto dark mode
+
+**Override**:
+A dark-theme value that deliberately departs from the Reversed Palette rule, marked as such and justified.
+_Avoid_: Exception, tweak
+
+**Core**:
+The brand-agnostic part of the Foundations: the Neutral and Hue primitives, every scale, and the Semantic contract.
+_Avoid_: Base theme, default theme
+
+**Brand Theme**:
+The brand-specific values (Brand Palette, font families, letter spacing) that fill the Core's Semantic contract; a second brand is a second Brand Theme, not a fork.
+_Avoid_: Skin, brand override
+
+**Text Variant**:
+A named typographic style (display, title, body, label, caption) that bundles family, weight, size, line height and letter spacing.
+_Avoid_: Text style, font preset
+
+**Theme Mode**:
+Light or dark: the variant a set of Semantic and Component Tokens resolves to.
+_Avoid_: Color scheme, appearance
+
+## Audits
+
+**Code Audit**:
+A record of the design values an existing codebase uses today, grouped by token category.
+_Avoid_: Style inventory, color audit (when it covers more than colour)
+
+**Identity Audit**:
+A record of the brand's identity, covering visual identity (palette, typography) and voice and tone.
+_Avoid_: Brand audit, brand review
+
+**Design Audit**:
+A record of a greenfield product's intended look and feel and preferred colours, gathered by interviewing the user.
+_Avoid_: Research notes, design brief
