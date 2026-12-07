@@ -21,7 +21,8 @@
     "check:plugin-version": "node scripts/sync-plugin-version.mjs --check",
     "check:skills": "node scripts/check-skills.mjs",
     "check:shared": "node scripts/sync-shared.mjs --check",
-    "typecheck": "node scripts/typecheck.mjs"
+    "typecheck": "node scripts/typecheck.mjs",
+    "release": "changeset git-tag && git push origin --tags"
   },
   "devDependencies": {
     "@changesets/changelog-github": "^2.0.1",
