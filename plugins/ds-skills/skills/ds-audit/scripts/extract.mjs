@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Copied from shared/scripts/extract.mjs by scripts/sync-shared.mjs. Do not edit this copy: edit the source, then run `npm run sync-shared`.
+// Copied from shared/scripts/extract.mjs in ds-skills (github.com/deeleman/ds-skills). Do not edit this copy: change the source there.
 // Extracts the raw design values a codebase uses today, for /ds-audit to
 // consolidate into CODE_AUDIT.md. It counts; it does not judge.
 //

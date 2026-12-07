@@ -10,3 +10,7 @@ export const duration = { fast: 150, normal: 250 } as const;
 export const easing = { standard: [0.2, 0, 0, 1], exit: [0.4, 0, 1, 1] } as const;
 export const opacity = { disabled: 0.4 } as const;
 export const zIndex = { base: 0, overlay: 1000, toast: 1100 } as const;
+export const shadow = {
+  sm: { web: "0 1px 2px #0000001F", native: { shadowColor: "#000000", shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.12, shadowRadius: 2, elevation: 1 } },
+  lg: { web: "0 8px 24px #0000002E, 0 2px 6px #00000014", native: { shadowColor: "#000000", shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.18, shadowRadius: 24, elevation: 8 } },
+} as const;

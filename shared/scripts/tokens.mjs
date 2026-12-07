@@ -14,6 +14,9 @@
 // references, written as a path string ("color.gray.10", "brand.color.forest",
 // "radius.md") or as { ref, dark?, alpha? }. Plain objects without `ref` are
 // groups or composites (such as a Text Variant) whose leaves are references.
+// A primitive may be a platform composite, { web, native }, holding one value
+// per Target Platform (a shadow: a box-shadow string on web, shadow props and
+// elevation on React Native); it is a single token.
 
 import { pathToFileURL } from "node:url";
 import { resolve } from "node:path";
@@ -36,6 +39,7 @@ export async function loadTokenSet(tokensEntry, brandEntry) {
 
 const isPlainObject = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
 export const isReference = (value) => typeof value === "string" || (isPlainObject(value) && "ref" in value);
+export const isPlatformComposite = (value) => isPlainObject(value) && "web" in value && "native" in value;
 
 /**
  * Visits every leaf of a tier. Leaves are values that are not plain objects,
@@ -45,7 +49,10 @@ export function walkLeaves(tree, visit, { referencing = false } = {}, path = [])
   for (const [key, value] of Object.entries(tree)) {
     const here = [...path, key];
     const isLeaf =
-      !isPlainObject(value) || (referencing && "ref" in value) || ("light" in value && "dark" in value);
+      !isPlainObject(value) ||
+      (referencing && "ref" in value) ||
+      ("light" in value && "dark" in value) ||
+      isPlatformComposite(value);
     if (isLeaf) visit(here.join("."), value);
     else walkLeaves(value, visit, { referencing }, here);
   }
@@ -106,7 +113,7 @@ export function resolveReference(set, reference, mode, seen = []) {
   }
   if (tier === "primitive") {
     const value = lookup(set.primitive, path);
-    if (value === undefined || isPlainObject(value)) return { error: `${path} is not a primitive token` };
+    if (value === undefined || (isPlainObject(value) && !isPlatformComposite(value))) return { error: `${path} is not a primitive token` };
     return { value, path, ...(alpha !== undefined && { alpha }) };
   }
   if (tier === "semantic") {

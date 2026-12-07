@@ -1,0 +1,34 @@
+# /ds-generate
+
+Turns your audits into a complete design token set: primitive, semantic and component tokens in TypeScript, a Brand Theme, light and dark themes, a theme runtime for React and React Native, CSS custom properties and DTCG JSON.
+
+## When to use it
+
+After `/ds-branding` and either `/ds-audit` (existing codebase) or `/ds-research` (greenfield). Run it again whenever the audits or your decisions change: it shows a diff and only writes what you accept.
+
+## What it does
+
+1. Checks it has an Identity Audit plus a Code or Design Audit, and offers to run the missing skill if not.
+2. Asks where the design system lives, the brand name, whether you want light and dark or a single mode, and whether to scaffold a package.
+3. Proposes the tokens one dimension at a time, in this order: colour primitives, Brand Theme, semantic colours, spacing and layout, sizing, radius, border width, typography, elevation, layers and motion, opacity, and component tokens. Each proposal shows how your current values map onto the new tokens and explains its decisions. You accept it or change specific items.
+4. Writes everything following a fixed token contract. Every project gets the same names, so components, catalogues and teammates can rely on them.
+5. Validates the result: tier rules, references that resolve in every mode, and WCAG contrast for every text, icon, border and focus pair. Then it builds `tokens.css` and the DTCG files.
+6. Writes a decisions record explaining every choice and what was rejected.
+
+## What you get
+
+```
+<design system folder>/
+  src/tokens/          primitive, semantic and component tokens
+  src/brands/<brand>/  your Brand Theme
+  src/theme/           createTheme, theme controllers, ThemeProvider, useTheme, tokens.css
+  dtcg/                DTCG 2025.10 JSON for Figma, Tokens Studio and Style Dictionary
+  scripts/tokens/      tokens:check and tokens:build, no dependencies
+  docs/tokens-decisions.md
+```
+
+On the web, the theme follows the system setting by default (falling back to light), switches with `data-theme` on `<html>`, and remembers the user's choice. On React Native, it follows `Appearance`, uses hairline borders and Android's 48dp touch targets.
+
+## Requirements
+
+Node 22.18 or later.

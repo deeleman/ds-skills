@@ -25,7 +25,7 @@ const KINDS = ["scripts", "references"];
 const HEADER_MARK = "Copied from shared/";
 
 function header(kind, file) {
-  const text = `${HEADER_MARK}${kind}/${file} by scripts/sync-shared.mjs. Do not edit this copy: edit the source, then run \`npm run sync-shared\`.`;
+  const text = `${HEADER_MARK}${kind}/${file} in ds-skills (github.com/deeleman/ds-skills). Do not edit this copy: change the source there.`;
   return kind === "scripts" ? `// ${text}\n` : `<!-- ${text} -->\n\n`;
 }
 

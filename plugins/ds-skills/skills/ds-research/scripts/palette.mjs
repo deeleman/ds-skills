@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Copied from shared/scripts/palette.mjs by scripts/sync-shared.mjs. Do not edit this copy: edit the source, then run `npm run sync-shared`.
+// Copied from shared/scripts/palette.mjs in ds-skills (github.com/deeleman/ds-skills). Do not edit this copy: change the source there.
 // Generates a 10-step colour family (steps 10..100, 10 lightest) from one seed
 // colour, and derives its dark-mode twin with the Reversed Palette rule:
 // the dark value of step N is the light value of step 110 - N.
