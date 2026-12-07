@@ -17,12 +17,12 @@ After `/ds-generate`. Run it again to refresh the components: it replaces only t
 </Column>
 ```
 
-- **Props take design tokens only:** spacing (`padding`, `paddingX`, `margin`, `gap`), sizes (`width`, `height`), `bg`, `borderColor`, `borderWidth`, `radius`, `elevation`, plus `variant` and `color` on `Text`. The values are your token names in camelCase.
+- **Props take design tokens only:** spacing (`padding`, `paddingX`, `margin`, `gap`), sizes (`width`, `height` and their `min`/`max` forms, or `"full"`), `bg`, `borderColor`, `borderWidth`, `borderSide`, `radius`, `elevation`, `grow` and `shrink`, plus `variant` and `color` on `Text`. The values are your token names in camelCase. A group's default token also answers to the group's name, so `bg="raised"` works as well as `bg="raisedDefault"`.
 - **Typos are caught at compile time.** The prop types come from your token files, so a misspelt or retired token is a type error.
 - **One API, two platforms.**
   - On the web, the components render DOM elements (choose one with `as`) and read the CSS variables in `tokens.css`, so switching between light and dark needs no re-render.
   - On React Native, they render `View` and `Text` with values from `useTheme()`, including native shadows and font handling.
-- **`Flex` covers layout:** `direction`, `align`, `justify`, `wrap` and `grow`. `Row` and `Column` fix the direction.
+- **`Flex` covers layout:** `direction` (a row by default on both platforms), `align`, `justify` and `wrap`. `Row` and `Column` fix the direction.
 - **Escape hatches remain:** `style` and `className` are still there for the rare value no token covers.
 
 ## Requirements
