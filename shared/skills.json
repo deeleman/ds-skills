@@ -17,7 +17,7 @@
     "references": ["project-context.md"]
   },
   "ds-catalogue": {
-    "scripts": ["validate.mjs"],
+    "scripts": ["build-catalogue.mjs"],
     "references": ["project-context.md"]
   },
   "ds-components": {
