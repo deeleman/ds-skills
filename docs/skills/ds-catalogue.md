@@ -25,7 +25,7 @@ The page switches between system, light and dark using your own tokens, exactly 
 
 ## What it asks
 
-Where to put the catalogue (default `<design system>/tokens-catalogue`), and your logo. It reuses both on later runs. It loads Google Fonts for brand fonts that come from there.
+Where to put the catalogue (default `<design system>/tokens-catalogue`), and your logo. The page records the options it was built with, so later runs reuse them without asking again. It loads Google Fonts for brand fonts that come from there.
 
 ## Requirements
 

@@ -36,8 +36,8 @@ The kit is under construction. Skills land in this order:
 | `/ds-research` | Interviews you about palette, density, shape, depth, motion and type for a greenfield product, and writes `DESIGN_AUDIT.md`. | [Available](docs/skills/ds-research.md) |
 | `/ds-generate` | Turns the audits into primitive, semantic and component tokens in TypeScript, with light and dark themes, React and React Native theme bindings and DTCG JSON. | [Available](docs/skills/ds-generate.md) |
 | `/ds-catalogue` | Builds a self-contained HTML catalogue of every token. | [Available](docs/skills/ds-catalogue.md) |
-| `/ds-components` | Generates `Box`, `Text`, `Row`, `Column` and `Flex` for React and React Native. | Planned |
-| `/ds-voice` | Extracts voice, tone and copywriting rules into `IDENTITY_AUDIT.md`. | Planned |
+| `/ds-components` | Generates `Box`, `Text`, `Row`, `Column` and `Flex` for React and React Native. | [Available](docs/skills/ds-components.md) |
+| `/ds-voice` | Captures voice, tone per moment and copywriting rules from guides, sites and product copy (or an interview), and writes the voice and tone section of `IDENTITY_AUDIT.md`. | [Available](docs/skills/ds-voice.md) |
 | `/ds-foundations` | Runs the full sequence for either starting point. | Planned |
 
 ## Install

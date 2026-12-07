@@ -23,5 +23,8 @@
   "ds-components": {
     "scripts": ["validate.mjs"],
     "references": ["project-context.md"]
+  },
+  "ds-voice": {
+    "references": ["project-context.md"]
   }
 }

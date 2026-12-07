@@ -14,7 +14,9 @@
 // --identity adds the Voice & tone section when the Identity Audit has one.
 // --decisions adds the decisions record. --fonts loads web fonts from a public
 // stylesheet (Google Fonts); without it, fonts fall back to their stacks.
-// Writes <directory>/index.html, replacing a previous catalogue.
+// Writes <directory>/index.html, replacing a previous catalogue. The page
+// records the options it was built with in <meta name="ds-skills:options">,
+// as JSON, so a rebuild can reuse them.
 
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { extname, join } from "node:path";
@@ -424,7 +426,7 @@ const SCRIPT = `
 `;
 
 /** Builds the catalogue page for a loaded token set. */
-export function buildCatalogue(set, { modes = MODES, title, logo, identity, decisions, fonts } = {}) {
+export function buildCatalogue(set, { modes = MODES, title, logo, identity, decisions, fonts, build } = {}) {
   const result = validate(set, { modes });
   const name = set.brand?.name ?? "Design system";
   const pageTitle = title ?? `${name.replace(/(^|-)(\w)/g, (_, dash, letter) => (dash ? " " : "") + letter.toUpperCase())} Design Tokens`;
@@ -455,7 +457,7 @@ export function buildCatalogue(set, { modes = MODES, title, logo, identity, deci
     .join("\n");
   const toc = sections
     .filter(([id]) => body.includes(`<section id="${id}"`))
-    .map(([id, label]) => `<a href="#${id}">${label}</a>`)
+    .map(([id, label]) => `<a href="#${id}">${esc(label)}</a>`)
     .join("");
   const modeButtons = modes.length > 1
     ? `<div class="modes" role="group" aria-label="Theme mode">${["system", ...modes].map((mode) => `<button type="button" data-mode="${mode}" aria-pressed="false">${mode[0].toUpperCase()}${mode.slice(1)}</button>`).join("")}</div>`
@@ -466,7 +468,8 @@ export function buildCatalogue(set, { modes = MODES, title, logo, identity, deci
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="generator" content="ds-skills build-catalogue">
-<title>${esc(pageTitle)}</title>
+${build ? `<meta name="ds-skills:options" content="${esc(JSON.stringify(build))}">
+` : ""}<title>${esc(pageTitle)}</title>
 ${fonts ? `<link rel="stylesheet" href="${esc(fonts)}">` : ""}
 <style>
 ${emitCss(set, { modes, source: "the token set" })}
@@ -517,6 +520,8 @@ async function main(argv) {
     identity: readOptional("--identity"),
     decisions: readOptional("--decisions"),
     fonts: option("--fonts"),
+    // Recorded in the page so a later rebuild can reuse the same options.
+    build: Object.fromEntries(["--modes", "--title", "--logo", "--identity", "--decisions", "--fonts"].filter(option).map((name) => [name.slice(2), option(name)])),
   });
   mkdirSync(out, { recursive: true });
   writeFileSync(join(out, "index.html"), html);

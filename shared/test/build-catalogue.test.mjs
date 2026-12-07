@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { buildCatalogue } from "../scripts/build-catalogue.mjs";
 import { loadTokenSet } from "../scripts/tokens.mjs";
@@ -42,6 +43,28 @@ describe("buildCatalogue", () => {
     assert.match(full, /<section id="voice"[\s\S]*Warm and direct\./);
     assert.match(full, /<section id="decisions"[\s\S]*<h3>Context<\/h3>/);
     assert.doesNotMatch(full, /Design tokens: decisions/);
+  });
+
+  it("renders the section /ds-voice writes, and only that section", () => {
+    const template = readFileSync(new URL("../../plugins/ds-skills/skills/ds-voice/references/voice-and-tone-template.md", import.meta.url), "utf8");
+    const voice = template.match(/```markdown\n(<!-- ds-skills:voice-and-tone:start -->[\s\S]*?)```/)[1];
+    const identity = `# Identity Audit\n\n<!-- ds-skills:visual-identity:start -->\n## Visual identity\n\nForest and Cream.\n<!-- ds-skills:visual-identity:end -->\n\n${voice}`;
+    const full = buildCatalogue(set, { identity });
+    const section = full.slice(full.indexOf('<section id="voice"'), full.indexOf("</section>", full.indexOf('<section id="voice"')));
+    for (const heading of ["Voice", "Tone by moment", "Grammar and mechanics", "Word list", "UI copy patterns", "Examples", "Conflicts and open questions"]) {
+      assert.match(section, new RegExp(`<h4>${heading}</h4>`), heading);
+    }
+    assert.match(section, /<table>[\s\S]*<th>We are<\/th>/);
+    assert.match(section, /<blockquote>/);
+    assert.doesNotMatch(section, /Forest and Cream|ds-skills:|Written by|\| ---/);
+  });
+
+  it("records the options it was built with, for rebuilds", () => {
+    assert.doesNotMatch(html, /ds-skills:options/);
+    const page = buildCatalogue(set, { build: { logo: "assets/logo.svg", fonts: "https://fonts.googleapis.com/css2?family=Inter&display=swap" } });
+    const content = page.match(/<meta name="ds-skills:options" content="([^"]*)">/)[1];
+    const decoded = content.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+    assert.deepEqual(JSON.parse(decoded), { logo: "assets/logo.svg", fonts: "https://fonts.googleapis.com/css2?family=Inter&display=swap" });
   });
 
   it("drops the mode switch for a single-mode set", () => {

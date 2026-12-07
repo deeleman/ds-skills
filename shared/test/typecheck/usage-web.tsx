@@ -1,0 +1,33 @@
+// Type-level checks for the web components: valid token props compile,
+// invalid ones are rejected.
+import { Box, Column, Flex, Row, Text } from "./components/web/index.ts";
+
+export const valid = (
+  <Column as="main" padding="lg" gap="md" bg="neutralDefault">
+    <Row align="center" justify="between" paddingX="xl" radius="md" elevation="raised" borderColor="neutralStrong">
+      <Text as="h1" variant="titleLg" color="primary">Fresh beans</Text>
+      <Text variant="bodySm" color="inverseSecondary" truncate>Roasted this week</Text>
+    </Row>
+    <Box as="a" href="/shop" bg="brandStrong" width="controlMd" onClick={() => undefined} />
+    <Flex wrap inline direction="rowReverse" gap="2xl" />
+    <Box as="hr" borderSide="bottom" borderWidth="hairline" borderColor="neutral" width="full" />
+    <Box bg="raised" grow shrink={false} maxWidth="full" />
+    <Text as="p" paddingY="sm" color="secondary">Padded text</Text>
+    <Row as="ul" gap="sm"><li>One</li></Row>
+  </Column>
+);
+
+// @ts-expect-error: a misspelt background token
+export const badBg = <Box bg="neutralDefualt" />;
+// @ts-expect-error: raw lengths are not space tokens
+export const badSpace = <Box padding="16px" />;
+// @ts-expect-error: text colours are semantic text tokens, not primitives
+export const badColor = <Text color="gray.100" />;
+// @ts-expect-error: an unknown Text Variant
+export const badVariant = <Text variant="hugeXl" />;
+// @ts-expect-error: anchor-only attributes need as="a"
+export const badAttribute = <Box href="/shop" />;
+// @ts-expect-error: Column with `as` still checks token props
+export const badAs = <Column as="section" bg="white" />;
+// @ts-expect-error: Row with `as` still checks the element's own attributes
+export const badRowAttribute = <Row as="ul" href="/shop" />;

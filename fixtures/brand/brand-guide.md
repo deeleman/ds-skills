@@ -23,6 +23,12 @@ Forest and Cream should cover most of any composition. Ember never exceeds about
 - **Fraunces** (Google Fonts, SIL Open Font License) for headlines, in Bold (700) and SemiBold (600). Tight tracking (-2%) above 32px.
 - **Inter** (Google Fonts, SIL Open Font License) for everything else, in Regular (400), Medium (500) and SemiBold (600).
 
+## Voice
+
+We talk like the person behind the counter at your favourite café: friendly, knowledgeable, never snobby. Explain coffee words the first time you use them. Keep sentences short.
+
+Write "we" and "you". Use sentence case everywhere, buttons included. British spelling. One exclamation mark at most, and only when something is genuinely exciting.
+
 ## Imagery
 
 Natural light, close-ups of beans and brewing, people in kitchens rather than cafés.

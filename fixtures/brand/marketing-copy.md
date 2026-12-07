@@ -25,3 +25,17 @@ We couldn't take payment for your next delivery. Update your card and we'll get 
 ## Subscription paused
 
 Your subscription is paused until 14 March. We'll send you a reminder a few days before it starts again.
+
+## New roast email
+
+**Subject:** NEW ROAST ALERT!!! 🎉
+
+Ethiopia Guji has landed, and it's a cracker! Think blueberries, jasmine and a clean, tea-like finish. Add it to your next delivery before it sells out!!
+
+[Add To My Delivery]
+
+## Cancel subscription
+
+**Cancel your subscription?** You won't be charged again, and anything already roasting will still reach you.
+
+[Cancel subscription] [Keep my beans coming]
