@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Copied from shared/scripts/extract.mjs in ds-skills (github.com/deeleman/ds-skills). Do not edit this copy: change the source there.
 // Extracts the raw design values a codebase uses today, for /ds-audit to
-// consolidate into CODE_AUDIT.md. It counts; it does not judge.
+// consolidate into CODE_AUDIT.md. It counts, and hints at colour families;
+// the judgement stays with the skill.
 //
 // Usage:
 //   node extract.mjs <path> [<path> …] [--max-locations 8]
@@ -10,8 +11,8 @@
 // SCSS, Sass, Less, JS/TS (inline styles, CSS-in-JS, React Native StyleSheet,
 // Tailwind config) and token-like JSON files, and prints JSON:
 //   {
-//     paths, filesScanned, platform,
-//     colors:        [{ hex, oklch, uses, count, definitions, written, properties, locations }],
+//     paths, filesScanned, platform, neutralHue,
+//     colors:        [{ hex, oklch, family, uses, count, definitions, written, properties, locations }],
 //     colorClusters: [{ hexes, spread }]   near-duplicates worth reviewing,
 //     variables:     [{ name, kind, value, location, references, implicit? }]
 //                    CSS custom properties, Sass variables and Tailwind theme keys,
@@ -31,6 +32,9 @@
 // pixels and are written with `px`. React Native shadow parts are listed
 // under shadow as "shadowOpacity: 0.15" and similar. Every list is sorted by
 // count, most used first.
+// `family` is a hint for grouping: "neutral", "tint" (a pale colour that is
+// not grey, such as a cream surface or a status background) or "hue".
+// `neutralHue` is the undertone the greys share, or null (see classifyFamilies).
 
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { basename, extname, join, relative } from "node:path";
@@ -349,11 +353,13 @@ export function extract(paths, { maxLocations = 8 } = {}) {
       ...rest,
     };
   });
+  const { families, neutralHue } = classifyFamilies(colorList);
   return {
     paths: roots,
     filesScanned: files.length,
     platform,
-    colors: colorList,
+    neutralHue,
+    colors: colorList.map(({ hex, oklch, ...rest }) => ({ hex, oklch, family: families.get(hex), ...rest })),
     colorClusters: clusterColors(colorList),
     variables,
     values: Object.fromEntries(Object.entries(values).map(([category, tally]) => [category, tally.list()])),
@@ -361,6 +367,53 @@ export function extract(paths, { maxLocations = 8 } = {}) {
       .map(([className, count]) => ({ className, count }))
       .sort((a, b) => b.count - a.count || a.className.localeCompare(b.className)),
   };
+}
+
+// Chroma alone cannot tell a pale grey from a pale tint: near white every
+// colour has little chroma (slate-200 has more than red-50). What separates
+// them is that a product's greys share one undertone, and get more chromatic
+// as they darken. So:
+// - the undertone is the usage-weighted mean hue of the mid-lightness greys
+//   (text and border colours, which are never tints);
+// - a colour with almost no chroma is neutral, whatever its hue;
+// - a low-chroma colour near the undertone is neutral when it is no more
+//   chromatic than the next darker grey; a pale one that is, is a tint;
+// - a pale low-chroma colour off the undertone is a tint, a darker one is a
+//   second grey when its chroma is very low, and a hue otherwise.
+const ACHROMATIC = 0.008;
+const LOW_CHROMA = 0.05;
+const GREY_CHROMA = 0.02;
+const PALE = 0.85;
+const UNDERTONE_RANGE = 30;
+
+export function classifyFamilies(colorList) {
+  const measured = colorList.map(({ hex, uses = 0 }) => ({ hex, uses, ...rgbToOklch(parseColor(hex)) }));
+  const mid = measured.filter(({ l, c }) => c < LOW_CHROMA && c >= ACHROMATIC && l >= 0.2 && l <= 0.8);
+  let neutralHue = null;
+  if (mid.length > 0) {
+    const sum = mid.reduce((total, { h, uses }) => {
+      const radians = (h * Math.PI) / 180;
+      return { x: total.x + (uses + 1) * Math.cos(radians), y: total.y + (uses + 1) * Math.sin(radians) };
+    }, { x: 0, y: 0 });
+    neutralHue = Math.round(((Math.atan2(sum.y, sum.x) * 180) / Math.PI + 360) % 360);
+  }
+  const nearUndertone = ({ h }) => neutralHue !== null && Math.abs(((h - neutralHue + 540) % 360) - 180) <= UNDERTONE_RANGE;
+
+  const families = new Map();
+  // Darkest first, so each pale colour meets the greys darker than it.
+  let darkerGreyChroma = Infinity;
+  for (const colour of [...measured].sort((a, b) => a.l - b.l)) {
+    const { hex, l, c } = colour;
+    let family;
+    if (c < ACHROMATIC) family = "neutral";
+    else if (c >= LOW_CHROMA) family = "hue";
+    else if (nearUndertone(colour)) family = l < PALE || c <= darkerGreyChroma ? "neutral" : "tint";
+    else if (l >= PALE) family = "tint";
+    else family = c < GREY_CHROMA ? "neutral" : "hue";
+    if (family === "neutral" && c >= ACHROMATIC && nearUndertone(colour)) darkerGreyChroma = c;
+    families.set(hex, family);
+  }
+  return { families, neutralHue };
 }
 
 // Groups opaque colours that are perceptually near-identical. Each cluster

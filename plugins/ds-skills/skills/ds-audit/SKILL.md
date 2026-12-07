@@ -47,9 +47,9 @@ Work category by category, in the order of the template, applying these rules to
 
 For colours specifically:
 
-- **Family:** a colour with OKLCH chroma under 0.02 (the `oklch.c` field) is neutral, and so is one under 0.05 used as a grey: for text, borders or surfaces alongside the other neutrals (Tailwind's cool greys sit around 0.02 to 0.04). The rest group into hue families by `oklch.h`.
+- **Family:** take each colour's `family` from the extractor. **Neutral** colours form the neutral family; **hue** colours group into hue families by `oklch.h`; a **tint** (a pale colour that is not grey: a cream surface, a status background) joins the hue family nearest its hue, marked "tint" in Notes. Tints are surfaces, never the colour a family is named after. Role evidence overrides the hint: a pale colour used as a status background joins its status hue, and one used for body text or borders alongside the greys is neutral; say so in Notes.
 - **Shadow colours** (the translucent blacks inside shadows) belong to Elevation, and scrims to the Overlay role, not to the families.
-- **Brand candidates:** note colours that look like the brand's (the most used non-neutral, named `brand` or `primary`), but leave the Brand Palette to `/ds-branding`.
+- **Brand candidates:** note colours that look like the brand's (the most used non-neutral, named `brand` or `primary`, and much-used tints such as a cream surface), but leave the Brand Palette to `/ds-branding`.
 
 For lengths, pair font sizes with their line heights where the code pairs them; list shadows from smallest to largest with React Native shadow parts and `elevation` beside them; pair durations with the easings used alongside them.
 

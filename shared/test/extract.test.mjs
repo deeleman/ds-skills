@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { extract } from "../scripts/extract.mjs";
+import { classifyFamilies, extract } from "../scripts/extract.mjs";
 
 const fixture = fileURLToPath(new URL("../../fixtures/legacy-react-app", import.meta.url));
 const result = extract(fixture);
@@ -120,8 +120,50 @@ describe("extract on the legacy fixture", () => {
     assert.equal(split.platform.tailwindConfig, true);
   });
 
+  it("hints each colour's family, telling pale tints from greys", () => {
+    const family = (hex) => result.colors.find((color) => color.hex === hex).family;
+    assert.equal(family("#F6F1E7"), "tint");
+    assert.equal(family("#E5E7EB"), "neutral");
+    assert.equal(family("#2F5D50"), "hue");
+    assert.equal(typeof result.neutralHue, "number");
+  });
+
   it("caps locations per entry", () => {
     const capped = extract(fixture, { maxLocations: 1 });
     assert.ok(capped.colors.every((color) => color.locations.length <= 1));
+  });
+});
+
+describe("classifyFamilies", () => {
+  const classify = (hexes) => classifyFamilies(hexes.map((hex) => ({ hex, uses: 1 })));
+  const slate = ["#F8FAFC", "#F1F5F9", "#E2E8F0", "#CBD5E1", "#64748B", "#334155", "#0F172A"];
+  const gray = ["#F9FAFB", "#F3F4F6", "#E5E7EB", "#D1D5DB", "#6B7280", "#374151", "#111827"];
+  const stone = ["#FAFAF9", "#F5F5F4", "#E7E5E4", "#D6D3D1", "#78716C", "#44403C", "#1C1917"];
+  const tints = ["#F6F1E7", "#E9DDD6", "#FEF2F2", "#EFF6FF", "#E3F1EC"];
+
+  for (const [name, greys] of Object.entries({ slate, gray, stone })) {
+    it(`keeps every ${name} grey neutral and every pale tint apart`, () => {
+      const { families } = classify([...greys, ...tints]);
+      for (const hex of greys) assert.equal(families.get(hex), "neutral", hex);
+      for (const hex of tints) assert.equal(families.get(hex), "tint", hex);
+    });
+  }
+
+  it("tells a blue tint from slate greys of the same hue", () => {
+    const { families, neutralHue } = classify([...slate, "#EFF6FF"]);
+    assert.ok(Math.abs(neutralHue - 255) <= 10, String(neutralHue));
+    assert.equal(families.get("#E2E8F0"), "neutral");
+    assert.equal(families.get("#EFF6FF"), "tint");
+  });
+
+  it("keeps saturated colours as hues", () => {
+    assert.equal(classify([...gray, "#2F5D50"]).families.get("#2F5D50"), "hue");
+  });
+
+  it("without mid-lightness greys, has no undertone and keeps only achromatic colours neutral", () => {
+    const { families, neutralHue } = classify(["#FFFFFF", "#F5F5F5", "#000000", "#F6F1E7"]);
+    assert.equal(neutralHue, null);
+    assert.deepEqual(["#FFFFFF", "#F5F5F5", "#000000"].map((hex) => families.get(hex)), ["neutral", "neutral", "neutral"]);
+    assert.equal(families.get("#F6F1E7"), "tint");
   });
 });
