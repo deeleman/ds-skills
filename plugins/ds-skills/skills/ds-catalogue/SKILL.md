@@ -22,7 +22,7 @@ Done when you have the tokens entry and the Brand Theme entry, both existing fil
 ## 2. Settle the options
 
 1. **Where:** `CATALOGUE_PATH` from the context block, else propose `<DESIGN_SYSTEM_FOLDER>/tokens-catalogue`. When the folder holds an `index.html` not made by this skill (it lacks `<meta name="generator" content="ds-skills build-catalogue">`), ask before replacing it. A previous catalogue is replaced without asking.
-2. **Logo:** the logo file the Identity Audit lists, else ask the user for one (SVG, PNG, JPG or GIF), or none. It is embedded in the page.
+2. **Logo:** the logo file the Identity Audit lists, else ask the user for one (SVG, PNG, JPG or GIF), or none. A file from outside the project is copied to `<DESIGN_SYSTEM_FOLDER>/assets/logo.<ext>` first, so rebuilds work on any checkout. It is embedded in the page.
 3. **Fonts:** for each Brand Theme family the Identity Audit says comes from Google Fonts, build one Google Fonts stylesheet URL with the weights the tokens use (`https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Fraunces:wght@600;700&display=swap`). Families from anywhere else fall back to their stacks.
 4. **Extras:** the Identity Audit (`IDENTITY_AUDIT`, else `IDENTITY_AUDIT.md`) when it exists, so the Voice & tone section appears when the audit has one; and the decisions record, `<DESIGN_SYSTEM_FOLDER>/docs/tokens-decisions.md`, when it exists.
 
@@ -32,7 +32,7 @@ Done when the output path, logo, fonts and extras are settled.
 
 ## 3. Build
 
-1. Validate first: `node <this skill>/scripts/validate.mjs <tokens entry> --brand <brand entry>` (add `--modes <mode>` for a single-mode product, from `THEME_MODES`). Errors and failing pairs do not stop the catalogue, which shows them, but tell the user and suggest `/ds-generate` or `tokens:check` to fix them.
+1. Validate first: `node <this skill>/scripts/validate.mjs <tokens entry> --brand <brand entry>`. For a single-mode product, add `--modes <mode>` (from `THEME_MODES`) here and to the build command. Errors and failing pairs do not stop the catalogue, which shows them, but tell the user and suggest `/ds-generate` or `tokens:check` to fix them.
 2. Build:
 
    ```sh
@@ -45,5 +45,5 @@ Done when `index.html` is written.
 ## 4. Hand over
 
 1. Write `CATALOGUE_PATH` to the context block, as the project context reference describes.
-2. Offer to make rebuilding independent of this skill: copy `build-catalogue.mjs` and `markdown.mjs` from this skill's `scripts/` into `<DESIGN_SYSTEM_FOLDER>/scripts/tokens/` (the other scripts it imports are there already when `/ds-generate` set the folder up; copy any that are missing), and add a `tokens:catalogue` script with the build command above, its paths relative to the Design System Folder.
+2. Offer to make rebuilding independent of this skill: copy every `.mjs` file in this skill's `scripts/` into `<DESIGN_SYSTEM_FOLDER>/scripts/tokens/`, replacing older copies there (the scripts import each other, so they must come from the same release), and add a `tokens:catalogue` script with the build command above, its paths relative to the Design System Folder. When older copies were replaced, run `tokens:build` too, so `tokens.css` matches the refreshed scripts, and tell the user what changed in it.
 3. Tell the user where the catalogue is and how to open it (it works straight from disk), what it shows, and to run `/ds-catalogue` again (or `tokens:catalogue`) after changing tokens.

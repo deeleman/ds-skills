@@ -265,7 +265,7 @@ function elevation(set) {
     walkLeaves(set.semantic.elevation, (path, reference) => {
       const resolved = resolveReference(set, reference, "light");
       const native = resolved.value?.native;
-      levels.push(`<div class="elevation-card" style="box-shadow:${varOf(`elevation.${path}`)}">${tokenName(`elevation.${path}`)}<small>${esc(refOf(reference))}</small>${
+      levels.push(`<div class="elevation-card" style="box-shadow:${varOf(`elevation.${path}`)}, inset 0 0 0 1px var(--border-neutral-subtle, transparent)">${tokenName(`elevation.${path}`)}<small>${esc(refOf(reference))}</small>${
         native ? `<small>RN: offset ${native.shadowOffset?.width}/${native.shadowOffset?.height}, opacity ${native.shadowOpacity}, radius ${native.shadowRadius}, elevation ${native.elevation}</small>` : ""
       }</div>`);
     }, { referencing: true });
@@ -363,6 +363,7 @@ th{font-weight:600;color:var(--text-secondary,#555)}
 .ramp-row{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:4px 0}
 .ramp-mode{width:40px;font-size:12px;color:var(--text-secondary,#555)}
 .swatch{display:inline-flex;align-items:center;justify-content:center;min-width:64px;height:40px;padding:0 6px;border-radius:6px;font-size:12px;font-family:ui-monospace,Menlo,monospace;box-shadow:inset 0 0 0 1px #80808059}
+.colour-table{table-layout:fixed}.colour-table th:first-child{width:40%}
 .chip{display:inline-block;width:20px;height:20px;border-radius:4px;vertical-align:middle;box-shadow:inset 0 0 0 1px #80808073}
 .badge{display:inline-block;font-size:11px;padding:0 6px;border-radius:999px;background:var(--bg-warning-weak,#fff4d6);color:var(--text-warning,#7a4b00)}
 .brand-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px}
@@ -378,7 +379,7 @@ th{font-weight:600;color:var(--text-secondary,#555)}
 .bar{display:block;height:12px;background:var(--bg-brand-strong,#444);border-radius:2px}
 .sizes,.shapes{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-end}
 .size-item,.shape-item{display:grid;justify-items:start;gap:6px}
-.size-box{display:block;background:var(--bg-neutral-strong,#ccc);border-radius:4px}
+.size-box{display:block;background:var(--bg-neutral-strong,#ccc);border-radius:4px;box-shadow:inset 0 0 0 1px var(--border-neutral-strong,#999)}
 .shape{display:block;width:80px;height:80px;background:var(--bg-neutral-strong,#e5e5e5);box-shadow:inset 0 0 0 1px var(--border-neutral-strong,#999)}
 .shape.outlined{background:transparent;box-shadow:none;border-style:solid;border-color:var(--border-neutral-strong,#555)}
 .shape.filled{background:var(--bg-brand-strong,#444)}
@@ -386,8 +387,8 @@ th{font-weight:600;color:var(--text-secondary,#555)}
 .family-sample{font-size:32px;margin:0}
 .weights{display:flex;flex-wrap:wrap;gap:16px;font-size:18px}
 .variant p{margin:0 0 4px}
-.elevations{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:24px;padding:16px;background:var(--bg-neutral-subtle,#f5f5f5);border-radius:12px}
-.elevation-card{display:grid;gap:4px;padding:16px;border-radius:12px;background:var(--bg-raised-default,#fff);min-height:96px}
+.elevations{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:24px;padding:24px;background:var(--bg-neutral-default,#fff);border:1px solid var(--border-neutral-default,#ddd);border-radius:12px}
+.elevation-card{display:grid;gap:4px;padding:16px;border-radius:12px;background:var(--bg-raised-default,#fff);min-height:96px;box-shadow:inset 0 0 0 1px var(--border-neutral-subtle,transparent)}
 .layers{padding-left:20px}
 .motions{display:grid;gap:12px}
 .motion{display:grid;grid-template-columns:240px 1fr;align-items:center;gap:12px}
