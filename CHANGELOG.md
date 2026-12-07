@@ -1,5 +1,11 @@
 # ds-skills
 
+## 0.1.1
+
+### Patch Changes
+
+- [#12](https://github.com/deeleman/ds-skills/pull/12) [`feacc42`](https://github.com/deeleman/ds-skills/commit/feacc42d2683366b5359120ca1252a6518a75b30) Thanks [@deeleman](https://github.com/deeleman)! - `/ds-audit` no longer classes pale tints (a cream surface, status backgrounds) as neutrals: the extractor hints each colour's family from the greys' shared undertone, and `/ds-generate` never seeds a hue family from a tint.
+
 ## 0.1.0
 
 ### Minor Changes
