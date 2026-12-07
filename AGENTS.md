@@ -9,7 +9,7 @@ This repo ships one plugin, `ds-skills`, made of agent skills for generating des
 - `.claude-plugin/marketplace.json` is the self-hosted marketplace (`deeleman`) that points at the plugin root.
 - `docs/skills/<name>.md` is the human-facing page for each skill. `docs/adr/` holds the ADRs.
 - `fixtures/` holds sample projects for trying skills by hand: `legacy-react-app` for `/ds-audit`, `greenfield` for the greenfield flow, `brand` for `/ds-branding` and `/ds-voice`.
-- `shared/scripts/` holds the dependency-free scripts skills run (colour maths, palette, contrast, extraction), with tests in `shared/test/`. `shared/skills.json` lists which scripts each skill ships.
+- `shared/scripts/` holds the dependency-free scripts skills run (colour maths, palette, contrast, extraction, validation, DTCG emission), with tests in `shared/test/`. `shared/references/` holds reference docs several skills read, such as the project context format. `shared/skills.json` lists which shared files each skill ships.
 - `scripts/` holds repo tooling. It is never shipped.
 
 ## Rules

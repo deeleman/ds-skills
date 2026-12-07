@@ -1,10 +1,12 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { extract } from "../scripts/extract.mjs";
 
 const fixture = fileURLToPath(new URL("../../fixtures/legacy-react-app", import.meta.url));
 const result = extract(fixture);
+const variable = (name) => result.variables.find((entry) => entry.name === name);
 const values = (category) => result.values[category].map((entry) => entry.value);
 
 describe("extract on the legacy fixture", () => {
@@ -13,8 +15,8 @@ describe("extract on the legacy fixture", () => {
   });
 
   it("detects both React DOM and React Native code, and the Tailwind config", () => {
-    assert.ok(result.platform.reactDom > 0);
-    assert.ok(result.platform.reactNative > 0);
+    assert.equal(result.platform.reactDom, 4);
+    assert.equal(result.platform.reactNative, 2);
     assert.equal(result.platform.tailwindConfig, true);
   });
 
@@ -68,8 +70,54 @@ describe("extract on the legacy fixture", () => {
     assert.ok(values("elevation").includes("3"));
   });
 
-  it("collects Tailwind utility classes", () => {
-    assert.ok(result.tailwind.some((entry) => entry.className === "rounded-pill"));
+  it("collects class names", () => {
+    assert.ok(result.classNames.some((entry) => entry.className === "rounded-pill"));
+  });
+
+  it("counts definitions apart from uses, and gives each colour its OKLCH values", () => {
+    const brand = result.colors.find((color) => color.hex === "#2F5D50");
+    assert.equal(brand.definitions, 2);
+    assert.equal(brand.oklch.h, 173);
+  });
+
+  it("reads Tailwind theme keys and counts the classes that use them", () => {
+    assert.equal(variable("colors.brand").value, "#2F5D50");
+    assert.equal(variable("colors.brand").references, 1);
+    assert.equal(variable("colors.danger").references, 0);
+    assert.equal(variable("borderRadius.pill").references, 1);
+  });
+
+  it("counts uses through variables, and leaves pure definitions at zero", () => {
+    assert.equal(result.colors.find((color) => color.hex === "#E4E4E7").uses, 1);
+    assert.equal(result.colors.find((color) => color.hex === "#284F44").uses, 0);
+    assert.equal(result.colors.find((color) => color.hex === "#2F5D50").uses, 6);
+  });
+
+  it("marks Tailwind keys applied by base styles as implicit", () => {
+    assert.equal(variable("fontFamily.sans").implicit, true);
+    assert.equal(variable("fontFamily.display").implicit, undefined);
+  });
+
+  it("finds CSS variables that are defined but never referenced", () => {
+    assert.equal(variable("--primary").references, 0);
+    assert.equal(variable("$card-border").references, 1);
+  });
+
+  it("files React Native shadow parts under shadow, not radius or sizing", () => {
+    assert.ok(values("shadow").includes("shadowRadius: 6"));
+    assert.ok(values("shadow").includes("shadowOffset: { width: 0, height: 2 }"));
+    assert.ok(!values("radius").includes("6px") || result.values.radius.find((entry) => entry.value === "6px").count === 1);
+    assert.ok(!values("sizing").includes("2px"));
+  });
+
+  it("records outline widths for focus rings", () => {
+    assert.ok(result.values.borderWidth.find((entry) => entry.value === "2px").properties.outline);
+  });
+
+  it("accepts several paths, including single files", () => {
+    const split = extract([join(fixture, "src"), join(fixture, "tailwind.config.js")]);
+    assert.equal(split.filesScanned, 9);
+    assert.equal(split.platform.tailwindConfig, true);
   });
 
   it("caps locations per entry", () => {

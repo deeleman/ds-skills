@@ -1,8 +1,9 @@
 {
-  "$comment": "Which shared scripts each skill ships. Imports are followed automatically, so list only the entry points. Run `npm run sync-shared` after editing this file or anything in shared/scripts.",
-  "ds-audit": ["extract.mjs"],
-  "ds-research": ["palette.mjs", "contrast.mjs"],
-  "ds-generate": ["palette.mjs", "contrast.mjs", "validate.mjs", "emit-dtcg.mjs"],
-  "ds-catalogue": ["validate.mjs"],
-  "ds-components": ["validate.mjs"]
+  "$comment": "Which shared files each skill ships. `scripts` come from shared/scripts (imports are followed, so list only entry points); `references` come from shared/references. Run `npm run sync-shared` after editing this file or anything in shared/.",
+  "ds-audit": { "scripts": ["extract.mjs"], "references": ["project-context.md"] },
+  "ds-branding": { "scripts": ["contrast.mjs"], "references": ["project-context.md"] },
+  "ds-research": { "scripts": ["palette.mjs", "contrast.mjs"], "references": ["project-context.md"] },
+  "ds-generate": { "scripts": ["palette.mjs", "contrast.mjs", "validate.mjs", "emit-dtcg.mjs"], "references": ["project-context.md"] },
+  "ds-catalogue": { "scripts": ["validate.mjs"], "references": ["project-context.md"] },
+  "ds-components": { "scripts": ["validate.mjs"], "references": ["project-context.md"] }
 }

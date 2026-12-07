@@ -3,26 +3,38 @@
 // consolidate into CODE_AUDIT.md. It counts; it does not judge.
 //
 // Usage:
-//   node extract.mjs <directory> [--max-locations 8]
+//   node extract.mjs <path> [<path> …] [--max-locations 8]
 //
-// Scans CSS, SCSS, Sass, Less, JS/TS (inline styles, CSS-in-JS, React Native
-// StyleSheet, Tailwind config) and token-like JSON files, and prints JSON:
+// Each path is a directory (scanned recursively) or a single file. Scans CSS,
+// SCSS, Sass, Less, JS/TS (inline styles, CSS-in-JS, React Native StyleSheet,
+// Tailwind config) and token-like JSON files, and prints JSON:
 //   {
-//     root, filesScanned, platform,
-//     colors:        [{ hex, count, written, properties, locations }],
-//     colorClusters: [{ hexes, spread }]     near-duplicates worth merging,
-//     variables:     [{ name, value, location }]  CSS custom properties and Sass variables,
+//     paths, filesScanned, platform,
+//     colors:        [{ hex, oklch, uses, count, definitions, written, properties, locations }],
+//     colorClusters: [{ hexes, spread }]   near-duplicates worth reviewing,
+//     variables:     [{ name, kind, value, location, references, implicit? }]
+//                    CSS custom properties, Sass variables and Tailwind theme keys,
 //     values:        { spacing, radius, borderWidth, fontSize, lineHeight, letterSpacing,
 //                      fontWeight, fontFamily, shadow, elevation, duration, easing,
 //                      zIndex, opacity, sizing }: [{ value, count, properties, locations }],
-//     tailwind:      [{ className, count }]   utility classes found in className attributes
+//     classNames:    [{ className, count }]   every class in className attributes
 //   }
-// Every list is sorted by count, most used first.
+// Conventions: locations are relative to the current directory. `count`
+// counts every occurrence, including definitions (a colour in a :root
+// variable or the Tailwind theme); `definitions` says how many. `uses` is
+// the number to report: occurrences outside definitions plus the references
+// to every variable or theme key holding the colour. `references` counts
+// var(--x), $x and Tailwind classes using a key; 0 means defined but never
+// used, unless `implicit` is set (keys Tailwind applies by itself, such as
+// fontFamily.sans through its base styles). Unitless numbers in scripts are React Native or inline-style
+// pixels and are written with `px`. React Native shadow parts are listed
+// under shadow as "shadowOpacity: 0.15" and similar. Every list is sorted by
+// count, most used first.
 
 import { readdirSync, readFileSync, statSync } from "node:fs";
-import { extname, join, relative } from "node:path";
+import { basename, extname, join, relative } from "node:path";
 import { isMain } from "./cli.mjs";
-import { deltaEOK, NAMED_COLOR_NAMES, normalizeColor, parseColor } from "./color.mjs";
+import { deltaEOK, NAMED_COLOR_NAMES, normalizeColor, parseColor, rgbToOklch } from "./color.mjs";
 
 const SKIPPED_DIRECTORIES = new Set([
   "node_modules", ".git", "dist", "build", "out", "coverage", ".next", ".expo", ".turbo",
@@ -40,28 +52,53 @@ const CLUSTER_DISTANCE = 0.015;
 // layered shadows, multiple transitions), read up to the end of the declaration.
 const COMMA_PROPERTIES = new Set(["font-family", "box-shadow", "text-shadow", "transition", "animation"]);
 
+// Tailwind theme groups, and the utility prefixes that use their keys.
+const TAILWIND_PREFIXES = {
+  colors: ["bg", "text", "border", "ring", "outline", "fill", "stroke", "from", "via", "to", "divide", "placeholder", "accent", "caret", "decoration", "shadow"],
+  spacing: ["p", "px", "py", "pt", "pr", "pb", "pl", "m", "mx", "my", "mt", "mr", "mb", "ml", "gap", "gap-x", "gap-y", "space-x", "space-y", "w", "h", "min-w", "min-h", "max-w", "max-h", "inset", "top", "right", "bottom", "left"],
+  borderRadius: ["rounded", "rounded-t", "rounded-r", "rounded-b", "rounded-l", "rounded-tl", "rounded-tr", "rounded-bl", "rounded-br"],
+  borderWidth: ["border", "border-t", "border-r", "border-b", "border-l"],
+  fontFamily: ["font"],
+  fontSize: ["text"],
+  fontWeight: ["font"],
+  letterSpacing: ["tracking"],
+  lineHeight: ["leading"],
+  boxShadow: ["shadow"],
+  transitionDuration: ["duration"],
+  transitionTimingFunction: ["ease"],
+  zIndex: ["z"],
+  opacity: ["opacity"],
+};
+
+// Theme keys Tailwind applies without any class: base styles use the sans
+// family and the DEFAULT border colour.
+const IMPLICIT_TAILWIND_KEYS = /^(fontFamily\.sans|borderColor\.DEFAULT|colors\.border)$/;
+
 const HEX = /(?<![\w&$-])#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})\b/g;
 const COLOR_FUNCTION = /\b(?:rgba?|hsla?|oklch)\([^)]*\)/g;
-// `name: value` in CSS, Sass and JS objects. Values may contain parenthesised
-// groups with commas, such as cubic-bezier(0.2, 0, 0, 1).
-const DECLARATION = /(?<![\w-])((?:--|\$)?[a-zA-Z][\w-]*)\s*:\s*((?:[^;{}\n,()]|\([^)]*\))+)/g;
+// `name: value` in CSS, Sass and JS objects, with optionally quoted names.
+// Values may contain parenthesised groups with commas, such as cubic-bezier().
+const DECLARATION = /(?<![\w-])["']?((?:--|\$)?[a-zA-Z][\w-]*)["']?\s*:\s*((?:[^;{}\n,()]|\([^)]*\))+)/g;
 const LENGTH = /-?\d*\.?\d+(?:px|rem|em|%|vh|vw|pt|dp)?(?![\w.])/g;
 const NAMED_COLOR = new RegExp(`(?<![\\w-])(${NAMED_COLOR_NAMES.join("|")})(?![\\w-])`, "gi");
+// A lowercase JSX tag: a React DOM element rather than a component.
+const DOM_JSX = /<(div|span|p|a|button|input|label|form|header|footer|main|nav|section|article|aside|ul|ol|li|h[1-6]|img|svg|table)[\s>/]/;
 
 const toKebab = (name) => name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
 const unquote = (value) => value.trim().replace(/^['"`]|['"`]$/g, "").trim();
+const isTailwindConfig = (file) => /^tailwind\.config\.[cm]?[jt]s$/.test(basename(file));
 
 // Which value bucket a (kebab-case) property feeds, or null to ignore it.
 function categoryOf(property) {
+  if (/^shadow-(offset|opacity|radius)$|^(box-shadow|text-shadow)$/.test(property)) return "shadow";
   if (/radius/.test(property)) return "radius";
   if (/^(margin|padding)|^(gap|row-gap|column-gap|inset|top|right|bottom|left)$/.test(property)) return "spacing";
-  if (/^(border|outline)(-(top|right|bottom|left|start|end))?-width$/.test(property)) return "borderWidth";
+  if (/^(border|outline)(-(top|right|bottom|left|start|end))?-width$|^outline-offset$/.test(property)) return "borderWidth";
   if (property === "font-size") return "fontSize";
   if (property === "line-height") return "lineHeight";
   if (property === "letter-spacing") return "letterSpacing";
   if (property === "font-weight") return "fontWeight";
   if (property === "font-family") return "fontFamily";
-  if (/^(box-shadow|text-shadow|shadow-(offset|opacity|radius))$/.test(property)) return "shadow";
   if (property === "elevation") return "elevation";
   if (property === "z-index") return "zIndex";
   if (property === "opacity") return "opacity";
@@ -74,20 +111,28 @@ function categoryOf(property) {
 const isColorProperty = (property) =>
   /(^|-)(color|background|fill|stroke)$|^(border|outline)(-(top|right|bottom|left))?$|^background-color$/.test(property);
 
-function walk(directory, files = []) {
-  for (const entry of readdirSync(directory, { withFileTypes: true })) {
+function isScannable(file) {
+  const extension = extname(file);
+  return (
+    STYLE_EXTENSIONS.has(extension) ||
+    (SCRIPT_EXTENSIONS.has(extension) && !/\.(d|test|spec|stories)\.[cm]?[jt]sx?$|\.min\.js$/.test(file)) ||
+    (extension === ".json" && /token|theme/i.test(basename(file)))
+  );
+}
+
+function collectFiles(path, files = []) {
+  if (!statSync(path).isDirectory()) {
+    if (isScannable(path)) files.push(path);
+    return files;
+  }
+  for (const entry of readdirSync(path, { withFileTypes: true })) {
     if (entry.name.startsWith(".") && entry.name !== ".storybook") continue;
-    const path = join(directory, entry.name);
+    const child = join(path, entry.name);
     if (entry.isDirectory()) {
-      if (!SKIPPED_DIRECTORIES.has(entry.name)) walk(path, files);
-      continue;
+      if (!SKIPPED_DIRECTORIES.has(entry.name)) collectFiles(child, files);
+    } else if (isScannable(child) && statSync(child).size <= MAX_FILE_BYTES) {
+      files.push(child);
     }
-    const extension = extname(entry.name);
-    const scannable =
-      STYLE_EXTENSIONS.has(extension) ||
-      (SCRIPT_EXTENSIONS.has(extension) && !/\.(d|test|spec|stories)\.[cm]?[jt]sx?$|\.min\.js$/.test(entry.name)) ||
-      (extension === ".json" && /token|theme/i.test(entry.name));
-    if (scannable && statSync(path).size <= MAX_FILE_BYTES) files.push(path);
   }
   return files;
 }
@@ -108,14 +153,15 @@ function createTally(maxLocations) {
 }
 
 // Splits a declaration value into the individual values worth counting.
-function valuesFor(category, rawValue, isScript) {
-  const value = unquote(rawValue);
+function valuesFor(category, value, isScript, rawName) {
   if (!value) return [];
+  const px = (length) => (/\d$/.test(length) && isScript ? `${length}px` : length);
   switch (category) {
     case "fontFamily":
       return [value.replace(/\s*,\s*/g, ", ").replace(/['"]/g, "")];
     case "shadow":
-      return [value.replace(/\s+/g, " ")];
+      // React Native splits a shadow into parts; keep each part's name.
+      return [rawName.startsWith("shadow") ? `${rawName}: ${value}` : value.replace(/\s+/g, " ")];
     case "fontWeight":
     case "zIndex":
     case "elevation":
@@ -127,42 +173,95 @@ function valuesFor(category, rawValue, isScript) {
       const durations = value.match(/(?<![\w.])\d*\.?\d+m?s(?![\w])/g) ?? [];
       return durations.map((duration) => (duration.endsWith("ms") ? duration : `${parseFloat(duration) * 1000}ms`));
     }
-    case "lineHeight":
-      // Unitless line heights are ratios in CSS but pixels in React Native.
-      return (value.match(LENGTH) ?? []).map((length) =>
-        /\d$/.test(length) && isScript ? `${length}px` : length,
-      );
     default:
-      return (value.match(LENGTH) ?? []).map((length) => (/\d$/.test(length) && isScript ? `${length}px` : length));
+      // Unitless CSS line heights stay ratios; in scripts they are pixels.
+      return (value.match(LENGTH) ?? []).map(px);
   }
 }
 
-/** Scans `root` and returns the extraction described at the top of this file. */
-export function extract(root, { maxLocations = 8 } = {}) {
-  const files = walk(root);
+// Reads a Tailwind config's theme keys as dotted names (colors.brand-dark,
+// spacing.gutter), following nesting by braces. Approximate by design: it
+// reads object literals line by line, which is how configs are written.
+function tailwindVariables(source, path) {
+  const found = [];
+  const stack = [];
+  source.split("\n").forEach((line, index) => {
+    const opening = line.match(/^\s*["']?([\w-]+)["']?\s*:\s*\{\s*$/);
+    if (opening) {
+      stack.push(opening[1]);
+      return;
+    }
+    const leaf = line.match(/^\s*["']?([\w-]+)["']?\s*:\s*(.+?),?\s*$/);
+    if (leaf && !/^\{/.test(leaf[2])) {
+      const group = stack.filter((key) => !["module", "exports", "theme", "extend"].includes(key));
+      if (group.length > 0) {
+        found.push({ name: [...group, leaf[1]].join("."), kind: "tailwind", value: unquote(leaf[2].replace(/,$/, "")), location: `${path}:${index + 1}` });
+      }
+    }
+    for (const _ of line.matchAll(/\}/g)) stack.pop();
+  });
+  return found;
+}
+
+function countReferences(variable, sources, classNames) {
+  if (variable.kind === "css") {
+    const pattern = new RegExp(`var\\(\\s*${variable.name.replace(/[$-]/g, "\\$&")}\\s*[,)]`, "g");
+    return sources.reduce((total, source) => total + (source.match(pattern)?.length ?? 0), 0);
+  }
+  if (variable.kind === "sass") {
+    const pattern = new RegExp(`\\${variable.name}(?![\\w-])(?!\\s*:)`, "g");
+    return sources.reduce((total, source) => total + (source.match(pattern)?.length ?? 0), 0);
+  }
+  const [group, ...rest] = variable.name.split(".");
+  const key = rest.join("-");
+  const prefixes = TAILWIND_PREFIXES[group] ?? [];
+  let total = 0;
+  for (const [className, count] of classNames) {
+    const utility = className.split(":").pop().replace(/^-/, "");
+    if (prefixes.some((prefix) => utility === `${prefix}-${key}` || (key === "DEFAULT" && utility === prefix))) total += count;
+  }
+  return total;
+}
+
+/**
+ * Scans one or more paths (directories or files) and returns the extraction
+ * described at the top of this file.
+ */
+export function extract(paths, { maxLocations = 8 } = {}) {
+  const roots = [paths].flat();
+  const files = [...new Set(roots.flatMap((root) => collectFiles(root)))];
   const colors = createTally(maxLocations);
   const values = Object.fromEntries(
     ["spacing", "radius", "borderWidth", "fontSize", "lineHeight", "letterSpacing", "fontWeight", "fontFamily",
       "shadow", "elevation", "duration", "easing", "zIndex", "opacity", "sizing"].map((category) => [category, createTally(maxLocations)]),
   );
-  const tailwind = new Map();
+  const classNames = new Map();
   const variables = [];
+  const sources = [];
   const platform = { reactDom: 0, reactNative: 0, expo: 0, next: 0, tailwindConfig: false };
 
-  const recordColor = (raw, location, property) => {
+  const recordColor = (raw, location, property, isDefinition) => {
     const hex = normalizeColor(raw);
     if (!hex) return;
-    const entry = colors.add(hex, location, property, { written: [] });
+    const entry = colors.add(hex, location, property, { definitions: 0, written: [] });
+    if (isDefinition) entry.definitions++;
     if (!entry.written.includes(raw)) entry.written.push(raw);
   };
 
   for (const file of files) {
-    const path = relative(root, file);
+    const path = relative(process.cwd(), file);
     const isScript = SCRIPT_EXTENSIONS.has(extname(file));
+    const tailwind = isTailwindConfig(file);
+    const definesEverything = tailwind || extname(file) === ".json";
     const source = readFileSync(file, "utf8");
-    if (/^tailwind\.config\./.test(path.split("/").pop())) platform.tailwindConfig = true;
-    if (/from\s+['"]react-native['"]/.test(source)) platform.reactNative++;
-    if (/from\s+['"]react-dom(\/client)?['"]/.test(source) || /\bclassName=/.test(source)) platform.reactDom++;
+    sources.push(source);
+    if (tailwind) {
+      platform.tailwindConfig = true;
+      variables.push(...tailwindVariables(source, path));
+    }
+    const isNative = /from\s+['"]react-native['"]/.test(source);
+    if (isNative) platform.reactNative++;
+    if (!isNative && (/from\s+['"]react-dom(\/client)?['"]/.test(source) || DOM_JSX.test(source))) platform.reactDom++;
     if (/from\s+['"]expo[\w/-]*['"]/.test(source)) platform.expo++;
     if (/from\s+['"]next(\/[\w-]+)?['"]/.test(source)) platform.next++;
 
@@ -170,6 +269,7 @@ export function extract(root, { maxLocations = 8 } = {}) {
       const trimmed = line.trim();
       if (/^(\/\/|\/\*|\*)/.test(trimmed)) return;
       const location = `${path}:${index + 1}`;
+      const definesVariable = /^\s*(--|\$)[\w-]+\s*:/.test(line);
 
       // Colour literals anywhere on the line, tagged with the property or
       // Tailwind prefix they sit under when there is one.
@@ -177,10 +277,19 @@ export function extract(root, { maxLocations = 8 } = {}) {
         const before = line.slice(0, match.index);
         const property =
           before.match(/((?:--|\$)?[\w-]+)['"]?\s*:\s*[^:]*$/)?.[1] ?? before.match(/([\w-]+)-\[$/)?.[1] ?? null;
-        recordColor(match[0], location, property && toKebab(property));
+        recordColor(match[0], location, property && toKebab(property), definesEverything || definesVariable);
+      }
+
+      // React Native shadowOffset objects: one shadow part, and their inner
+      // width and height are not sizes.
+      const skipped = [];
+      for (const offset of line.matchAll(/shadowOffset\s*:\s*\{[^}]*\}/g)) {
+        values.shadow.add(`shadowOffset: ${offset[0].slice(offset[0].indexOf("{")).replace(/\s+/g, " ")}`, location, "shadow-offset");
+        skipped.push([offset.index, offset.index + offset[0].length]);
       }
 
       for (const match of line.matchAll(DECLARATION)) {
+        if (skipped.some(([start, end]) => match.index >= start && match.index < end)) continue;
         const [, rawName, rawValue] = match;
         const property = toKebab(rawName);
         const fullValue = COMMA_PROPERTIES.has(property) || rawName.startsWith("$") || rawName.startsWith("--")
@@ -189,20 +298,21 @@ export function extract(root, { maxLocations = 8 } = {}) {
         const value = unquote(fullValue);
         if (!value) continue;
         if (rawName.startsWith("--") || rawName.startsWith("$")) {
-          variables.push({ name: rawName, value, location });
+          variables.push({ name: rawName, kind: rawName.startsWith("--") ? "css" : "sass", value, location });
           continue;
         }
+        if (tailwind) continue;
         if (isColorProperty(property)) {
           for (const [named] of value.matchAll(NAMED_COLOR)) {
-            if (parseColor(named)) recordColor(named.toLowerCase(), location, property);
+            if (parseColor(named)) recordColor(named.toLowerCase(), location, property, false);
           }
         }
-        if (property === "border" || /^border-(top|right|bottom|left)$/.test(property)) {
+        if (/^(border|outline)(-(top|right|bottom|left))?$/.test(property)) {
           const width = value.match(/^-?\d*\.?\d+(px)?/)?.[0];
           if (width) values.borderWidth.add(/\d$/.test(width) && isScript ? `${width}px` : width, location, property);
         }
         if (property === "transition" || property === "animation") {
-          for (const easing of valuesFor("easing", value, isScript)) values.easing.add(easing, location, property);
+          for (const easing of valuesFor("easing", value, isScript, rawName)) values.easing.add(easing, location, property);
         }
         if (/StyleSheet\.hairlineWidth/.test(value) && /width$/.test(property)) {
           values.borderWidth.add("hairline", location, property);
@@ -210,27 +320,43 @@ export function extract(root, { maxLocations = 8 } = {}) {
         }
         const category = categoryOf(property);
         if (!category) continue;
-        for (const item of valuesFor(category, value, isScript)) values[category].add(item, location, property);
+        for (const item of valuesFor(category, value, isScript, rawName)) values[category].add(item, location, property);
       }
 
-      for (const [, classes] of line.matchAll(/className=(?:"([^"]*)"|'([^']*)'|\{`([^`]*)`\})/g)) {
-        for (const className of (classes ?? "").split(/\s+/).filter(Boolean)) {
-          tailwind.set(className, (tailwind.get(className) ?? 0) + 1);
+      for (const [, double, single, template] of line.matchAll(/className=(?:"([^"]*)"|'([^']*)'|\{`([^`]*)`\})/g)) {
+        for (const className of (double ?? single ?? template ?? "").split(/\s+/).filter(Boolean)) {
+          classNames.set(className, (classNames.get(className) ?? 0) + 1);
         }
       }
     });
   }
 
-  const colorList = colors.list().map(({ value, ...rest }) => ({ hex: value, ...rest }));
+  for (const variable of variables) {
+    variable.references = countReferences(variable, sources, classNames);
+    if (variable.kind === "tailwind" && IMPLICIT_TAILWIND_KEYS.test(variable.name)) variable.implicit = true;
+  }
+
+  const colorList = colors.list().map(({ value, ...rest }) => {
+    const { l, c, h } = rgbToOklch(parseColor(value));
+    const throughVariables = variables
+      .filter((variable) => [...variable.value.matchAll(HEX), ...variable.value.matchAll(COLOR_FUNCTION)].some(([raw]) => normalizeColor(raw) === value))
+      .reduce((total, variable) => total + variable.references + (variable.implicit ? 1 : 0), 0);
+    return {
+      hex: value,
+      oklch: { l: Math.round(l * 1000) / 1000, c: Math.round(c * 1000) / 1000, h: Math.round(h) },
+      uses: rest.count - rest.definitions + throughVariables,
+      ...rest,
+    };
+  });
   return {
-    root,
+    paths: roots,
     filesScanned: files.length,
     platform,
     colors: colorList,
     colorClusters: clusterColors(colorList),
     variables,
     values: Object.fromEntries(Object.entries(values).map(([category, tally]) => [category, tally.list()])),
-    tailwind: [...tailwind.entries()]
+    classNames: [...classNames.entries()]
       .map(([className, count]) => ({ className, count }))
       .sort((a, b) => b.count - a.count || a.className.localeCompare(b.className)),
   };
@@ -255,14 +381,22 @@ function clusterColors(colorList) {
 }
 
 function main(argv) {
-  const root = argv.find((arg) => !arg.startsWith("--") && argv[argv.indexOf(arg) - 1] !== "--max-locations");
-  if (!root) {
-    console.error("Usage: node extract.mjs <directory> [--max-locations 8]");
+  const maxIndex = argv.indexOf("--max-locations");
+  const paths = argv.filter((arg, index) => !arg.startsWith("--") && !(maxIndex !== -1 && index === maxIndex + 1));
+  if (paths.length === 0) {
+    console.error("Usage: node extract.mjs <path> [<path> …] [--max-locations 8]");
     process.exit(2);
   }
-  const maxIndex = argv.indexOf("--max-locations");
+  for (const path of paths) {
+    try {
+      statSync(path);
+    } catch {
+      console.error(`${path} does not exist.`);
+      process.exit(2);
+    }
+  }
   const maxLocations = maxIndex === -1 ? 8 : Number(argv[maxIndex + 1]);
-  console.log(JSON.stringify(extract(root, { maxLocations }), null, 2));
+  console.log(JSON.stringify(extract(paths, { maxLocations }), null, 2));
 }
 
 if (isMain(import.meta.url)) main(process.argv.slice(2));
