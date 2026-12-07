@@ -4,7 +4,7 @@ Captures how your brand writes: its voice, its tone in each moment of the produc
 
 ## When to use it
 
-Right after `/ds-branding`, which offers to run it with the same sources, or on its own at any time. It does not affect the tokens, so it can come before or after `/ds-generate`.
+Right after `/ds-branding`, which offers to run it with the same sources, or on its own at any time. It does not affect the tokens, so it can come before or after `/ds-generate`. Run it again when your copy or guides change: the rules you confirmed and the conflicts you settled last time carry over.
 
 ## What it does
 

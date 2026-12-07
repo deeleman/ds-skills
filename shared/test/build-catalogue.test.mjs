@@ -59,6 +59,14 @@ describe("buildCatalogue", () => {
     assert.doesNotMatch(section, /Forest and Cream|ds-skills:|Written by|\| ---/);
   });
 
+  it("records the options it was built with, for rebuilds", () => {
+    assert.doesNotMatch(html, /ds-skills:options/);
+    const page = buildCatalogue(set, { build: { logo: "assets/logo.svg", fonts: "https://fonts.googleapis.com/css2?family=Inter&display=swap" } });
+    const content = page.match(/<meta name="ds-skills:options" content="([^"]*)">/)[1];
+    const decoded = content.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+    assert.deepEqual(JSON.parse(decoded), { logo: "assets/logo.svg", fonts: "https://fonts.googleapis.com/css2?family=Inter&display=swap" });
+  });
+
   it("drops the mode switch for a single-mode set", () => {
     assert.doesNotMatch(buildCatalogue(set, { modes: ["light"] }), /class="modes"/);
   });

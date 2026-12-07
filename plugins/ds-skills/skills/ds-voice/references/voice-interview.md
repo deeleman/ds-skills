@@ -15,7 +15,7 @@ Propose two or three voice directions that fit round 1. Each direction is three 
 
 ## Round 3: mechanics
 
-Propose a rule for each mechanics item in the template (person, capitalisation, contractions, punctuation, numbers and dates, spelling), each with your recommendation for the chosen voice. Sentence case, contractions, "you" and "we", and no more than one exclamation mark per screen are the safe defaults for a friendly product; a formal or technical product may drop contractions. Ask the user to confirm or change each.
+Propose a rule for each mechanics item in the template (person, sentences, capitalisation, contractions, punctuation, numbers and dates, spelling), each with your recommendation for the chosen voice. Sentence case, contractions, "you" and "we", and no more than one exclamation mark per screen are the safe defaults for a friendly product; a formal or technical product may drop contractions. Ask the user to confirm or change each.
 
 ## Round 4: tone by moment
 

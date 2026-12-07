@@ -26,7 +26,7 @@ Done when you have the tokens entry and the Brand Theme entry, both existing fil
 3. **Fonts:** for each Brand Theme family the Identity Audit says comes from Google Fonts, build one Google Fonts stylesheet URL with the weights the tokens use (`https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Fraunces:wght@600;700&display=swap`). Families from anywhere else fall back to their stacks.
 4. **Extras:** the Identity Audit (`IDENTITY_AUDIT`, else `IDENTITY_AUDIT.md`) when it exists, so the Voice & tone section appears when the audit has one; and the decisions record, `<DESIGN_SYSTEM_FOLDER>/docs/tokens-decisions.md`, when it exists.
 
-On a first run, confirm the path and logo with the user; on later runs, reuse them and only ask about what changed.
+On a first run, confirm the path and logo with the user. On later runs, the previous `index.html` records the options it was built with, as JSON in `<meta name="ds-skills:options">` (`logo`, `fonts`, `identity`, `decisions`, `modes`, `title`): reuse them (its paths are relative to where that build ran: the workspace root for this skill, the Design System Folder for `tokens:catalogue`), add any extra that now exists (an Identity Audit written since), and only ask about what changed.
 
 Done when the output path, logo, fonts and extras are settled.
 
