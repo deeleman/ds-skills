@@ -75,13 +75,25 @@ export function colorFamilies(primitive) {
 /**
  * The reference a light-mode path takes in dark mode under the Reversed
  * Palette: color.<family>.<N> -> color.<family>.<110 - N>, white <-> black.
- * Everything else (scales, brand references) keeps its path.
+ * Everything else (scales, brand references) keeps its path. See darkPath for
+ * the full rule, which also covers Overrides and translucent references.
  */
 export function reversedPath(path) {
   if (path === "color.white") return "color.black";
   if (path === "color.black") return "color.white";
   const step = path.match(/^color\.([\w-]+)\.(\d+)$/);
   return step ? `color.${step[1]}.${110 - Number(step[2])}` : path;
+}
+
+/**
+ * The path a reference takes in a mode. Translucent references (with alpha:
+ * scrims, washes) keep their colour in dark mode, since a scrim stays dark;
+ * everything else follows the Reversed Palette unless it gives `dark`.
+ */
+export function darkPath(reference, mode) {
+  const { ref, dark, alpha } = typeof reference === "string" ? { ref: reference } : reference;
+  if (mode !== "dark") return ref;
+  return dark ?? (alpha !== undefined ? ref : reversedPath(ref));
 }
 
 /** Which tier a reference path points into. */
@@ -101,7 +113,7 @@ export function targetTier(set, path) {
 export function resolveReference(set, reference, mode, seen = []) {
   const { ref, dark, alpha } = typeof reference === "string" ? { ref: reference } : reference;
   if (typeof ref !== "string") return { error: `reference is not a path: ${JSON.stringify(reference)}` };
-  const path = mode === "dark" ? (dark ?? reversedPath(ref)) : ref;
+  const path = darkPath(reference, mode);
   if (seen.includes(path)) return { error: `circular reference: ${[...seen, path].join(" -> ")}` };
 
   const tier = targetTier(set, path);

@@ -26,7 +26,7 @@ import { isMain } from "./cli.mjs";
 import { parseColor, toHex } from "./color.mjs";
 import { isPlatformComposite, loadTokenSet, MODES, resolveReference, walkLeaves } from "./tokens.mjs";
 
-const PIXEL_GROUPS = new Set(["space", "size", "radius", "borderWidth", "fontSize", "lineHeight", "letterSpacing"]);
+const PIXEL_GROUPS = new Set(["space", "size", "radius", "borderWidth", "fontSize", "lineHeight", "letterSpacing", "breakpoint"]);
 
 /** The CSS custom property name for a token path. */
 export function cssVariableName(path) {

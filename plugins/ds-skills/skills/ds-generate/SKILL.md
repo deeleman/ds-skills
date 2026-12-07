@@ -22,13 +22,13 @@ Done when the Identity Audit and a Code or Design Audit have been read.
 
 ## 2. Settle the setup
 
-Ask in one round, recommending from the audits and the context block:
+Ask in one round, recommending from the audits and the context block. Every path below except the Design System Folder itself is relative to the Design System Folder.
 
-1. **Design System Folder** (`DESIGN_SYSTEM_FOLDER`): where the design system lives, such as `packages/design-system` in a monorepo or `src/design-system` in a single app.
+1. **Design System Folder** (`DESIGN_SYSTEM_FOLDER`): where the design system lives, relative to the workspace root, such as `packages/design-system` in a monorepo or `src/design-system` in a single app.
 2. **Tokens path** (`TOKENS_PATH`): default `<Design System Folder>/src/tokens`.
 3. **Brand name**: the folder name of the Brand Theme, in kebab-case.
-4. **Theme Modes**: both, with dark derived by the Reversed Palette (recommended), or a single mode, light or dark. With a single mode, semantic and component tokens resolve to that mode only.
-5. **Package:** when the Design System Folder has no `package.json`, offer to scaffold one from [assets/templates/package.json](assets/templates/package.json) and [assets/templates/tsconfig.json](assets/templates/tsconfig.json). When it has one, offer to add the `tokens:build` and `tokens:check` scripts to it.
+4. **Theme Modes**: both, with dark derived by the Reversed Palette, or a single mode, light or dark. Recommend from the Design Audit's dark mode preference; without one, recommend both. With a single mode, semantic and component tokens resolve to that mode only.
+5. **Package:** when the Design System Folder has no `package.json`, offer to scaffold one from [assets/templates/package.json](assets/templates/package.json) and [assets/templates/tsconfig.json](assets/templates/tsconfig.json), named `@<scope>/design-system` after the root package's scope, else `<root package name>-design-system`. When it has one, offer to add the `tokens:build` and `tokens:check` scripts, and `@types/react` and `typescript` as dev dependencies when missing.
 6. **Decisions record:** write `docs/tokens-decisions.md` (recommended), or skip it.
 
 When token files already exist at the tokens path, this is a **re-run**: read them, treat them as a third input next to the audits, and in step 3 propose changes against them.
@@ -39,14 +39,14 @@ Done when the user has answered every question.
 
 Work through [references/dimensions.md](references/dimensions.md) in order. For each dimension, show one proposal: the token table, how the audit's values map onto it, and its decisions with your reasoning. The user accepts it, or changes specific items; apply the changes and show the result before moving on. On a re-run, show a diff against the existing tokens instead: only what would change, and why. Values the user edited by hand are kept unless they ask otherwise.
 
-Choose semantic colours by contrast: check every pair the contract lists with `node <this skill>/scripts/contrast.mjs "<fg>" "<bg>" --min <n>` in both modes (resolve the dark side through the Reversed Palette) before proposing it.
+Choose semantic colours by contrast, checking every pair the contract lists in both modes before proposing them, as [references/dimensions.md](references/dimensions.md) describes. Once semantic colours are accepted, write the colour token files as a draft and run `validate.mjs` on them, so later dimensions build on a set that already passes.
 
 Done when every dimension, component tokens included, has a proposal the user accepted.
 
 ## 4. Write
 
 1. **Tokens:** the files the contract lists, under the tokens path, holding the accepted values and nothing else.
-2. **Brand Theme:** `src/brands/<brand>/index.ts`.
+2. **Brand Theme:** `src/brands/<brand>/index.ts` in the Design System Folder.
 3. **Runtime:** copy every file in [assets/theme/](assets/theme/) to `<Design System Folder>/src/theme/`. Then write `index.ts` and `index.native.ts` there from [assets/templates/](assets/templates/), filling the placeholders: import paths relative to `src/theme/` with their `.ts` extensions, and the Theme Modes as string literals. Leave out `index.native.ts` and `native.ts` when React Native is not a Target Platform; leave out `web.ts` and `css.ts` when web is not.
 4. **Scripts:** copy `cli.mjs`, `color.mjs`, `palette.mjs`, `tokens.mjs`, `validate.mjs`, `emit-css.mjs` and `emit-dtcg.mjs` from this skill's `scripts/` to `<Design System Folder>/scripts/tokens/`, so the project can rebuild and check tokens without the skill.
 5. **Package:** scaffold or update `package.json` as agreed in step 2. The scripts, run from the Design System Folder:

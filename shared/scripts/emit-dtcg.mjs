@@ -18,13 +18,14 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { isMain } from "./cli.mjs";
 import { parseColor } from "./color.mjs";
-import { isReference, loadTokenSet, MODES, resolveReference, reversedPath, targetTier, walkLeaves } from "./tokens.mjs";
+import { darkPath, isReference, loadTokenSet, MODES, resolveReference, targetTier, walkLeaves } from "./tokens.mjs";
 
 // DTCG $type for each primitive group; references inherit their target's type.
 const GROUP_TYPES = {
   color: "color",
   space: "dimension",
   size: "dimension",
+  breakpoint: "dimension",
   radius: "dimension",
   borderWidth: "dimension",
   fontSize: "dimension",
@@ -148,8 +149,8 @@ function brandFile(set, modes) {
 // that mode's brand group. References with alpha cannot be plain aliases in
 // DTCG, so they are written as resolved colours with the source noted.
 function referenceToken(set, reference, mode) {
-  const { ref, dark, alpha } = typeof reference === "string" ? { ref: reference } : reference;
-  const path = mode === "dark" ? (dark ?? reversedPath(ref)) : ref;
+  const { alpha } = typeof reference === "string" ? {} : reference;
+  const path = darkPath(reference, mode);
   const target = targetTier(set, path) === "brand" ? `brand.${mode}.${path.slice("brand.".length)}` : path;
   if (alpha === undefined) return { $value: alias(target) };
   const resolved = resolveReference(set, reference, mode);

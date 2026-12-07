@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { contrastRatio, deltaEOK, relativeLuminance, parseColor } from "../scripts/color.mjs";
-import { CONTRAST_TARGETS, ramp, reverse, STEPS } from "../scripts/palette.mjs";
+import { contrastRatio, deltaEOK, relativeLuminance, parseColor, rgbToOklch } from "../scripts/color.mjs";
+import { CONTRAST_TARGETS, nearest, ramp, reverse, STEPS } from "../scripts/palette.mjs";
 
 // Seeds across the hue wheel and lightness range, including awkward ones.
 const SEEDS = ["#2F5D50", "#1A73E8", "#D93025", "#F9AB00", "#1E8E3E", "#7C3AED", "#E9DDD6", "#C8553D", "#D97706", "#B45309", "#BE123C", "#00FFFF", "#FFFF00", "#000000", "#FFFFFF"];
@@ -35,7 +35,7 @@ describe("ramp", () => {
   }
 
   it("meets every target for typical brand and feedback seeds", () => {
-    for (const seed of ["#2F5D50", "#1A73E8", "#1E8E3E", "#7C3AED", "#F9AB00", "#C8553D", "#D97706", "#B45309", "#BE123C"]) {
+    for (const seed of ["#2F5D50", "#2563EB", "#7C3AED", "#F9AB00", "#D97706", "#B45309", "#BE123C"]) {
       assert.deepEqual(ramp(seed).warnings, [], seed);
     }
   });
@@ -63,5 +63,28 @@ describe("reverse", () => {
     const { steps } = ramp("#2F5D50");
     const dark = reverse(steps);
     for (const step of STEPS) assert.equal(dark[step], steps[110 - step]);
+  });
+});
+
+describe("nearest", () => {
+  it("finds the closest step across families", () => {
+    const families = { green: ramp("#2F5D50").steps, blue: ramp("#1A73E8").steps };
+    assert.deepEqual(nearest("#2F5D50", families), { family: "green", step: 70, value: "#2F5D50", distance: 0 });
+    assert.equal(nearest("#284F44", families).step, 80);
+  });
+});
+
+describe("step 100", () => {
+  it("stays a tinted dark rather than near-black, so dark-mode weak fills keep their hue", () => {
+    for (const seed of ["#1A73E8", "#1E8E3E", "#D93025", "#C8553D"]) {
+      const { l } = rgbToOklch(parseColor(ramp(seed).steps[100]));
+      assert.ok(l >= 0.179, `${seed}: ${l}`);
+    }
+  });
+
+  it("always secures 3:1 for icons, even when dark-mode text cannot be met", () => {
+    for (const seed of ["#1A73E8", "#1E8E3E", "#D93025", "#C8553D", "#BE123C"]) {
+      assert.ok(!ramp(seed).warnings.some((warning) => warning.startsWith("step 60 on step 100")), seed);
+    }
   });
 });

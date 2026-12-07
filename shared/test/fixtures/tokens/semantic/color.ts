@@ -21,5 +21,5 @@ export const border = {
 } as const;
 
 export const overlay = {
-  scrim: { ref: "color.black", dark: "color.black", alpha: 0.5 },
+  scrim: { ref: "color.black", alpha: 0.5 },
 } as const;

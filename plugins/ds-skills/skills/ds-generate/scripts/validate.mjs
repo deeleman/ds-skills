@@ -19,7 +19,7 @@
 import { isMain } from "./cli.mjs";
 import { contrastRatio, parseColor, toHex } from "./color.mjs";
 import { STEPS } from "./palette.mjs";
-import { colorFamilies, isReference, loadTokenSet, MODES, resolveReference, reversedPath, targetTier, walkLeaves } from "./tokens.mjs";
+import { colorFamilies, darkPath, isReference, loadTokenSet, MODES, resolveReference, targetTier, walkLeaves } from "./tokens.mjs";
 
 const MAX_HUES = 6;
 
@@ -74,8 +74,9 @@ function checkReference(set, tier, path, reference, modes, errors, overrides) {
     if (reference.alpha !== undefined && !(reference.alpha >= 0 && reference.alpha <= 1)) {
       errors.push(`${tier}.${path}: alpha must be between 0 and 1`);
     }
-    if (reference.dark !== undefined && ref.startsWith("color.") && reference.dark !== reversedPath(ref)) {
-      overrides.push({ token: `${tier}.${path}`, ref, reversed: reversedPath(ref), dark: reference.dark });
+    const derived = darkPath({ ...reference, dark: undefined }, "dark");
+    if (reference.dark !== undefined && ref.startsWith("color.") && reference.dark !== derived) {
+      overrides.push({ token: `${tier}.${path}`, ref, reversed: derived, dark: reference.dark });
     }
   }
   for (const mode of modes) {

@@ -44,6 +44,8 @@ describe("createTheme", () => {
   it("applies primitive overrides, as the native adapter does", () => {
     const overridden = createTheme(set, set.brand, { overrides: { "radius.md": 6 } });
     assert.equal(overridden.light.component.button.radius, 6);
+    assert.equal(overridden.light.primitive.radius.md, 6);
+    assert.equal(set.primitive.radius.md, 8);
   });
 
   it("serves one theme for both modes in a single-mode product", () => {
