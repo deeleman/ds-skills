@@ -15,13 +15,13 @@ Write `CODE_AUDIT.md` with exactly these sections, in this order. Tables over pr
 - **Styling approaches:** <CSS, SCSS modules, Tailwind, inline styles, StyleSheet, CSS-in-JS, existing tokens>
 - **Colours:** <n> found, <n> after consolidation
 - **Grid:** <4px | 8px | none>, <n> off-grid values
-- **Counting:** uses exclude definitions; Tailwind utilities resolved against <the config | the config and Tailwind vN defaults>; React Native numbers read as px
+- **Counting:** uses exclude definitions and include uses through variables; Tailwind utilities resolved against <the config | the config and Tailwind vN defaults>; React Native numbers read as px
 
 ## Colour
 
 ### Families
 
-One row per kept colour, grouped by family: neutral first (OKLCH chroma under 0.02), then hues by hue angle. Shadow colours and scrims are not listed here.
+One row per kept colour, grouped by family: neutral first (OKLCH chroma under 0.02, or under 0.05 when used as a grey), then hues by hue angle. Shadow colours and scrims are not listed here.
 
 | Family | Colour | OKLCH (L C H) | Uses | Merged from | Notes |
 | --- | --- | --- | --- | --- | --- |

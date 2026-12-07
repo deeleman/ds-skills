@@ -10,9 +10,9 @@
 // Tailwind config) and token-like JSON files, and prints JSON:
 //   {
 //     paths, filesScanned, platform,
-//     colors:        [{ hex, oklch, count, definitions, written, properties, locations }],
+//     colors:        [{ hex, oklch, uses, count, definitions, written, properties, locations }],
 //     colorClusters: [{ hexes, spread }]   near-duplicates worth reviewing,
-//     variables:     [{ name, kind, value, location, references }]
+//     variables:     [{ name, kind, value, location, references, implicit? }]
 //                    CSS custom properties, Sass variables and Tailwind theme keys,
 //     values:        { spacing, radius, borderWidth, fontSize, lineHeight, letterSpacing,
 //                      fontWeight, fontFamily, shadow, elevation, duration, easing,
@@ -20,10 +20,13 @@
 //     classNames:    [{ className, count }]   every class in className attributes
 //   }
 // Conventions: locations are relative to the current directory. `count`
-// includes definitions (a colour in a :root variable or the Tailwind theme);
-// `definitions` says how many, so uses = count - definitions. `references`
-// counts var(--x), $x and Tailwind classes using a key; 0 means defined but
-// never used. Unitless numbers in scripts are React Native or inline-style
+// counts every occurrence, including definitions (a colour in a :root
+// variable or the Tailwind theme); `definitions` says how many. `uses` is
+// the number to report: occurrences outside definitions plus the references
+// to every variable or theme key holding the colour. `references` counts
+// var(--x), $x and Tailwind classes using a key; 0 means defined but never
+// used, unless `implicit` is set (keys Tailwind applies by itself, such as
+// fontFamily.sans through its base styles). Unitless numbers in scripts are React Native or inline-style
 // pixels and are written with `px`. React Native shadow parts are listed
 // under shadow as "shadowOpacity: 0.15" and similar. Every list is sorted by
 // count, most used first.
@@ -66,6 +69,10 @@ const TAILWIND_PREFIXES = {
   zIndex: ["z"],
   opacity: ["opacity"],
 };
+
+// Theme keys Tailwind applies without any class: base styles use the sans
+// family and the DEFAULT border colour.
+const IMPLICIT_TAILWIND_KEYS = /^(fontFamily\.sans|borderColor\.DEFAULT|colors\.border)$/;
 
 const HEX = /(?<![\w&$-])#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})\b/g;
 const COLOR_FUNCTION = /\b(?:rgba?|hsla?|oklch)\([^)]*\)/g;
@@ -324,11 +331,22 @@ export function extract(paths, { maxLocations = 8 } = {}) {
     });
   }
 
-  for (const variable of variables) variable.references = countReferences(variable, sources, classNames);
+  for (const variable of variables) {
+    variable.references = countReferences(variable, sources, classNames);
+    if (variable.kind === "tailwind" && IMPLICIT_TAILWIND_KEYS.test(variable.name)) variable.implicit = true;
+  }
 
   const colorList = colors.list().map(({ value, ...rest }) => {
     const { l, c, h } = rgbToOklch(parseColor(value));
-    return { hex: value, oklch: { l: Math.round(l * 1000) / 1000, c: Math.round(c * 1000) / 1000, h: Math.round(h) }, ...rest };
+    const throughVariables = variables
+      .filter((variable) => [...variable.value.matchAll(HEX), ...variable.value.matchAll(COLOR_FUNCTION)].some(([raw]) => normalizeColor(raw) === value))
+      .reduce((total, variable) => total + variable.references + (variable.implicit ? 1 : 0), 0);
+    return {
+      hex: value,
+      oklch: { l: Math.round(l * 1000) / 1000, c: Math.round(c * 1000) / 1000, h: Math.round(h) },
+      uses: rest.count - rest.definitions + throughVariables,
+      ...rest,
+    };
   });
   return {
     paths: roots,

@@ -87,6 +87,17 @@ describe("extract on the legacy fixture", () => {
     assert.equal(variable("borderRadius.pill").references, 1);
   });
 
+  it("counts uses through variables, and leaves pure definitions at zero", () => {
+    assert.equal(result.colors.find((color) => color.hex === "#E4E4E7").uses, 1);
+    assert.equal(result.colors.find((color) => color.hex === "#284F44").uses, 0);
+    assert.equal(result.colors.find((color) => color.hex === "#2F5D50").uses, 6);
+  });
+
+  it("marks Tailwind keys applied by base styles as implicit", () => {
+    assert.equal(variable("fontFamily.sans").implicit, true);
+    assert.equal(variable("fontFamily.display").implicit, undefined);
+  });
+
   it("finds CSS variables that are defined but never referenced", () => {
     assert.equal(variable("--primary").references, 0);
     assert.equal(variable("$card-border").references, 1);

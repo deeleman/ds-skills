@@ -20,7 +20,7 @@ The primitive palette holds one **Neutral** and at most six **Hues**, each a ten
    - **Categories:** extra hues for tags, avatars or charts, only if the product shows categories.
 3. **Preview:** build each family with `node <this skill>/scripts/palette.mjs ramp "<seed>"` (add `--neutral` for the neutral). Show the user, per family, the seed's hue angle, the ten light steps, the ten dark steps and any warnings; leave out the rest of the output. Then check:
    - **Warnings:** a seed that cannot meet a contrast target, or with nearly identical neighbouring steps. Suggest a nearby seed without the warning, and preview again.
-   - **Hue spacing:** families whose `hue` values sit less than 30° apart (an orange accent next to an error red) read as the same colour. Move one seed, or merge the roles, and preview again.
+   - **Hue spacing:** families whose `hue` values sit less than 30° apart (an orange accent next to an error red) read as the same colour. The brand colour keeps its hue: move the other seed away from it (an error red towards crimson, below hue 20, when the brand accent is orange), and preview again. When no seed far enough away still reads as its role, keep the closest one that does, and record the pair under Open questions so `/ds-generate` keeps the two apart in lightness and never puts them side by side.
 
 **Becomes:** neutral seed and temperature; per hue a name, seed, hue angle, roles, anchor step, the ten light and ten dark steps, and any warning that remains with the reason it was accepted.
 
@@ -28,7 +28,7 @@ The primitive palette holds one **Neutral** and at most six **Hues**, each a ten
 
 Compact (data-dense tools), comfortable (most products) or spacious (content and editorial products). This is the density of the product's interface; when a marketing site wants more room than the product, record it as a note for page layouts rather than a second density.
 
-**Becomes:** base grid (4px); the default gap between related elements (compact 8px, comfortable 12px, spacious 16px); the default screen inset per Form Factor (phone 16, 20 or 24px; tablet 24 or 32px; desktop 24, 32 or 48px); and control heights (32, 40 or 48px). On touch Form Factors, controls are at least as tall as the minimum touch target, or their hit area extends to it.
+**Becomes:** base grid (4px); the default gap between related elements (compact 8px, comfortable 12px, spacious 16px); the default screen inset per Form Factor (phone 16, 20 or 24px; tablet 24 or 32px; desktop 24, 32 or 48px); and the default control height per Form Factor (desktop 32, 40 or 48px; on touch Form Factors at least the minimum touch target, or a smaller control whose hit area extends to it).
 
 ## 4. Shape
 

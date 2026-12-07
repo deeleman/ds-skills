@@ -26,13 +26,13 @@ From the workspace root, run the extractor once with every confirmed path, savin
 node <this skill>/scripts/extract.mjs <path> [<path> …] > <tmp>/extract.json
 ```
 
-The comment at the top of `extract.mjs` documents the output and its counting conventions; read it before interpreting counts. In short: `count` includes definitions and `definitions` says how many, so the uses of a value are `count - definitions`. `references` on a variable counts the code that uses it; 0 means it is **dead**.
+The comment at the top of `extract.mjs` documents the output and its counting conventions; read it before interpreting counts. In short: a colour's `uses` is the number to report, including uses through the variables and theme keys that hold it. `references` on a variable counts the code that uses it; 0 means it is **dead**, unless the variable is marked `implicit` (Tailwind applies it by itself).
 
 The extractor sees literals only. Fill the gaps yourself:
 
 - **Theme and token files, and the Tailwind config:** read them for the intent behind the values (`danger`, `brand-dark`, `--text-muted`).
 - **Tailwind classes:** resolve each utility in `classNames` against the project's Tailwind config, falling back to Tailwind's defaults for the installed major version. Add the resolved values to their categories, marking defaults "(Tailwind default)". Plain CSS classes in the list are not values.
-- **Roles:** read the top locations of each colour with at least one use until you can tell its role. Use the role names in the template (page background, surface, text primary, border, status error, overlay, and so on).
+- **Roles:** read the top locations of each colour with at least one use (for colours used through a variable, the variable's references) until you can tell its role. Use the role names in the template (page background, surface, text primary, border, status error, overlay, and so on).
 
 Done when every colour with a use has a role, every Tailwind utility is resolved or noted as unresolved, and every theme or token file has been read.
 
@@ -43,11 +43,11 @@ Work category by category, in the order of the template, applying these rules to
 - **Keep** every value the code uses, however often. A value used once is still an inventory entry.
 - **Merge** only duplicates: colours in one `colorClusters` entry that serve the same role, and lengths at most 1px apart used for the same purpose. Name the survivor (the most used) and the reason. Two values that serve different roles stay apart, even when close: a colour and its hover state, a 12px gap and a 13px font size.
 - **Flag**, never move, values off the grid (the 4px or 8px base the lengths mostly follow).
-- **Drop** only dead definitions: variables and theme keys with no references and no uses. List them under "Existing tokens and variables", marked dead.
+- **Drop** only dead definitions: variables and theme keys with no references, no uses and no `implicit` mark. List them under "Existing tokens and variables", marked dead.
 
 For colours specifically:
 
-- **Family:** a colour with OKLCH chroma under 0.02 (the `oklch.c` field) is neutral; the rest group into hue families by `oklch.h`.
+- **Family:** a colour with OKLCH chroma under 0.02 (the `oklch.c` field) is neutral, and so is one under 0.05 used as a grey: for text, borders or surfaces alongside the other neutrals (Tailwind's cool greys sit around 0.02 to 0.04). The rest group into hue families by `oklch.h`.
 - **Shadow colours** (the translucent blacks inside shadows) belong to Elevation, and scrims to the Overlay role, not to the families.
 - **Brand candidates:** note colours that look like the brand's (the most used non-neutral, named `brand` or `primary`), but leave the Brand Palette to `/ds-branding`.
 
