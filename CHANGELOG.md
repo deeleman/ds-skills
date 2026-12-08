@@ -1,5 +1,11 @@
 # ds-skills
 
+## 0.1.2
+
+### Patch Changes
+
+- [#16](https://github.com/deeleman/ds-skills/pull/16) [`9daf897`](https://github.com/deeleman/ds-skills/commit/9daf8977f05b2915073cfbf27d2fd255725d6259) Thanks [@deeleman](https://github.com/deeleman)! - Skills ask every question in one shape: a `[❓] QUESTION -` prefix, at most 3 answers with the recommended one first and marked `(Recommended)`, plus a free-text answer.
+
 ## 0.1.1
 
 ### Patch Changes
