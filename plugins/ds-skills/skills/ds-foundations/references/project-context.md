@@ -55,6 +55,17 @@ Write only the keys your skill sets (see the table), and only after the user has
 
 Tell the user which keys you wrote and in which files.
 
+## Asking the user
+
+Every question a skill asks follows one shape, so the user can spot it and answer with the cursor keys and Enter:
+
+- Start the question text with `[❓] QUESTION - `, then the question itself: `[❓] QUESTION - Where should the Code Audit go?`
+- Offer at most 3 predefined answers, plus one more that lets the user type their own answer or add context.
+- Mark the answer you recommend by starting its label with `(Recommended)`, and put it first.
+- Use the host's question tool when it has one (`AskUserQuestion` in Claude Code); it adds the free-text answer itself, so do not add your own. Without one, number the answers and end the list with `Other: type your answer`.
+
+A question round of several questions applies the same shape to each question.
+
 ## Asking for Target Platforms and Form Factors
 
 `/ds-audit` detects them from the code and asks the user to confirm; `/ds-research` asks outright. Ask both in one question round, each multi-select, with the detected or most likely values recommended; with two Target Platforms, ask the Form Factors once per platform. They decide different things downstream:
