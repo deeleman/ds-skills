@@ -1,5 +1,11 @@
 # ds-skills
 
+## 0.2.0
+
+### Minor Changes
+
+- [#18](https://github.com/deeleman/ds-skills/pull/18) [`4520cd1`](https://github.com/deeleman/ds-skills/commit/4520cd1e397dd209b97a8ac47c6aac61d1110b9f) Thanks [@deeleman](https://github.com/deeleman)! - The Neutral is optional. `/ds-audit` records the grey that can seed it (the extractor's new `neutralSeed`), or that the code has none. When neither the code nor the brand has a grey, `/ds-generate` asks whether to add a Neutral, tinted from a brand colour or pure gray, or to let a Hue take its place. `/ds-catalogue` names the substitute.
+
 ## 0.1.2
 
 ### Patch Changes
