@@ -7,7 +7,8 @@
 //   node validate.mjs src/tokens/index.ts --brand src/brands/acme/index.ts
 //
 // Checks:
-//   - primitive colours: one neutral family, at most six hues, steps 10..100, valid colours
+//   - primitive colours: at most one neutral family (none only warns: the user may
+//     decline it), at most six hues, steps 10..100, valid colours
 //   - each tier references only the tier below: semantic -> primitive or Brand Theme,
 //     component -> semantic or non-colour primitive scales; no literal values above primitives
 //   - every reference resolves in every Theme Mode

@@ -43,7 +43,7 @@ One of at most six non-neutral colour families in the primitive palette, each wi
 _Avoid_: Tone, colour (when meaning the family)
 
 **Neutral**:
-The grayscale family of the primitive palette, counted separately from the six Hues.
+The grayscale family of the primitive palette, counted separately from the six Hues. Optional: when neither the code nor the brand has a grey, the user may decline it, and a Hue then plays the neutral roles.
 _Avoid_: Gray scale as a seventh hue
 
 **Brand Palette**:

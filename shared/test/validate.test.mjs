@@ -68,6 +68,19 @@ describe("validate", () => {
     assert.equal(errorsMatching(/7 hues/).length, 1);
   });
 
+  it("only warns without a Neutral, so a declined Neutral with a Hue substitute is valid", () => {
+    delete set.primitive.color.gray;
+    set.semantic = JSON.parse(JSON.stringify(set.semantic).replaceAll('"color.gray.', '"color.blue.'));
+    const result = validate(set);
+    assert.deepEqual(result.warnings, ["primitive.color has no neutral family (gray or neutral)"]);
+    assert.deepEqual(result.errors.filter((error) => /neutral|gray|resolve/.test(error)), []);
+  });
+
+  it("rejects more than one Neutral", () => {
+    set.primitive.color.neutral = { ...set.primitive.color.gray };
+    assert.equal(errorsMatching(/2 neutral families/).length, 1);
+  });
+
   it("rejects steps outside 10..100 and loose colours other than white and black", () => {
     set.primitive.color.gray[15] = "#EEEEEE";
     set.primitive.color.accent = "#FF00FF";

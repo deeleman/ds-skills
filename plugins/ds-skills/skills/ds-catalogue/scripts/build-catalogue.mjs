@@ -69,11 +69,15 @@ function overview(set, result, modes) {
   const { neutral, hues } = { neutral: [], hues: [] };
   for (const [name, value] of Object.entries(set.primitive.color ?? {})) if (isObject(value)) (name === "gray" || name === "neutral" ? neutral : hues).push(name);
   const failing = result.pairs.filter((pair) => !pair.pass).length;
+  // A declined Neutral: name the family the neutral roles use instead.
+  const neutralRoles = set.semantic.bg?.neutral?.default;
+  const neutralPath = neutralRoles ? refOf(neutralRoles) : "";
+  const substitute = neutralPath.split(".").slice(0, neutralPath.startsWith("brand.") ? 3 : 2).join(".") || "no family";
   const stats = [
     ["Primitive tokens", result.counts.primitive],
     ["Semantic tokens", result.counts.semantic],
     ["Component tokens", result.counts.component],
-    ["Colour families", `${neutral.length} neutral + ${hues.length} hues`],
+    ["Colour families", neutral.length ? `${neutral.length} neutral + ${hues.length} hues` : `${hues.length} hues; Neutral declined, ${substitute} substitutes`],
     ["Theme Modes", modes.join(", ")],
     ["Contrast pairs", `${result.pairs.length - failing} of ${result.pairs.length} pass`],
     ["Overrides", result.overrides.length],
