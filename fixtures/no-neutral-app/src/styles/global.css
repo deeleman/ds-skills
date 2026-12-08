@@ -1,0 +1,29 @@
+:root {
+  --ink: #1E3A8A;
+  --ink-soft: #3B5BB5;
+  --sky: #E0F2FE;
+  --coral: #F25F4C;
+  --sun: #FFC93C;
+}
+
+body {
+  margin: 0;
+  background: #ffffff;
+  color: var(--ink);
+  font-family: "Nunito", system-ui, sans-serif;
+}
+
+a {
+  color: var(--coral);
+}
+
+.panel {
+  background: var(--sky);
+  border: 1px solid #93C5FD;
+  border-radius: 16px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+.caption {
+  color: var(--ink-soft);
+}

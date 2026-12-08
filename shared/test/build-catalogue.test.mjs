@@ -31,6 +31,15 @@ describe("buildCatalogue", () => {
     assert.match(html, /dark \d+\.\d\d:1 ✓/);
   });
 
+  it("names the family that substitutes a declined Neutral", () => {
+    const declined = structuredClone(set);
+    delete declined.primitive.color.gray;
+    declined.semantic = JSON.parse(JSON.stringify(declined.semantic).replaceAll('"color.gray.', '"color.blue.'));
+    declined.semantic.bg.neutral = { default: "color.blue.10" };
+    assert.match(buildCatalogue(declined), /\d+ hues; Neutral declined, color\.blue substitutes/);
+    assert.match(html, /1 neutral \+ \d+ hues/);
+  });
+
   it("marks Overrides as validate does", () => {
     const semantic = html.slice(html.indexOf('<section id="semantic-colour"'), html.indexOf('<section id="contrast"'));
     assert.equal(semantic.match(/>Override</g)?.length, 1);

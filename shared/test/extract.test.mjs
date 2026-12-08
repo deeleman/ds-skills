@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { classifyFamilies, extract } from "../scripts/extract.mjs";
+import { parseColor, rgbToOklch } from "../scripts/color.mjs";
+import { classifyFamilies, extract, neutralSeedOf } from "../scripts/extract.mjs";
 
 const fixture = fileURLToPath(new URL("../../fixtures/legacy-react-app", import.meta.url));
 const result = extract(fixture);
@@ -128,9 +129,38 @@ describe("extract on the legacy fixture", () => {
     assert.equal(typeof result.neutralHue, "number");
   });
 
+  it("picks the most used mid-lightness grey as the neutral seed", () => {
+    assert.equal(result.neutralSeed, "#1F2328");
+  });
+
   it("caps locations per entry", () => {
     const capped = extract(fixture, { maxLocations: 1 });
     assert.ok(capped.colors.every((color) => color.locations.length <= 1));
+  });
+});
+
+describe("extract on the no-neutral fixture", () => {
+  const noNeutral = extract(fileURLToPath(new URL("../../fixtures/no-neutral-app", import.meta.url)));
+
+  it("finds no neutral seed when the only greys are white, black and a translucent shadow", () => {
+    const neutrals = noNeutral.colors.filter((color) => color.family === "neutral").map((color) => color.hex);
+    assert.deepEqual(neutrals.sort(), ["#000000", "#0000001F", "#FFFFFF"]);
+    assert.equal(noNeutral.neutralSeed, null);
+  });
+});
+
+describe("neutralSeedOf", () => {
+  const seedOf = (entries) => {
+    const colorList = entries.map(([hex, uses]) => ({ hex, uses, oklch: rgbToOklch(parseColor(hex)) }));
+    return neutralSeedOf(colorList, classifyFamilies(colorList).families);
+  };
+
+  it("falls back to a pale grey when there is no mid-lightness one", () => {
+    assert.equal(seedOf([["#FFFFFF", 9], ["#F5F5F5", 2], ["#000000", 4]]), "#F5F5F5");
+  });
+
+  it("ignores greys nothing uses", () => {
+    assert.equal(seedOf([["#6B7280", 0], ["#FFFFFF", 3]]), null);
   });
 });
 

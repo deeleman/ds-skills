@@ -19,6 +19,11 @@ Write `CODE_AUDIT.md` with exactly these sections, in this order. Tables over pr
 
 ## Colour
 
+### Neutral
+
+- **Seed:** <#RRGGBB, the extractor's `neutralSeed` | None found: the code uses no grey other than white, black and translucent colours>
+- **Undertone:** <cool | warm | pure> (`neutralHue` <n>° | null)
+
 ### Families
 
 One row per kept colour, grouped by family: neutral first, then hues by hue angle, each hue's tints after its other colours. Families follow the extractor's `family` hint unless a colour's role says otherwise. Shadow colours and scrims are not listed here.

@@ -48,6 +48,7 @@ Work category by category, in the order of the template, applying these rules to
 For colours specifically:
 
 - **Family:** take each colour's `family` from the extractor. **Neutral** colours form the neutral family; **hue** colours group into hue families by `oklch.h`; a **tint** (a pale colour that is not grey: a cream surface, a status background) joins the hue family nearest its hue, marked "tint" in Notes. Tints are surfaces, never the colour a family is named after. Role evidence overrides the hint: a pale colour used as a status background joins its status hue, and one used for body text or borders alongside the greys is neutral; say so in Notes.
+- **Neutral seed:** take `neutralSeed` from the extractor: the most used grey that can seed the Neutral. White, black and translucent colours cannot. When it is null, the code has no grey to build a Neutral from: write "None found" in the template's Neutral section, so `/ds-generate` asks the user whether to add one. Role evidence still wins here: a pale colour you moved into the neutral family can seed it.
 - **Shadow colours** (the translucent blacks inside shadows) belong to Elevation, and scrims to the Overlay role, not to the families.
 - **Brand candidates:** note colours that look like the brand's (the most used non-neutral, named `brand` or `primary`, and much-used tints such as a cream surface), but leave the Brand Palette to `/ds-branding`.
 

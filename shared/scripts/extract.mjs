@@ -10,7 +10,7 @@
 // SCSS, Sass, Less, JS/TS (inline styles, CSS-in-JS, React Native StyleSheet,
 // Tailwind config) and token-like JSON files, and prints JSON:
 //   {
-//     paths, filesScanned, platform, neutralHue,
+//     paths, filesScanned, platform, neutralHue, neutralSeed,
 //     colors:        [{ hex, oklch, family, uses, count, definitions, written, properties, locations }],
 //     colorClusters: [{ hexes, spread }]   near-duplicates worth reviewing,
 //     variables:     [{ name, kind, value, location, references, implicit? }]
@@ -34,6 +34,8 @@
 // `family` is a hint for grouping: "neutral", "tint" (a pale colour that is
 // not grey, such as a cream surface or a status background) or "hue".
 // `neutralHue` is the undertone the greys share, or null (see classifyFamilies).
+// `neutralSeed` is the grey that can seed the Neutral, or null when the code
+// has none: only white, black and translucent colours (see neutralSeedOf).
 
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { basename, extname, join, relative } from "node:path";
@@ -358,6 +360,7 @@ export function extract(paths, { maxLocations = 8 } = {}) {
     filesScanned: files.length,
     platform,
     neutralHue,
+    neutralSeed: neutralSeedOf(colorList, families),
     colors: colorList.map(({ hex, oklch, ...rest }) => ({ hex, oklch, family: families.get(hex), ...rest })),
     colorClusters: clusterColors(colorList),
     variables,
@@ -413,6 +416,14 @@ export function classifyFamilies(colorList) {
     families.set(hex, family);
   }
   return { families, neutralHue };
+}
+
+// The most used opaque neutral other than white and black, which cannot seed
+// a family; mid-lightness greys first, as they carry the undertone best.
+export function neutralSeedOf(colorList, families) {
+  const greys = colorList.filter(({ hex, uses }) => uses > 0 && hex.length === 7 && families.get(hex) === "neutral" && hex !== "#FFFFFF" && hex !== "#000000");
+  const mostUsed = (list) => list.reduce((best, colour) => (best === null || colour.uses > best.uses ? colour : best), null)?.hex ?? null;
+  return mostUsed(greys.filter(({ oklch }) => oklch.l >= 0.2 && oklch.l <= 0.8)) ?? mostUsed(greys);
 }
 
 // Groups opaque colours that are perceptually near-identical. Each cluster

@@ -8,7 +8,7 @@ After `/ds-generate`, and again whenever tokens change. The page is built by a s
 
 ## What it shows
 
-- **Overview:** token counts per tier, colour families, Theme Modes, contrast results and Overrides.
+- **Overview:** token counts per tier, colour families (and, when you declined a Neutral, the family that takes its place), Theme Modes, contrast results and Overrides.
 - **Colour primitives:** every family, light and dark, with each step's value.
 - **Brand Theme:** the brand's colours, with their dark-mode pairs.
 - **Semantic colour:** every token in every mode, with the primitive it points at. Overrides are marked.
