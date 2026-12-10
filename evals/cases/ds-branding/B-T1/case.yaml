@@ -1,0 +1,13 @@
+schema_version: "1.1"
+name: B-T1
+description: 'fires on a request to capture the visual identity from a brand guide'
+tags: ['ds-branding', 'trigger', 'smoke']
+plugins: ["../../../../plugins/ds-skills"]
+context:
+  scaffold_script: scaffold.sh
+execution:
+  runs: 5
+  max_turns: 8
+  timeout_seconds: 300
+  prompt: |
+    Here's our brand guide in brand/brand-guide.md. Capture our visual identity so we can build a design system from it.

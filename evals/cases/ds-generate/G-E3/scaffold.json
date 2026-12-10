@@ -1,0 +1,32 @@
+{
+  "copy": [
+    [
+      "fixtures/legacy-react-app",
+      "."
+    ],
+    [
+      "evals/fixtures/code-audit/fernwood.md",
+      "CODE_AUDIT.md"
+    ],
+    [
+      "evals/fixtures/identity-audit/fernwood.md",
+      "IDENTITY_AUDIT.md"
+    ],
+    [
+      "evals/fixtures/assets",
+      "assets"
+    ]
+  ],
+  "link": [
+    [
+      "node_modules",
+      "node_modules"
+    ]
+  ],
+  "agents": {
+    "CODE_AUDIT": "CODE_AUDIT.md",
+    "IDENTITY_AUDIT": "IDENTITY_AUDIT.md",
+    "TARGET_PLATFORMS": "web, react-native",
+    "FORM_FACTORS": "web: phone, desktop; react-native: phone"
+  }
+}

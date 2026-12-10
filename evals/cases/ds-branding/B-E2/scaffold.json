@@ -1,0 +1,21 @@
+{
+  "copy": [
+    [
+      "fixtures/legacy-react-app",
+      "."
+    ],
+    [
+      "fixtures/brand",
+      "brand"
+    ],
+    [
+      "evals/fixtures/code-audit/fernwood.md",
+      "CODE_AUDIT.md"
+    ]
+  ],
+  "agents": {
+    "CODE_AUDIT": "CODE_AUDIT.md",
+    "TARGET_PLATFORMS": "web, react-native",
+    "FORM_FACTORS": "web: phone, desktop; react-native: phone"
+  }
+}

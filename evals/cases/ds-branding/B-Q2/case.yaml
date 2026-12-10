@@ -1,0 +1,13 @@
+schema_version: "1.1"
+name: B-Q2
+description: 'with no brand material, runs interview round 1 only'
+tags: ['ds-branding', 'question']
+plugins: ["../../../../plugins/ds-skills"]
+context:
+  scaffold_script: scaffold.sh
+execution:
+  runs: 3
+  max_turns: 20
+  timeout_seconds: 600
+  prompt: |
+    We have no brand material at all: no guide, no logo, nothing. Help us define our visual identity. Write the audit to IDENTITY_AUDIT.md.

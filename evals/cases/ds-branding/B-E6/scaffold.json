@@ -1,0 +1,12 @@
+{
+  "copy": [
+    [
+      "fixtures/brand",
+      "brand"
+    ],
+    [
+      "evals/fixtures/assets/fernwood-logo.svg",
+      "brand/logo.svg"
+    ]
+  ]
+}

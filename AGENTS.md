@@ -10,6 +10,7 @@ This repo ships one plugin, `ds-skills`, made of agent skills for generating des
 - `docs/skills/<name>.md` is the human-facing page for each skill. `docs/adr/` holds the ADRs.
 - `fixtures/` holds sample projects for trying skills by hand: `legacy-react-app` for `/ds-audit`, `no-neutral-app` for the declined-Neutral flow of `/ds-audit` and `/ds-generate`, `greenfield` for the greenfield flow, `brand` for `/ds-branding` and `/ds-voice`, `design-system` (a generated token set) for `/ds-catalogue` and `/ds-components`.
 - `shared/scripts/` holds the dependency-free scripts skills run (colour maths, palette, contrast, extraction, validation, DTCG emission), with tests in `shared/test/`. `shared/references/` holds reference docs several skills read, such as the project context format. `shared/skills.json` lists which shared files each skill ships.
+- `evals/` holds the eval suite (`claude plugin eval`) for the skills: cases in `evals/cases/<skill>/<id>/`, golden audits in `evals/fixtures/`. It sits outside the plugin so it never ships (ADR 0005). See `evals/README.md`.
 - `scripts/` holds repo tooling. It is never shipped.
 
 ## Rules
@@ -23,4 +24,5 @@ This repo ships one plugin, `ds-skills`, made of agent skills for generating des
 - Code the skills generate into users' projects is React or React Native, written in erasable TypeScript only (no `enum`, no `namespace`). The theme runtime lives in `plugins/ds-skills/skills/ds-generate/assets/`; `npm run typecheck` assembles it, with the components from `ds-components/assets/`, around `fixtures/design-system` and type-checks them (including usage files that must not compile), and `shared/test/theme.test.mjs` checks it resolves tokens exactly as the scripts do.
 - The token contract (`ds-generate/references/token-contract.md`) is the single source of truth for token names. Change it there first, then the example tokens in `shared/test/fixtures/`.
 - Skills never write to a user's project before confirming the target paths.
+- A change to the behaviour of `ds-branding`, `ds-generate`, `ds-catalogue` or `ds-components` adds or updates an eval case, and a fixed `known-gap` case is retagged `e2e`. Run `npm run eval:lint` after editing cases. e2e cases run in CI only (the Evals workflow), because the Bash sandbox will not start where an AWS `credential_process` is configured.
 - Project context in users' projects goes in an `AGENTS.md` `## Design System` block, with `CLAUDE.md` importing `@AGENTS.md`. This repo follows the same convention.

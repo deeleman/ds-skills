@@ -1,0 +1,5 @@
+{
+  "name": "ds-skills-evals",
+  "description": "Dev-only eval suite for the ds-skills plugin. Never shipped.",
+  "experimental": { "evals": "cases" }
+}
