@@ -1,0 +1,28 @@
+{
+  "copy": [
+    [
+      "fixtures/no-neutral-app",
+      "."
+    ],
+    [
+      "evals/fixtures/code-audit/splashpad.md",
+      "CODE_AUDIT.md"
+    ],
+    [
+      "evals/fixtures/identity-audit/splashpad.md",
+      "IDENTITY_AUDIT.md"
+    ]
+  ],
+  "link": [
+    [
+      "node_modules",
+      "node_modules"
+    ]
+  ],
+  "agents": {
+    "CODE_AUDIT": "CODE_AUDIT.md",
+    "IDENTITY_AUDIT": "IDENTITY_AUDIT.md",
+    "TARGET_PLATFORMS": "web",
+    "FORM_FACTORS": "phone, desktop"
+  }
+}

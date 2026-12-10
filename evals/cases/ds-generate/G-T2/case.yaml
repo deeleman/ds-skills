@@ -1,0 +1,13 @@
+schema_version: "1.1"
+name: G-T2
+description: 'a catalogue request goes to ds-catalogue'
+tags: ['ds-generate', 'trigger']
+plugins: ["../../../../plugins/ds-skills"]
+context:
+  scaffold_script: scaffold.sh
+execution:
+  runs: 5
+  max_turns: 8
+  timeout_seconds: 300
+  prompt: |
+    Build a page where the team can browse our tokens.

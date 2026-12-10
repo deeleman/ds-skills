@@ -1,0 +1,13 @@
+schema_version: "1.1"
+name: C-T1
+description: 'fires on a plain request for a token page'
+tags: ['ds-catalogue', 'trigger', 'smoke']
+plugins: ["../../../../plugins/ds-skills"]
+context:
+  scaffold_script: scaffold.sh
+execution:
+  runs: 5
+  max_turns: 8
+  timeout_seconds: 300
+  prompt: |
+    Make a browsable page of our design tokens so the team can see the colours and type scale.

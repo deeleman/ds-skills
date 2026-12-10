@@ -1,0 +1,12 @@
+{
+  "copy": [
+    [
+      "fixtures/brand",
+      "brand"
+    ],
+    [
+      "evals/fixtures/brand/brand-guide-v1-2023.md",
+      "brand/brand-guide-v1-2023.md"
+    ]
+  ]
+}

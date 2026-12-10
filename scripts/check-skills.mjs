@@ -3,6 +3,9 @@
 // - plugins/ds-skills/skills/<name>/SKILL.md exists, with `name` (equal to the folder) and `description` in its frontmatter
 // - every skill folder is listed in the plugin.json `skills`, and every listed path exists
 // - every skill is mentioned in README.md as `/<name>` and has a docs/skills/<name>.md page
+// - eval cases (evals/cases/<skill>/<id>/): the skill exists; each skill with cases has a trigger, a
+//   question and an e2e case; every case has graders, a scaffold.json and the shared scaffold.sh; every
+//   ds-generate e2e case carries the same contract-* graders as G-E1
 // Exits 1 and lists every problem found.
 
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
@@ -69,6 +72,37 @@ for (const name of skillNames) {
   }
   if (!existsSync(join(repo, "docs", "skills", `${name}.md`))) {
     problems.push(`docs/skills/${name}.md: missing`);
+  }
+}
+
+const evalCases = join(repo, "evals", "cases");
+if (existsSync(evalCases)) {
+  const scaffoldSh = readFileSync(join(repo, "evals", "lib", "scaffold.sh"), "utf8");
+  const contract = (dir) =>
+    readdirSync(join(dir, "graders"))
+      .filter((file) => file.startsWith("contract-"))
+      .map((file) => file + readFileSync(join(dir, "graders", file), "utf8"))
+      .join("\n");
+  for (const skill of readdirSync(evalCases)) {
+    if (!skillNames.includes(skill)) problems.push(`evals/cases/${skill}: no such skill`);
+    const kinds = new Set();
+    for (const id of readdirSync(join(evalCases, skill))) {
+      const dir = join(evalCases, skill, id);
+      const where = `evals/cases/${skill}/${id}`;
+      const caseYaml = existsSync(join(dir, "case.yaml")) ? readFileSync(join(dir, "case.yaml"), "utf8") : "";
+      const tags = caseYaml.match(/^tags: \[(.*)\]$/m)?.[1].split(",").map((tag) => tag.trim().replaceAll("'", "")) ?? [];
+      for (const kind of ["trigger", "question", "e2e", "known-gap"]) if (tags.includes(kind)) kinds.add(kind);
+      if (!tags.includes(skill)) problems.push(`${where}: tags do not include ${skill}`);
+      if (!existsSync(join(dir, "graders")) || readdirSync(join(dir, "graders")).length === 0) problems.push(`${where}: no graders`);
+      if (!existsSync(join(dir, "scaffold.json"))) problems.push(`${where}: no scaffold.json`);
+      if (!existsSync(join(dir, "scaffold.sh")) || readFileSync(join(dir, "scaffold.sh"), "utf8") !== scaffoldSh) {
+        problems.push(`${where}: scaffold.sh differs from evals/lib/scaffold.sh`);
+      }
+      if (skill === "ds-generate" && tags.includes("e2e") && contract(dir) !== contract(join(evalCases, skill, "G-E1"))) {
+        problems.push(`${where}: contract-* graders differ from G-E1's`);
+      }
+    }
+    for (const kind of ["trigger", "question", "e2e"]) if (!kinds.has(kind)) problems.push(`evals/cases/${skill}: no ${kind} case`);
   }
 }
 

@@ -1,0 +1,13 @@
+schema_version: "1.1"
+name: G-T1
+description: 'fires when audits are done and tokens are asked for'
+tags: ['ds-generate', 'trigger', 'smoke']
+plugins: ["../../../../plugins/ds-skills"]
+context:
+  scaffold_script: scaffold.sh
+execution:
+  runs: 5
+  max_turns: 8
+  timeout_seconds: 300
+  prompt: |
+    We've finished the audits. Turn them into our design tokens.

@@ -1,0 +1,37 @@
+{
+  "designSystem": {
+    "into": "packages/design-system",
+    "components": false
+  },
+  "copy": [
+    [
+      "evals/fixtures/identity-audit/fernwood.md",
+      "IDENTITY_AUDIT.md"
+    ],
+    [
+      "evals/fixtures/assets",
+      "assets"
+    ]
+  ],
+  "link": [
+    [
+      "node_modules",
+      "node_modules"
+    ]
+  ],
+  "agents": {
+    "DESIGN_SYSTEM_FOLDER": "packages/design-system",
+    "TOKENS_PATH": "packages/design-system/src/tokens",
+    "IDENTITY_AUDIT": "IDENTITY_AUDIT.md",
+    "TARGET_PLATFORMS": "web, react-native",
+    "THEME_MODES": "light, dark"
+  },
+  "run": [
+    [
+      "cp",
+      "-R",
+      "packages/design-system/src/brands/fernwood",
+      "packages/design-system/src/brands/fernwood-night"
+    ]
+  ]
+}

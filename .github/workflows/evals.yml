@@ -1,0 +1,90 @@
+name: Evals
+
+# Runs the eval suite in evals/ against the plugin. Not part of PR checks: it
+# costs API credit. The e2e cases grant Bash, which runs here because the
+# runner has no AWS credential_process for the Bash sandbox to trip over.
+
+on:
+  schedule:
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+    inputs:
+      kind:
+        description: "Kinds to run (space-separated: trigger question e2e known-gap), empty for trigger, question and e2e"
+        required: false
+        default: ""
+      skill:
+        description: "One skill (ds-branding, ds-generate, ds-catalogue, ds-components), empty for all"
+        required: false
+        default: ""
+      smoke:
+        description: "Smoke cases only, one run each"
+        type: boolean
+        default: false
+      max_cost_usd:
+        description: "Hard cost ceiling for the run"
+        required: false
+        default: "40"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: evals
+  cancel-in-progress: false
+
+jobs:
+  evals:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.x
+
+      # tsc and @types/react, which the e2e workspaces link to.
+      - name: Install dependencies
+        run: npm ci
+
+      # The Bash sandbox on Linux needs bubblewrap and socat.
+      - name: Install sandbox tools
+        run: sudo apt-get update && sudo apt-get install -y bubblewrap socat
+
+      - name: Install Claude Code
+        run: npm install --global @anthropic-ai/claude-code
+
+      - name: Check every case loads
+        run: npm run eval:lint
+
+      - name: Run evals
+        env:
+          KIND: ${{ inputs.kind }}
+          SKILL: ${{ inputs.skill }}
+          SMOKE: ${{ inputs.smoke }}
+          MAX_COST: ${{ inputs.max_cost_usd || '40' }}
+        run: |
+          args=(--json evals/results/latest.json)
+          for kind in $KIND; do args+=(--kind "$kind"); done
+          [ -n "$SKILL" ] && args+=(--skill "$SKILL")
+          [ "$SMOKE" = "true" ] && args+=(--smoke --runs 1)
+          set +e
+          node scripts/eval.mjs "${args[@]}" -- --max-cost-usd "$MAX_COST" --judge-model claude-haiku-5-5 --concurrency 4
+          status=$?
+          set -e
+          # 2 is a partial run (cost ceiling or credential): report it without failing the job.
+          if [ "$status" = "2" ]; then echo "::warning::Partial eval run (cost ceiling hit?)"; exit 0; fi
+          exit "$status"
+
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-results
+          path: evals/results/
+          if-no-files-found: ignore

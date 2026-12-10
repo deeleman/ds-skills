@@ -1,0 +1,15 @@
+{
+  "copy": [
+    [
+      "fixtures/brand",
+      "brand"
+    ],
+    [
+      "evals/fixtures/identity-audit/fernwood-with-voice.md",
+      "IDENTITY_AUDIT.md"
+    ]
+  ],
+  "agents": {
+    "IDENTITY_AUDIT": "IDENTITY_AUDIT.md"
+  }
+}

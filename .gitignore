@@ -159,3 +159,7 @@ vite.config.ts.timestamp-*
 # Test build output
 shared/test/.emitted/
 shared/test/typecheck/.generated/
+
+# Evals
+evals/results/
+evals/.lint

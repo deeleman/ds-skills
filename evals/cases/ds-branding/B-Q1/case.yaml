@@ -1,0 +1,13 @@
+schema_version: "1.1"
+name: B-Q1
+description: 'with nothing to go on, asks for every brand source in one question and writes nothing'
+tags: ['ds-branding', 'question']
+plugins: ["../../../../plugins/ds-skills"]
+context:
+  scaffold_script: scaffold.sh
+execution:
+  runs: 3
+  max_turns: 20
+  timeout_seconds: 600
+  prompt: |
+    Set up our brand identity for the design system.

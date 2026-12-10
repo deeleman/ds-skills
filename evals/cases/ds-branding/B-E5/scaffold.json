@@ -1,0 +1,8 @@
+{
+  "copy": [
+    [
+      "evals/fixtures/brand/brand-guide-unknown-font.md",
+      "brand/brand-guide.md"
+    ]
+  ]
+}

@@ -22,7 +22,10 @@
     "check:skills": "node scripts/check-skills.mjs",
     "check:shared": "node scripts/sync-shared.mjs --check",
     "typecheck": "node scripts/typecheck.mjs",
-    "release": "changeset git-tag && git push origin --tags"
+    "release": "changeset git-tag && git push origin --tags",
+    "eval": "node scripts/eval.mjs",
+    "eval:smoke": "node scripts/eval.mjs --smoke --runs 1",
+    "eval:lint": "node scripts/eval.mjs --lint"
   },
   "devDependencies": {
     "@changesets/changelog-github": "^2.0.1",
