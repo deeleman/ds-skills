@@ -1,5 +1,11 @@
 # ds-skills
 
+## 0.3.0
+
+### Minor Changes
+
+- [#20](https://github.com/deeleman/ds-skills/pull/20) [`fefef56`](https://github.com/deeleman/ds-skills/commit/fefef567e92a1a275f785e8f8878ca7933a41936) Thanks [@deeleman](https://github.com/deeleman)! - `/ds-audit` finds the colours the app uses for info, error, warning and success, and records them in a new Status colours section of `CODE_AUDIT.md`: the solid fill, pale background, text, border and text on the fill for each role, with the hue each borrows from. A role the code has no colour for is marked `None found`, not invented.
+
 ## 0.2.0
 
 ### Minor Changes
