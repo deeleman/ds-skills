@@ -53,6 +53,28 @@ One row per kept colour, grouped by family: neutral first, then hues by hue angl
 | Colour | Decision | Into | Reason |
 | --- | --- | --- | --- |
 
+## Status colours
+
+The colours the app uses for each feedback role, in the slots `/ds-generate` fills. The primary is the colour used most in that role's locations. `bg strong` is a solid fill (a button, a badge); `bg weak` is a pale background (an alert, a toast); `fg` and `text` are the colours on the page; `border` outlines the role; `onStatus` is the text on the solid fill. Write `None found` for a slot the code does not have.
+
+| Status | Hue | bg strong | bg weak | fg | text | border | onStatus | Uses | Named as |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| error | red (h 29) | #D93025 | #FCE8E6 | None found | #B3261E | None found | #FFFFFF | 12 | danger, colors.danger |
+| warning | | | | | | | | | |
+| success | | | | | | | | | |
+| info | | | | | | | | | |
+
+### Other candidates
+
+Colours used for a role that are not its primary. Each clash is also listed under Inconsistencies.
+
+| Status | Colour | Uses | Named as | Where |
+| --- | --- | --- | --- | --- |
+
+### Notes
+
+One line per gap or doubt: the nearest candidate for a role with no colour, a colour off every hue family, a name that matched but the usage says otherwise.
+
 ## Spacing
 
 | Value | Uses | On grid | Used for |

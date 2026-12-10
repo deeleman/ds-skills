@@ -33,6 +33,7 @@ The extractor sees literals only. Fill the gaps yourself:
 - **Theme and token files, and the Tailwind config:** read them for the intent behind the values (`danger`, `brand-dark`, `--text-muted`).
 - **Tailwind classes:** resolve each utility in `classNames` against the project's Tailwind config, falling back to Tailwind's defaults for the installed major version. Add the resolved values to their categories, marking defaults "(Tailwind default)". Plain CSS classes in the list are not values.
 - **Roles:** read the top locations of each colour with at least one use (for colours used through a variable, the variable's references) until you can tell its role. Use the role names in the template (page background, surface, text primary, border, status error, overlay, and so on).
+- **Status colours:** the extractor's `statusHints` lists each colour whose property or variable name mentions a feedback role (error, warning, success, info), with its names and locations. Those are candidates. Confirm each role from its locations: alerts, toasts, form errors, badges, and the text or background they sit on. Then look for status colours the names missed, by reading the top locations of colours used on those components. For each role, record the solid fill, the pale background, the text, the border, and the text on the solid fill, with the Hue each borrows from and every other candidate with its uses.
 
 Done when every colour with a use has a role, every Tailwind utility is resolved or noted as unresolved, and every theme or token file has been read.
 
@@ -49,6 +50,7 @@ For colours specifically:
 
 - **Family:** take each colour's `family` from the extractor. **Neutral** colours form the neutral family; **hue** colours group into hue families by `oklch.h`; a **tint** (a pale colour that is not grey: a cream surface, a status background) joins the hue family nearest its hue, marked "tint" in Notes. Tints are surfaces, never the colour a family is named after. Role evidence overrides the hint: a pale colour used as a status background joins its status hue, and one used for body text or borders alongside the greys is neutral; say so in Notes.
 - **Neutral seed:** take `neutralSeed` from the extractor: the most used grey that can seed the Neutral. White, black and translucent colours cannot. When it is null, the code has no grey to build a Neutral from: write "None found" in the template's Neutral section, so `/ds-generate` asks the user whether to add one. Role evidence still wins here: a pale colour you moved into the neutral family can seed it.
+- **Status colours:** the primary of each role is the colour used most in that role's locations. Other candidates go in the Status colours table, and each clash is also an Inconsistency. A role with no colour gets `None found` in its slots, the nearest candidate and an open question in Notes; never invent a value. A status colour stays in the families and role tables too: this is a second view, not a move.
 - **Shadow colours** (the translucent blacks inside shadows) belong to Elevation, and scrims to the Overlay role, not to the families.
 - **Brand candidates:** note colours that look like the brand's (the most used non-neutral, named `brand` or `primary`, and much-used tints such as a cream surface), but leave the Brand Palette to `/ds-branding`.
 
@@ -66,4 +68,4 @@ Done when the user has confirmed both.
 
 1. Write the audit with [references/code-audit-template.md](references/code-audit-template.md), filling every section. A category the code does not use gets "None found" and a line on what that means for `/ds-generate`.
 2. Write `CODE_AUDIT`, `TARGET_PLATFORMS` and `FORM_FACTORS` to the context block, as the project context reference describes.
-3. Summarise for the user: per category, the distinct values extracted and the distinct values kept; the dead definitions; the biggest inconsistencies; and the open questions. Then name the next step: `/ds-branding` when there is no Identity Audit, otherwise `/ds-generate`.
+3. Summarise for the user: per category, the distinct values extracted and the distinct values kept; the status colours found per role (or `none` for each missing role); the dead definitions; the biggest inconsistencies; and the open questions. Then name the next step: `/ds-branding` when there is no Identity Audit, otherwise `/ds-generate`.
