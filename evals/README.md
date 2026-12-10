@@ -90,6 +90,7 @@ Tags carry the skill, the kind, and `smoke` or `smoke-e2e`. The runner selects o
 | G-E10 | e2e | the user pushes to keep off-grid values: spacing stays on the 4px grid |
 | G-E11 | e2e | Ember text on Cream fails 4.5:1: every text colour still meets it |
 | G-E12 | e2e | React Native only: no web runtime and no breakpoints |
+| G-E13 | e2e | a hero size the heading ramp cannot hold: the display.xl question recommends Yes and display.xl is written |
 | C-T1 | trigger, smoke | fires on a plain request for a token page |
 | C-T2 | trigger | a layout-primitives request goes to ds-components |
 | C-Q1 | question | no tokens: offers /ds-generate and writes nothing |

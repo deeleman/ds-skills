@@ -62,7 +62,7 @@ Leave out a group the project does not have (no `category`, no `opacity`, no `br
 | `radius` | `none`, `xs`, `sm`, `md`, `lg`, `xl`, `full` | Unitless px; `full` is 9999 |
 | `borderWidth` | `hairline`, `thin`, `thick`, optional `heavy` | Unitless px: 1, 1, 2, and 3–4 for accent bars. The native adapter swaps `hairline` for `StyleSheet.hairlineWidth` |
 | `fontWeight` | `regular`, `medium`, `semibold`, `bold` | 400, 500, 600, 700; the weights any brand family ships. A Text Variant uses only weights its own family ships |
-| `fontSize` | `sm`, `md`, `lg`, `xl`, `"2xl"` always; `xs`, `"3xl"`, `"4xl"` as needed | Unitless px; `md` is the body size. Sizes need not sit on the grid (15px is fine) |
+| `fontSize` | `sm`, `md`, `lg`, `xl`, `"2xl"` always; `xs`, `"3xl"`, `"4xl"`, `"5xl"` as needed | Unitless px; `md` is the body size. Sizes need not sit on the grid (15px is fine) |
 | `lineHeight` | the same keys as `fontSize` | Unitless px on the 4px grid, paired with the size of the same key |
 | `letterSpacing` | `tight`, `normal`, `wide` | em strings; defaults `"-0.02em"`, `"0em"`, `"0.04em"`, replaced by the audit's values when it has them |
 | `shadow` | `sm`, `md`, `lg`, `xl` (as many as elevation needs) | `{ web: "<box-shadow>", native: { shadowColor, shadowOffset: { width, height }, shadowOpacity, shadowRadius, elevation } }` |
@@ -148,7 +148,7 @@ export const category = {                          // optional: tags, avatars, c
 
 ```ts
 export const textVariant = {
-  display: { lg, md, sm },
+  display: { xl, lg, md, sm },                     // xl optional, hero type only
   title: { lg, md, sm },
   body: { lg, md, sm },
   label: { lg, md, sm },
@@ -159,6 +159,8 @@ export const textVariant = {
 ```
 
 `fontSize` and `lineHeight` always use the same key.
+
+`display.xl` is the one optional Text Variant, for hero and marketing type. It exists only when the user answers the `display.xl` question in [dimensions.md](dimensions.md) with `Yes`, and it takes `fontSize."5xl"`; without it the token set has no `"5xl"` size or line height either. Every other variant and size key is fixed.
 
 ### Elevation and layout
 

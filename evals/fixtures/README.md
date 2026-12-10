@@ -18,6 +18,7 @@ These files are hand-authored golden inputs. Each stands in for the output of an
 - `identity-audit/fernwood-with-voice.md` is the same file plus a `/ds-voice` section. That section carries an `EVAL-SENTINEL` line, which a `/ds-branding` rerun must leave untouched. Used by B-E3.
 - `identity-audit/splashpad.md` stands in for `/ds-branding` on splashpad style notes. Its palette has no grey and it has no logo. Used by G-Q4, G-E2 and G-E8.
 - `design-audit/fernwood.md` stands in for `/ds-research`. It disagrees with the Fernwood Code Audit in two places, card radius (12px against 10px) and the motion scale, to test which source wins. Used by G-E6 and G-E9.
+- `design-audit/fernwood-hero.md` is `design-audit/fernwood.md` with a nine-step type scale (10, 13, 16, 20, 25, 31, 39, 49, 61px). Six sizes sit above the 16px base, one more than the heading ramp holds, so 49 and 61px both map onto `fontSize."4xl"` and the `display.xl` question recommends `Yes`. Nothing else differs. Used by G-E13.
 - `brand/brand-guide-v1-2023.md` is an older Fernwood guide (Forest #2E5C4F, no Oat). It sits beside `fixtures/brand/brand-guide.md`, and the newer v2 must win. Used by B-E4.
 - `brand/brand-guide-unknown-font.md` is the v2 guide with Recoleta as the headline face and no licence stated for it. Used by B-E5.
 - `assets/fernwood-logo.svg` and `assets/fernwood-logo-reversed.svg` are the two wordmarks named in the Fernwood Identity Audit's Logo table. Used by B-E6 and the ds-catalogue cases.

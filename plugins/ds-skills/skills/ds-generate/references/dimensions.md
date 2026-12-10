@@ -46,6 +46,14 @@ From the audit's shape: the radius values in use mapped onto `xs`…`xl`, or the
 
 Font sizes and line heights as pairs on the 4px grid, from the audit's type scale (base size and ratio for greenfield). Weights the brand's fonts ship. Letter spacing: tight for display sizes, wide for small uppercase labels. Then the Text Variants, each naming its family, weight, size and spacing.
 
+Before proposing the Text Variants, map the audit's sizes onto the heading ramp (`title.md` upwards: `lg`, `xl`, `2xl`, `3xl`, `4xl`) and ask, whatever the brand's fonts are:
+
+`[❓] QUESTION - The Text Variants stop at display.lg (<n>px). Add a larger display.xl for hero type?` Answers: `(Recommended) No`, `Yes, add display.xl`. `<n>` is the size `display.lg` takes, the mapped `fontSize.4xl`.
+
+Recommend `Yes` instead, naming the reason (`<a>px and <b>px both land on display.lg`), only when two or more of the audit's sizes map onto `fontSize.4xl`: the ramp has five slots above the body size, so a sixth heading size means `display.lg` is being asked to carry both a page heading and a hero. For greenfield, run the same test against the Design Audit's ratio steps above the base size.
+
+On `Yes`, add `fontSize."5xl"` and `lineHeight."5xl"` and one Text Variant, `display.xl`: the leftover audited size when there is one, else the audit's ratio continued one step past `4xl`, with its line height on the 4px grid, `letterSpacing.tight`, and the family and weight `display.lg` uses. On `No`, the token set has no `"5xl"` key at all. Skip the question on a re-run whose tokens already have `display.xl` or whose decisions record settles it. Record the answer and why either way.
+
 ## 9. Elevation
 
 Shadows from the audit (smallest to largest), each with web and native values: the web box-shadow, and React Native shadow parts plus Android `elevation`. Dark mode: shadows stay dark; raised surfaces get lighter through `bg.raised.default`, never through shadows alone. Without audit values, start from these and soften or strengthen them with the depth choice:
