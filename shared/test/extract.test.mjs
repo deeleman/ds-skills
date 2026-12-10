@@ -3,7 +3,7 @@ import { describe, it } from "node:test";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseColor, rgbToOklch } from "../scripts/color.mjs";
-import { classifyFamilies, extract, neutralSeedOf } from "../scripts/extract.mjs";
+import { classifyFamilies, extract, neutralSeedOf, statusOf } from "../scripts/extract.mjs";
 
 const fixture = fileURLToPath(new URL("../../fixtures/legacy-react-app", import.meta.url));
 const result = extract(fixture);
@@ -195,5 +195,36 @@ describe("classifyFamilies", () => {
     assert.equal(neutralHue, null);
     assert.deepEqual(["#FFFFFF", "#F5F5F5", "#000000"].map((hex) => families.get(hex)), ["neutral", "neutral", "neutral"]);
     assert.equal(families.get("#F6F1E7"), "tint");
+  });
+});
+
+describe("statusOf", () => {
+  it("reads the feedback role a name mentions, whatever its casing or separators", () => {
+    assert.equal(statusOf("--toast-success"), "success");
+    assert.equal(statusOf("errorBg"), "error");
+    assert.equal(statusOf("colors.danger"), "error");
+    assert.equal(statusOf("$caution-text"), "warning");
+    assert.equal(statusOf("notice"), "info");
+  });
+
+  it("returns null for names without a feedback role, and does not match inside words", () => {
+    assert.equal(statusOf("--brand-dark"), null);
+    assert.equal(statusOf("infrastructure"), null);
+    assert.equal(statusOf("tokenize"), null);
+  });
+});
+
+describe("statusHints on the legacy fixture", () => {
+  it("lists the colour under each role it is named for, with its usage and hue", () => {
+    const error = result.statusHints.find((hint) => hint.status === "error");
+    assert.equal(error.hex, "#D93025");
+    assert.ok(error.names.includes("danger"));
+    assert.equal(error.family, "hue");
+    assert.ok(error.oklch.h > 0);
+    assert.ok(error.locations.length > 0);
+  });
+
+  it("finds the success colour", () => {
+    assert.ok(result.statusHints.some((hint) => hint.status === "success" && hint.hex === "#1E8E3E"));
   });
 });

@@ -14,6 +14,9 @@
 //     paths, filesScanned, platform, neutralHue, neutralSeed,
 //     colors:        [{ hex, oklch, family, uses, count, definitions, written, properties, locations }],
 //     colorClusters: [{ hexes, spread }]   near-duplicates worth reviewing,
+//     statusHints:   [{ status, hex, oklch, family, uses, names, locations }]
+//                    colours sitting under a name that mentions info, error,
+//                    warning or success (candidates, one per colour and status),
 //     variables:     [{ name, kind, value, location, references, implicit? }]
 //                    CSS custom properties, Sass variables and Tailwind theme keys,
 //     values:        { spacing, radius, borderWidth, fontSize, lineHeight, letterSpacing,
@@ -80,6 +83,16 @@ const TAILWIND_PREFIXES = {
 // Theme keys Tailwind applies without any class: base styles use the sans
 // family and the DEFAULT border colour.
 const IMPLICIT_TAILWIND_KEYS = /^(fontFamily\.sans|borderColor\.DEFAULT|colors\.border)$/;
+
+// The feedback roles and the names codebases use for them. A name mentions a
+// role when one of its words is one of these.
+const STATUS_NAMES = {
+  error: ["error", "danger", "critical", "destructive"],
+  warning: ["warning", "caution", "attention"],
+  success: ["success", "positive", "valid", "ok"],
+  info: ["info", "information", "notice"],
+};
+const STATUS_BY_WORD = new Map(Object.entries(STATUS_NAMES).flatMap(([status, words]) => words.map((word) => [word, status])));
 
 const HEX = /(?<![\w&$-])#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})\b/g;
 const COLOR_FUNCTION = /\b(?:rgba?|hsla?|oklch)\([^)]*\)/g;
@@ -346,7 +359,7 @@ export function extract(paths, { maxLocations = 8 } = {}) {
   const colorList = colors.list().map(({ value, ...rest }) => {
     const { l, c, h } = rgbToOklch(parseColor(value));
     const throughVariables = variables
-      .filter((variable) => [...variable.value.matchAll(HEX), ...variable.value.matchAll(COLOR_FUNCTION)].some(([raw]) => normalizeColor(raw) === value))
+      .filter((variable) => holdsColor(variable, value))
       .reduce((total, variable) => total + variable.references + (variable.implicit ? 1 : 0), 0);
     return {
       hex: value,
@@ -356,20 +369,54 @@ export function extract(paths, { maxLocations = 8 } = {}) {
     };
   });
   const { families, neutralHue } = classifyFamilies(colorList);
+  const coloredList = colorList.map(({ hex, oklch, ...rest }) => ({ hex, oklch, family: families.get(hex), ...rest }));
   return {
     paths: roots,
     filesScanned: files.length,
     platform,
     neutralHue,
     neutralSeed: neutralSeedOf(colorList, families),
-    colors: colorList.map(({ hex, oklch, ...rest }) => ({ hex, oklch, family: families.get(hex), ...rest })),
+    colors: coloredList,
     colorClusters: clusterColors(colorList),
+    statusHints: statusHints(coloredList, variables),
     variables,
     values: Object.fromEntries(Object.entries(values).map(([category, tally]) => [category, tally.list()])),
     classNames: [...classNames.entries()]
       .map(([className, count]) => ({ className, count }))
       .sort((a, b) => b.count - a.count || a.className.localeCompare(b.className)),
   };
+}
+
+const holdsColor = (variable, hex) =>
+  [...variable.value.matchAll(HEX), ...variable.value.matchAll(COLOR_FUNCTION)].some(([raw]) => normalizeColor(raw) === hex);
+
+// Which feedback role a name mentions, or null. Splits camelCase and
+// separators, so `--toast-success`, `errorBg` and `colors.danger` all match.
+export function statusOf(name) {
+  const words = name.replace(/([a-z])([A-Z])/g, "$1 $2").toLowerCase().split(/[^a-z]+/);
+  const word = words.find((candidate) => STATUS_BY_WORD.has(candidate));
+  return word ? STATUS_BY_WORD.get(word) : null;
+}
+
+// One hint per colour and role: the property and variable names under which
+// the colour sits that mention the role. These are candidates only; the
+// agent confirms each role from the colour's locations.
+function statusHints(colorList, variables) {
+  const hints = [];
+  for (const color of colorList) {
+    const named = new Map();
+    const addName = (name) => {
+      const status = statusOf(name);
+      if (status) named.set(status, [...(named.get(status) ?? []), name]);
+    };
+    Object.keys(color.properties).forEach(addName);
+    variables.filter((variable) => holdsColor(variable, color.hex)).forEach((variable) => addName(variable.name));
+    for (const [status, names] of named) {
+      const { hex, oklch, family, uses, locations } = color;
+      hints.push({ status, hex, oklch, family, uses, names: [...new Set(names)], locations });
+    }
+  }
+  return hints.sort((a, b) => a.status.localeCompare(b.status) || b.uses - a.uses);
 }
 
 // Chroma alone cannot tell a pale grey from a pale tint: near white every
