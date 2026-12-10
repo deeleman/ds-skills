@@ -46,8 +46,45 @@ Role is one of: primary, secondary, accent, surface, ink, support.
 
 | Version | File | Use on |
 | --- | --- | --- |
+| Full colour | assets/logo.svg | Cream, Forest |
 
 <or: None provided>
+
+#### Logo usage
+
+Each Header, Sidebar and Footer row names a version from the table above. Basis is `stated` (from a guide) or `inferred` (from the app's use). `—` is a rule neither source supports.
+
+| Rule | Guidance | Basis |
+| --- | --- | --- |
+| Clear space | 16px around the mark | stated |
+| Minimum height | 24px | inferred |
+| Header | Full colour | inferred |
+| Sidebar | Mono | inferred |
+| Footer | Full colour | inferred |
+| Misuse | Do not stretch, recolour or add effects | stated |
+
+### App chrome
+
+How the app paints its own surfaces. Each cell is a Brand Palette name, `Not present` when the app has no such surface, or `—` for a gap. A value that matches no Brand Palette colour is discarded and recorded as `—`; the palette is never extended to fit the app.
+
+#### Light
+
+| Surface | Background | Text | Border | Active or link |
+| --- | --- | --- | --- | --- |
+| Header | Forest | Cream | — | Cream |
+| Sidebar | Not present | — | — | — |
+| Body | Cream | Forest | — | Ember |
+| Footer | Cream | Forest | Stone | Forest |
+
+#### Dark
+
+<Only when the app has a dark theme; otherwise remove this heading.>
+
+| Surface | Background | Text | Border | Active or link |
+| --- | --- | --- | --- | --- |
+| Header | Forest | Cream | — | Ember |
+
+**Source:** <each surface's file or URL, e.g. "Header: src/components/Header.tsx, src/styles/global.css">
 
 ### Contrast of brand pairings
 

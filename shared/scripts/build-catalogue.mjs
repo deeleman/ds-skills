@@ -7,10 +7,14 @@
 //
 // Usage:
 //   node build-catalogue.mjs <tokens entry> --brand <brand entry> --out <directory>
-//     [--modes light,dark] [--title "Fernwood Design Tokens"] [--logo <svg|png|jpg|gif>]
+//     [--modes light,dark] [--title "Fernwood Design Tokens"] [--logo <svg|png|jpg|gif>]...
 //     [--identity <IDENTITY_AUDIT.md>] [--decisions <tokens-decisions.md>] [--fonts <stylesheet URL>]
 //
-// --identity adds the Voice & tone section when the Identity Audit has one.
+// --logo repeats: give every logo file the Logo table lists. Each is keyed by
+// its file name without extension, which is how the Logo table names it.
+// --identity adds the App shell (the app's header, sidebar, body and footer
+// colours, with the logo placed as the Logo usage guidance says) and the Voice
+// & tone section when the Identity Audit has them.
 // --decisions adds the decisions record. --fonts loads web fonts from a public
 // stylesheet (Google Fonts); without it, fonts fall back to their stacks.
 // Writes <directory>/index.html, replacing a previous catalogue. The page
@@ -18,10 +22,11 @@
 // as JSON, so a rebuild can reuse them.
 
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { extname, join } from "node:path";
+import { basename, extname, join } from "node:path";
 import { isMain } from "./cli.mjs";
 import { contrastRatio, parseColor, toHex } from "./color.mjs";
 import { cssVariableName, emitCss } from "./emit-css.mjs";
+import { logoVersion, NOT_PRESENT, parseIdentity, pixels } from "./identity.mjs";
 import { escapeHtml as esc, markedSection, renderMarkdown } from "./markdown.mjs";
 import { darkPath, isPlatformComposite, isReference, loadTokenSet, MODES, resolveReference, walkLeaves } from "./tokens.mjs";
 import { validate } from "./validate.mjs";
@@ -326,6 +331,107 @@ function componentTokens(set) {
   return blocks ? section("components", "Component tokens", blocks, "Component tokens point at scales and Text Variants; colours stay semantic.") : "";
 }
 
+// --- App shell ---------------------------------------------------------------
+
+const CHROME_SURFACES = [
+  ["header", "Header"],
+  ["sidebar", "Sidebar"],
+  ["body", "Body"],
+  ["footer", "Footer"],
+];
+const CHROME_FIELDS = [
+  ["background", "Background"],
+  ["text", "Text"],
+  ["border", "Border"],
+  ["accent", "Active or link"],
+];
+
+/** A captured Brand Palette name as its hex value; null for a gap, or a name the palette does not hold. */
+const paletteHex = (identity, name) => (name ? (identity.palette.get(name.toLowerCase()) ?? null) : null);
+
+/**
+ * The logo for a Logo usage rule ("Header", "Footer"...), as an image source.
+ * With no Logo guidance in the audit, the header takes the first logo given,
+ * as it did before the guidance existed; nothing else is filled in.
+ */
+function placedLogo(identity, rule, logos) {
+  if (!identity?.logo) return rule === "Header" ? (Object.values(logos)[0] ?? null) : null;
+  const file = logoVersion(identity.logo, rule)?.file;
+  return file ? (logos[basename(file, extname(file))] ?? null) : null;
+}
+
+function logoRules(identity) {
+  const usage = identity?.logo?.usage;
+  return {
+    clearSpace: pixels(usage?.get("clear space")?.guidance),
+    minHeight: pixels(usage?.get("minimum height")?.guidance),
+  };
+}
+
+function logoMark(src, rules, name) {
+  if (!src) return "";
+  return `<img src="${src}" alt="${esc(name)} logo" style="height:${rules.minHeight ?? 32}px;padding:${rules.clearSpace ?? 0}px">`;
+}
+
+function chromeCell(identity, name) {
+  if (!name) return "<small>Not captured</small>";
+  const hex = paletteHex(identity, name);
+  return hex ? swatch(hex, name) : `<small>Not in Brand Palette: ${esc(name)}</small>`;
+}
+
+function chromeTable(identity, mode) {
+  const chrome = identity.chrome[mode];
+  const rows = CHROME_SURFACES.map(([key, label]) => {
+    const entry = chrome[key];
+    if (!entry) return `<tr><td>${label}</td><td colspan="4"><small>Not captured</small></td></tr>`;
+    if (entry.absent) return `<tr><td>${label}</td><td colspan="4"><small>${NOT_PRESENT}</small></td></tr>`;
+    return `<tr><td>${label}</td>${CHROME_FIELDS.map(([field]) => `<td>${chromeCell(identity, entry[field])}</td>`).join("")}</tr>`;
+  }).join("");
+  return `<table><thead><tr><th>Surface</th>${CHROME_FIELDS.map(([, label]) => `<th>${label}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+function shellPreview(set, identity, mode, logos) {
+  const chrome = identity.chrome[mode];
+  const rules = logoRules(identity);
+  const name = set.brand?.name ?? "Design system";
+  const css = (entry) => {
+    const background = paletteHex(identity, entry.background) ?? "transparent";
+    const text = paletteHex(identity, entry.text) ?? "inherit";
+    const border = paletteHex(identity, entry.border) ?? "transparent";
+    return `background:${background};color:${text};border-color:${border}`;
+  };
+  const accent = (entry) => paletteHex(identity, entry.accent) ?? "inherit";
+  const mark = (rule) => logoMark(placedLogo(identity, rule, logos), rules, name) || (identity.logo ? '<small class="gap">Logo not captured</small>' : "");
+  const items = (entry) => `<span class="shell-item">Item</span><span class="shell-item" style="color:${accent(entry)}">Active item</span>`;
+
+  const header = chrome.header && !chrome.header.absent ? `<header class="shell-header" style="${css(chrome.header)}">${mark("Header")}${items(chrome.header)}</header>` : "";
+  const sidebar = chrome.sidebar && !chrome.sidebar.absent ? `<aside class="shell-sidebar" style="${css(chrome.sidebar)}">${items(chrome.sidebar)}</aside>` : "";
+  const body = chrome.body && !chrome.body.absent ? `<div class="shell-body" style="${css(chrome.body)}"><p>Body text</p><a href="#" style="color:${accent(chrome.body)}">Link</a></div>` : "";
+  const footer = chrome.footer && !chrome.footer.absent ? `<footer class="shell-footer" style="${css(chrome.footer)}">${mark("Footer")}<small>Footer text</small></footer>` : "";
+  const absent = CHROME_SURFACES.filter(([key]) => chrome[key]?.absent).map(([, label]) => label);
+  return `${absent.length ? `<p class="intro">${NOT_PRESENT} in the app: ${absent.join(", ")}.</p>` : ""}<figure class="shell" aria-label="${mode} app shell"><div class="shell-frame">${header}<div class="shell-middle">${sidebar}${body}</div>${footer}</div></figure>`;
+}
+
+function appShell(set, identity, logos, modes) {
+  if (!identity || (!Object.keys(identity.chrome).length && !identity.logo)) return "";
+  const previews = ["light", "dark"]
+    .filter((mode) => identity.chrome[mode] && modes.includes(mode))
+    .map((mode) => `<h3>${mode === "light" ? "Light" : "Dark"}</h3>${shellPreview(set, identity, mode, logos)}${chromeTable(identity, mode)}`)
+    .join("");
+  const logoRows = identity.logo
+    ? [...identity.logo.usage]
+        .map(([rule, { guidance, basis }]) => `<tr><td>${esc(rule[0].toUpperCase() + rule.slice(1))}</td><td>${esc(guidance ?? "Not captured")}</td><td>${esc(basis ?? "")}</td></tr>`)
+        .join("")
+    : "";
+  const logoUsage = logoRows ? `<h3>Logo usage</h3><table><thead><tr><th>Rule</th><th>Guidance</th><th>Basis</th></tr></thead><tbody>${logoRows}</tbody></table>` : "";
+  return section(
+    "app-shell",
+    "App shell",
+    `${previews}${logoUsage}`,
+    "The audited app's chrome, as the Identity Audit records it, with its logo placed as the Logo usage guidance says. Colours are Brand Palette values; a gap is labelled, never filled in.",
+  );
+}
+
 // A document's own top heading would repeat the section title, so it is dropped.
 function documentSection(id, title, markdown) {
   if (!markdown) return "";
@@ -401,6 +507,15 @@ th{font-weight:600;color:var(--text-secondary,#555)}
 .motion-track{position:relative;height:24px;border:1px solid var(--border-neutral-default,#ccc);border-radius:999px;background:transparent;cursor:pointer;padding:0}
 .motion-dot{position:absolute;left:2px;top:2px;width:18px;height:18px;border-radius:50%;background:var(--bg-brand-strong,#444);transition:left var(--motion-duration) var(--motion-easing)}
 .motion-track.played .motion-dot{left:calc(100% - 20px)}
+.shell{margin:8px 0 16px;padding:0;border:1px solid var(--border-neutral-default,#ddd);border-radius:12px;overflow:hidden;background:transparent}
+.shell-frame{display:flex;flex-direction:column;min-height:240px}
+.shell-header,.shell-footer{display:flex;align-items:center;gap:16px;padding:12px 20px;border-style:solid;border-width:0}
+.shell-header{border-bottom-width:1px}.shell-footer{border-top-width:1px}
+.shell-middle{display:flex;flex:1}
+.shell-sidebar{width:160px;display:flex;flex-direction:column;gap:8px;padding:16px;border-style:solid;border-width:0 1px 0 0}
+.shell-body{flex:1;padding:20px}
+.shell-item{font-size:14px}
+.gap{font-size:12px;color:var(--text-secondary,#555)}
 @media (prefers-reduced-motion:reduce){.motion-dot{transition:none}}
 details{margin:8px 0}summary{cursor:pointer;font-weight:600}
 .prose{max-width:75ch}.prose table{font-size:13px}
@@ -429,15 +544,20 @@ const SCRIPT = `
 `;
 
 /** Builds the catalogue page for a loaded token set. */
-export function buildCatalogue(set, { modes = MODES, title, logo, identity, decisions, fonts, build } = {}) {
+export function buildCatalogue(set, { modes = MODES, title, logos = {}, identity, decisions, fonts, build } = {}) {
   const result = validate(set, { modes });
   const name = set.brand?.name ?? "Design system";
   const pageTitle = title ?? `${name.replace(/(^|-)(\w)/g, (_, dash, letter) => (dash ? " " : "") + letter.toUpperCase())} Design Tokens`;
   const voice = identity ? markedSection(identity, "ds-skills:voice-and-tone") : null;
+  const identityInfo = identity ? parseIdentity(identity) : null;
+  const rules = logoRules(identityInfo);
+  const headerLogo = logoMark(placedLogo(identityInfo, "Header", logos), rules, name);
+  const footerLogo = logoMark(placedLogo(identityInfo, "Footer", logos), rules, name);
   const sections = [
     ["overview", "Overview", overview(set, result, modes)],
     ["colour-primitives", "Colour primitives", colourPrimitives(set, modes)],
     ["brand", "Brand Theme", brandPalette(set)],
+    ["app-shell", "App shell", appShell(set, identityInfo, logos, modes)],
     ["semantic-colour", "Semantic colour", semanticColour(set, modes)],
     ["contrast", "Contrast pairs", contrastPairs(result, modes)],
     ["spacing", "Spacing", ""],
@@ -480,12 +600,12 @@ ${STYLES}
 </style>
 </head>
 <body>
-<header class="top">${logo ? `<img src="${logo}" alt="${esc(name)} logo">` : ""}<h1>${esc(pageTitle)}</h1>${modeButtons}</header>
+<header class="top">${headerLogo}<h1>${esc(pageTitle)}</h1>${modeButtons}</header>
 <div class="layout">
 <nav class="toc" aria-label="Sections">${toc}</nav>
 <main>
 ${body}
-<footer><small>Generated by ds-skills /ds-catalogue. Run it again after changing tokens.</small></footer>
+<footer>${footerLogo}<small>Generated by ds-skills /ds-catalogue. Run it again after changing tokens.</small></footer>
 </main>
 </div>
 <script>${SCRIPT}</script>
@@ -495,36 +615,41 @@ ${body}
 }
 
 async function main(argv) {
-  const option = (name) => (argv.includes(name) ? argv[argv.indexOf(name) + 1] : undefined);
+  // Every value given for a name, so --logo can repeat.
+  const optionAll = (name) => argv.flatMap((arg, index) => (arg === name && argv[index + 1] !== undefined ? [argv[index + 1]] : []));
+  const option = (name) => optionAll(name)[0];
   const names = ["--brand", "--modes", "--out", "--title", "--logo", "--identity", "--decisions", "--fonts"];
-  const optionValues = new Set(names.map(option));
+  const optionValues = new Set(argv.flatMap((arg, index) => (names.includes(arg) ? [argv[index + 1]] : [])));
   const entry = argv.find((arg) => !arg.startsWith("--") && !optionValues.has(arg));
   const out = option("--out");
   if (!entry || !out) {
-    console.error("Usage: node build-catalogue.mjs <tokens entry> --brand <brand entry> --out <directory> [--modes light,dark] [--title …] [--logo <file>] [--identity <IDENTITY_AUDIT.md>] [--decisions <md>] [--fonts <URL>]");
+    console.error("Usage: node build-catalogue.mjs <tokens entry> --brand <brand entry> --out <directory> [--modes light,dark] [--title …] [--logo <file>]... [--identity <IDENTITY_AUDIT.md>] [--decisions <md>] [--fonts <URL>]");
     process.exit(2);
   }
-  const logoPath = option("--logo");
-  let logo;
-  if (logoPath) {
+  const logos = {};
+  for (const logoPath of optionAll("--logo")) {
     const type = LOGO_TYPES[extname(logoPath).toLowerCase()];
     if (!type) {
       console.error(`The logo must be SVG, PNG, JPG or GIF: ${logoPath}`);
       process.exit(2);
     }
-    logo = `data:${type};base64,${readFileSync(logoPath).toString("base64")}`;
+    logos[basename(logoPath, extname(logoPath))] = `data:${type};base64,${readFileSync(logoPath).toString("base64")}`;
   }
   const readOptional = (name) => (option(name) ? readFileSync(option(name), "utf8") : undefined);
   const set = await loadTokenSet(entry, option("--brand"));
   const html = buildCatalogue(set, {
     modes: option("--modes")?.split(",") ?? MODES,
     title: option("--title"),
-    logo,
+    logos,
     identity: readOptional("--identity"),
     decisions: readOptional("--decisions"),
     fonts: option("--fonts"),
     // Recorded in the page so a later rebuild can reuse the same options.
-    build: Object.fromEntries(["--modes", "--title", "--logo", "--identity", "--decisions", "--fonts"].filter(option).map((name) => [name.slice(2), option(name)])),
+    build: Object.fromEntries(
+      ["--modes", "--title", "--logo", "--identity", "--decisions", "--fonts"]
+        .filter((name) => optionAll(name).length)
+        .map((name) => [name.slice(2), name === "--logo" ? optionAll(name) : option(name)]),
+    ),
   });
   mkdirSync(out, { recursive: true });
   writeFileSync(join(out, "index.html"), html);
