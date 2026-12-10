@@ -81,9 +81,91 @@ describe("buildCatalogue", () => {
   });
 
   it("embeds the logo and loads fonts only when given", () => {
-    const branded = buildCatalogue(set, { logo: "data:image/svg+xml;base64,PHN2Zy8+", fonts: "https://fonts.googleapis.com/css2?family=Inter" });
-    assert.match(branded, /<img src="data:image\/svg\+xml;base64,PHN2Zy8\+" alt="fernwood logo">/);
+    const branded = buildCatalogue(set, { logos: { logo: "data:image/svg+xml;base64,PHN2Zy8+" }, fonts: "https://fonts.googleapis.com/css2?family=Inter" });
+    assert.match(branded, /<header class="top"><img src="data:image\/svg\+xml;base64,PHN2Zy8\+" alt="fernwood logo"/);
     assert.match(branded, /<link rel="stylesheet" href="https:\/\/fonts.googleapis.com\/css2\?family=Inter">/);
+    assert.doesNotMatch(html, /<img /);
+  });
+
+  describe("App shell", () => {
+    const identity = `# Identity Audit
+
+<!-- ds-skills:visual-identity:start -->
+## Visual identity
+
+### Brand Palette
+
+| Name | Value | Role | Usage rules | Source |
+| --- | --- | --- | --- | --- |
+| Forest | #2F5D50 | primary | headers | guide |
+| Cream | #F6F1E7 | surface | body | guide |
+| Ember | #C2410C | accent | links | guide |
+
+### App chrome
+
+#### Light
+
+| Surface | Background | Text | Border | Active or link |
+| --- | --- | --- | --- | --- |
+| Header | Forest | Cream | — | Cream |
+| Sidebar | Not present | — | — | — |
+| Body | Cream | Forest | — | Ember |
+| Footer | Oatmeal | Forest | — | — |
+
+### Logo
+
+| Version | File | Use on |
+| --- | --- | --- |
+| Full colour | assets/logo.svg | Cream |
+| Mono | assets/logo-mono.svg | Forest |
+
+#### Logo usage
+
+| Rule | Guidance | Basis |
+| --- | --- | --- |
+| Clear space | 16px | stated |
+| Minimum height | 24px | inferred |
+| Header | Full colour | inferred |
+| Footer | Mono | inferred |
+<!-- ds-skills:visual-identity:end -->`;
+    const logos = { logo: "data:image/svg+xml;base64,PAo=", "logo-mono": "data:image/svg+xml;base64,PUo=" };
+    const page = buildCatalogue(set, { identity, logos });
+    const shell = page.slice(page.indexOf('<section id="app-shell"'), page.indexOf("</section>", page.indexOf('<section id="app-shell"')));
+
+    it("is left out when the Identity Audit has no App chrome or Logo guidance", () => {
+      assert.doesNotMatch(html, /<section id="app-shell"/);
+    });
+
+    it("draws the header and body with the captured Brand Palette values", () => {
+      assert.match(shell, /<header class="shell-header" style="background:#2F5D50;color:#F6F1E7;border-color:transparent">/);
+      assert.match(shell, /<div class="shell-body" style="background:#F6F1E7;color:#2F5D50;border-color:transparent">[\s\S]*color:#C2410C/);
+    });
+
+    it("omits an absent surface and says so", () => {
+      assert.doesNotMatch(shell, /class="shell-sidebar"/);
+      assert.match(shell, /Not present in the app: Sidebar\./);
+    });
+
+    it("labels a gap and a name the palette does not hold, and never draws them", () => {
+      assert.match(shell, /<small>Not captured<\/small>/);
+      assert.match(shell, /<small>Not in Brand Palette: Oatmeal<\/small>/);
+      assert.doesNotMatch(shell, /<footer class="shell-footer" style="background:(?!transparent)/);
+    });
+
+    it("places each logo the Logo usage guidance names, with its clear space and minimum height", () => {
+      assert.match(shell, /<header class="shell-header"[^>]*><img src="data:image\/svg\+xml;base64,PAo=" alt="fernwood logo" style="height:24px;padding:16px">/);
+      assert.match(shell, /<footer class="shell-footer"[^>]*><img src="data:image\/svg\+xml;base64,PUo=" alt="fernwood logo" style="height:24px;padding:16px">/);
+      assert.match(page, /<footer><img src="data:image\/svg\+xml;base64,PUo="/);
+    });
+
+    it("shows the logo usage guidance and its basis", () => {
+      assert.match(shell, /<td>Clear space<\/td><td>16px<\/td><td>stated<\/td>/);
+    });
+
+    it("leaves a logo out when the guidance names a version that was not given", () => {
+      const missing = buildCatalogue(set, { identity, logos: { logo: "data:image/svg+xml;base64,PAo=" } });
+      assert.match(missing, /<footer class="shell-footer"[^>]*><small class="gap">Logo not captured<\/small>/);
+    });
   });
 
   it("gives the same page for the same tokens", () => {

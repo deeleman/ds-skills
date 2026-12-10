@@ -81,8 +81,16 @@ A record of the design values an existing codebase uses today, grouped by token 
 _Avoid_: Style inventory, color audit (when it covers more than colour)
 
 **Identity Audit**:
-A record of the brand's identity, covering visual identity (palette, typography) and voice and tone.
+A record of the brand's identity, covering visual identity (palette, typography, logo, app chrome) and voice and tone.
 _Avoid_: Brand audit, brand review
+
+**App Chrome**:
+The surfaces that frame an app's content (body, header, sidebar, footer) and the Brand Palette colour each one uses, as the Identity Audit records them. A value matching no Brand Palette colour is discarded.
+_Avoid_: Shell, theme chrome, UI frame
+
+**Logo Usage**:
+The rules for the logo in the Identity Audit: clear space, minimum height, the logo version each surface carries, and misuse. Each rule is stated by a brand guide or inferred from the app.
+_Avoid_: Logo guidelines (when meaning the file), brand mark rules
 
 **Voice**:
 The brand's personality in words, kept the same in every sentence the product writes.
