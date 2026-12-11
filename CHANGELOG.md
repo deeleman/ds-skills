@@ -1,5 +1,23 @@
 # ds-skills
 
+## 0.5.0
+
+### Minor Changes
+
+- [#25](https://github.com/deeleman/ds-skills/pull/25) [`8cdc541`](https://github.com/deeleman/ds-skills/commit/8cdc541cd1af0e43618a3a1de0e445ead419e1c1) Thanks [@deeleman](https://github.com/deeleman)! - feat: generate tokens, theme runtime and components in JavaScript
+  
+  `/ds-generate` now asks for the Code Language in its setup round, TypeScript or JavaScript, so projects without TypeScript get code they can use with no build step. TypeScript is recommended. JavaScript is recommended for an existing codebase with no `tsconfig.json` and no `typescript` dependency, and on a re-run the existing tokens' language is recommended. The answer is recorded as `CODE_LANGUAGE`.
+  
+  In JavaScript, token files and the Brand Theme are `.js` with `/** @type {const} */`. The theme runtime and components ship as `.js` and `.jsx` with `.d.ts` files beside them, so editors and `checkJs` still type-check token props. The scaffold writes `jsconfig.json` instead of `tsconfig.json`. `/ds-components` installs the JavaScript set and `/ds-catalogue` builds from `index.js`. When `CODE_LANGUAGE` is unset, both infer it from the token entry.
+
+- [#25](https://github.com/deeleman/ds-skills/pull/25) [`ce1b9bd`](https://github.com/deeleman/ds-skills/commit/ce1b9bdc911c7b2df89d00b14ecdb84984a3c403) Thanks [@deeleman](https://github.com/deeleman)! - feat(ds-generate): ask whether to add a `display.xl` Text Variant
+  
+  At the typography dimension `/ds-generate` now asks whether the token set should carry a `display.xl` Text Variant for hero type, recommending `No`. A `Yes` adds `display.xl` along with `fontSize."5xl"` and `lineHeight."5xl"`; a `No` changes nothing, so the default token set is unchanged. The recommendation flips to `Yes` when two or more of the audit's sizes map onto `fontSize."4xl"`, meaning `display.lg` is being asked to carry both a page heading and a hero. A re-run that already has `display.xl`, or whose decisions record settles it, does not ask again.
+
+- [#25](https://github.com/deeleman/ds-skills/pull/25) [`924e57b`](https://github.com/deeleman/ds-skills/commit/924e57b5f31efc359b1fc1075de0b0e9245a4227) Thanks [@deeleman](https://github.com/deeleman)! - feat(ds-generate, ds-research): keep Brand Hues beyond six, up to nine
+  
+  The palette still holds six Hues by default. When reaching six would merge away a Brand Hue, meaning a brand colour the product uses for text, tinted fills or interactive states, `/ds-generate` and `/ds-research` now ask. The recommended answer keeps the Brand Hues, at most nine in all. The other answer merges to six and names each pair. Legacy-only excess still merges without asking. `validate.mjs` now fails above nine hues and warns for seven to nine. Brand Hues never move to satisfy the 30° spacing rule.
+
 ## 0.4.0
 
 ### Minor Changes
