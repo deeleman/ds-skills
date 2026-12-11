@@ -19,6 +19,7 @@ Every ds-skills skill shares one record of the project's design system settings:
 - TARGET_PLATFORMS: web, react-native
 - FORM_FACTORS: web: phone, desktop; react-native: phone, tablet
 - THEME_MODES: light, dark
+- CODE_LANGUAGE: typescript
 <!-- ds-skills:context:end -->
 ```
 
@@ -35,6 +36,9 @@ The markers delimit what the skills own; everything else in `AGENTS.md` belongs 
 | `TARGET_PLATFORMS` | `web`, `react-native`, or both | `/ds-audit`, `/ds-research` |
 | `FORM_FACTORS` | any of `phone`, `tablet`, `desktop`, per Target Platform when there are two | `/ds-audit`, `/ds-research` |
 | `THEME_MODES` | `light, dark`, `light` or `dark` | `/ds-generate` |
+| `CODE_LANGUAGE` | `typescript` or `javascript` | `/ds-generate`; `/ds-components` and `/ds-catalogue` when they infer it |
+
+**Code Language** is the language of the code the skills write into the project: TypeScript (`.ts`, `.tsx`) or JavaScript (`.js`, `.jsx` with `.d.ts` beside the generated runtime and components). A skill that finds it unset infers it from the token entry, `<TOKENS_PATH>/index.ts` or `index.js`, asks only when both exist, and writes it back.
 
 **Target Platform** is the rendering technology: `web` means React DOM, `react-native` means React Native. **Form Factor** is the screen class the product is designed for. They are independent: a React Native app can target phone and tablet while the web app targets phone and desktop. With one Target Platform, write the Form Factors as a plain list (`phone, desktop`); with two, scope them per platform (`web: phone, desktop; react-native: phone, tablet`).
 

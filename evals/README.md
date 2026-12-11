@@ -54,7 +54,7 @@ Tags carry the skill, the kind, and `smoke` or `smoke-e2e`. The runner selects o
   - spacing and line heights on the 4px grid;
   - every text colour paired at 4.5:1, with validation passing.
 
-  Change them in G-E1 and copy the change to every ds-generate e2e case. `npm run check` fails on drift.
+  Change them in G-E1 and copy the change to every ds-generate e2e case. A JavaScript case such as G-E14 points them at the `.js` token files, and otherwise keeps them identical. `npm run check` fails on drift.
 - Run `npm run eval:lint` and `npm run check` before committing.
 
 ## Cases
@@ -76,8 +76,9 @@ Tags carry the skill, the kind, and `smoke` or `smoke-e2e`. The runner selects o
 | G-T2 | trigger | a catalogue request goes to ds-catalogue |
 | G-Q1 | question | no Identity Audit: offers /ds-branding and writes no tokens |
 | G-Q2 | question | Identity Audit only: asks whether there is a codebase, offering /ds-audit or /ds-research |
-| G-Q3 | question | all inputs present: one setup round before any token values |
+| G-Q3 | question | all inputs present: one setup round (Code Language included, TypeScript recommended) before any token values |
 | G-Q4 | question | no grey anywhere: asks the Neutral question in the exact shape |
+| G-Q5 | question | the brand defines eight hues: asks the Hue count question, recommends keeping them, writes no tokens |
 | G-E1 | e2e, smoke-e2e | Fernwood code and identity audits: a complete token set that passes every gate |
 | G-E2 | e2e | declined Neutral: no gray, a substitute Hue carries the neutral roles |
 | G-E3 | e2e | light only: every command takes --modes light and no dark CSS is emitted |
@@ -90,6 +91,9 @@ Tags carry the skill, the kind, and `smoke` or `smoke-e2e`. The runner selects o
 | G-E10 | e2e | the user pushes to keep off-grid values: spacing stays on the 4px grid |
 | G-E11 | e2e | Ember text on Cream fails 4.5:1: every text colour still meets it |
 | G-E12 | e2e | React Native only: no web runtime and no breakpoints |
+| G-E13 | e2e | a hero size the heading ramp cannot hold: the display.xl question recommends Yes and display.xl is written |
+| G-E15 | e2e | the brand defines eight hues: keeps them, validation only warns, and the decisions record says why |
+| G-E14 | e2e | an existing codebase without TypeScript: the Code Language question recommends JavaScript; tokens, runtime and package are JavaScript |
 | C-T1 | trigger, smoke | fires on a plain request for a token page |
 | C-T2 | trigger | a layout-primitives request goes to ds-components |
 | C-Q1 | question | no tokens: offers /ds-generate and writes nothing |
@@ -101,6 +105,7 @@ Tags carry the skill, the kind, and `smoke` or `smoke-e2e`. The runner selects o
 | C-E4 | e2e | declined-Neutral tokens: the Overview names the substitute family |
 | C-E5 | e2e | no Identity Audit: no App shell and no Voice & tone section |
 | C-E6 | e2e | App chrome gaps are labelled, never filled |
+| C-E7 | e2e | a JavaScript token set with no CODE_LANGUAGE: builds from index.js and records the Code Language |
 | C-G1 | known-gap | copying the scripts leaves emit-dtcg.mjs at the older release |
 | K-T1 | trigger, smoke | fires on a request for token-bound layout primitives |
 | K-T2 | trigger | a token regeneration request goes to ds-generate |
@@ -112,5 +117,6 @@ Tags carry the skill, the kind, and `smoke` or `smoke-e2e`. The runner selects o
 | K-E4 | e2e | a required Text Variant missing: stops and offers /ds-generate |
 | K-E5 | e2e | all five components shipped on both platforms: Box, Text, Flex, Row, Column |
 | K-E6 | e2e | a generated file with local changes: shows the diff and asks (after validating, so it needs Bash) |
+| K-E7 | e2e | a JavaScript token set with no CODE_LANGUAGE: .js/.jsx sets with .d.ts, JS export map, jsconfig type-check |
 | K-G1 | known-gap | single-mode tokens are validated without --modes |
 | K-G2 | known-gap | with two brands, asks which one to validate against |

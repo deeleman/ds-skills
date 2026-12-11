@@ -2,7 +2,7 @@
 // validate.mjs and emit-dtcg.mjs; the generated `createTheme` follows the
 // same rules at runtime.
 //
-// Token set contract (the entry module, usually <tokens path>/index.ts):
+// Token set contract (the entry module, usually <tokens path>/index.ts, or index.js in JavaScript):
 //   export const primitive = { color: { white, black, gray: { 10..100 }, <hue>: { 10..100 } }, space, radius, … }
 //   export const semantic  = { bg, text, border, …, textVariant }
 //   export const component = { button, … }

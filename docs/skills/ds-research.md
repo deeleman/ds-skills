@@ -11,7 +11,7 @@ For a product with no codebase yet, after `/ds-branding` and before `/ds-generat
 It works through eight topics, one at a time. Each question comes with a recommended answer based on your brand, so you can often just say yes.
 
 1. **Platforms:** web, React Native or both; phone, tablet or desktop.
-2. **Palette:** a neutral, and up to six hues with roles (brand, error, warning, success, info, categories). Each hue is previewed as a ten-step family for light and dark mode, and any contrast problem is flagged.
+2. **Palette:** a neutral, and six hues with roles (brand, error, warning, success, info, categories). When your brand defines more colours that need their own families, it asks whether to keep them, up to nine hues, rather than merging them away. Each hue is previewed as a ten-step family for light and dark mode, and any contrast problem is flagged.
 3. **Density:** compact, comfortable or spacious.
 4. **Shape:** sharp, soft or round.
 5. **Depth:** flat, subtle or layered.

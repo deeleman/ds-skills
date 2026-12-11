@@ -1,0 +1,24 @@
+{
+  "name": "{{PACKAGE_NAME}}",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./tokens": "./src/tokens/index.js",
+    "./theme": {
+      "react-native": "./src/theme/index.native.js",
+      "default": "./src/theme/index.js"
+    },
+    "./theme/tokens.css": "./src/theme/tokens.css"
+  },
+  "scripts": {
+    "tokens:build": "{{TOKENS_BUILD}}",
+    "tokens:check": "{{TOKENS_CHECK}}"
+  },
+  "peerDependencies": {
+    "react": ">=18"
+  },
+  "engines": {
+    "node": ">=22.18"
+  }
+}

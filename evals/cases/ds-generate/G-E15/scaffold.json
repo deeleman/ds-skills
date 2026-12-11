@@ -1,0 +1,28 @@
+{
+  "copy": [
+    [
+      "fixtures/greenfield",
+      "."
+    ],
+    [
+      "evals/fixtures/identity-audit/prism.md",
+      "IDENTITY_AUDIT.md"
+    ],
+    [
+      "evals/fixtures/design-audit/prism.md",
+      "DESIGN_AUDIT.md"
+    ]
+  ],
+  "link": [
+    [
+      "node_modules",
+      "node_modules"
+    ]
+  ],
+  "agents": {
+    "IDENTITY_AUDIT": "IDENTITY_AUDIT.md",
+    "DESIGN_AUDIT": "DESIGN_AUDIT.md",
+    "TARGET_PLATFORMS": "web, react-native",
+    "FORM_FACTORS": "web: phone, desktop; react-native: phone"
+  }
+}

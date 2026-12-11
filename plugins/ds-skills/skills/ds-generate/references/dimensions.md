@@ -6,12 +6,22 @@ Every proposal is a table of tokens and values, followed by the **decisions** in
 
 ## 1. Colour primitives
 
-- **Seeds:** the Design Audit's seeds as they are. From a Code Audit, take its families as audited: for the neutral, the seed its Neutral section names (any colour but white and black can seed the Neutral, since `--neutral` keeps only the seed's hue); for each hue family, its most used colour in that same lightness range, never a tint. A family of tints only (a cream surface, pale status backgrounds) does not count towards the six Hues: map each tint to the nearest step of the closest family, or keep a brand surface in the Brand Palette. With more than six hue families, merge the pair whose roles overlap most and whose hues sit closest. Add the feedback hues (error, warning, success, info) the audit lacks. Keep feedback hues 30° or more from the brand colours where a seed still reads as its role; where none does (an orange brand accent beside error red), keep the closest seed that does and keep the two apart in lightness in every semantic pairing, recording it as a decision.
+- **Seeds:** the Design Audit's seeds as they are. From a Code Audit, take its families as audited: for the neutral, the seed its Neutral section names (any colour but white and black can seed the Neutral, since `--neutral` keeps only the seed's hue); for each hue family, its most used colour in that same lightness range, never a tint. A family of tints only (a cream surface, pale status backgrounds) does not count towards the Hues: map each tint to the nearest step of the closest family, or keep a brand surface in the Brand Palette. Add a family for each **Brand Hue** that has none yet. A Brand Hue is a Brand Palette colour the product uses for text, for fills that need tints, or for interactive states. Brand colours used only as single values stay in the Brand Palette. Add the feedback hues (error, warning, success, info) the audit lacks. Keep feedback hues 30° or more from the brand colours where a seed still reads as its role; where none does (an orange brand accent beside error red), keep the closest seed that does and keep the two apart in lightness in every semantic pairing, recording it as a decision. Brand Hues never move to make room: move the other seed. Two Brand Hues less than 30° apart are both kept and recorded as a decision.
 - **No grey anywhere:** when the Code Audit's Neutral seed is "None found" and the Identity Audit has no grey either (no brand ink or surface colour the extractor would call neutral), ask before proposing, and only then. Skip the question on a re-run whose tokens or decisions record already settle it.
   1. `[❓] QUESTION - Neither the code nor the brand has a grey. Add a Neutral (gray) family?` Answers: `(Recommended) Derive it from <brand colour>`, a warm or cool gray tinted by the brand's surface colour, else its primary (the seed's lightness does not matter); `Pure gray`, from an achromatic seed; `No Neutral`.
   2. On `No Neutral`: `[❓] QUESTION - Which family should take the Neutral's place?` Offer up to 3 hue families, ranked by fit for backgrounds, borders and text: lowest chroma first, then darkest seed; the first is recommended. There is then no `gray` primitive: the neutral roles reference the chosen Hue (see Semantic colour).
 
   Record the answer, the substitute and why in the decisions record.
+- **Hue count:** six Hues by default, nine at most (ADR 0008). Count the hue families once the seeds and the Neutral question are settled, because a substitute Hue counts.
+  - **Six or fewer:** nothing to ask.
+  - **More than six, and only non-brand families would merge** (legacy near-duplicates, feedback roles that can share): merge the pair whose roles overlap most and whose hues sit closest, and repeat until six remain. Record each merge.
+  - **More than six, and reaching six would merge a Brand Hue:** ask before proposing, and only then.
+    1. Ask `[❓] QUESTION - The brand defines <n> hues, but the palette holds six. Keep them?`
+    2. Offer `(Recommended) Keep the Brand Hues: <count> families (<names>)`. That is the smallest count that keeps every Brand Hue, after merging non-brand families first.
+    3. Offer `Merge to six`, naming each merged pair.
+  - **More than nine even after merging every non-brand family:** merge the closest brand pair until nine remain, and name those merges in the recommended answer. Never offer more than nine.
+
+  Skip the question on a re-run whose tokens already have seven to nine hues, when the decisions record settles it, or when the Design Audit's Hue count records the user's answer. Record the answer and the kept or merged families in the decisions record. `validate.mjs` warns for seven to nine hues, and the record says why.
 - **Build** each family with `node <this skill>/scripts/palette.mjs ramp "<seed>"` (`--neutral` for gray). Name hues by colour word.
 - **Map** every audit colour to its nearest step: save each family's `ramp` output to a file, then run `node <this skill>/scripts/palette.mjs nearest "<colour>" <family.json> …`. An audit colour with no step within 0.03 is a decision: a new seed, an Override, or a merge the product will see.
 - **Show** each family's light and dark rows and its warnings, and say which audit colours it absorbs.
@@ -45,6 +55,14 @@ From the audit's shape: the radius values in use mapped onto `xs`…`xl`, or the
 ## 8. Typography
 
 Font sizes and line heights as pairs on the 4px grid, from the audit's type scale (base size and ratio for greenfield). Weights the brand's fonts ship. Letter spacing: tight for display sizes, wide for small uppercase labels. Then the Text Variants, each naming its family, weight, size and spacing.
+
+Before proposing the Text Variants, map the audit's sizes onto the heading ramp (`title.md` upwards: `lg`, `xl`, `2xl`, `3xl`, `4xl`) and ask, whatever the brand's fonts are:
+
+`[❓] QUESTION - The Text Variants stop at display.lg (<n>px). Add a larger display.xl for hero type?` Answers: `(Recommended) No`, `Yes, add display.xl`. `<n>` is the size `display.lg` takes, the mapped `fontSize.4xl`.
+
+Recommend `Yes` instead, naming the reason (`<a>px and <b>px both land on display.lg`), only when two or more of the audit's sizes map onto `fontSize.4xl`: the ramp has five slots above the body size, so a sixth heading size means `display.lg` is being asked to carry both a page heading and a hero. For greenfield, run the same test against the Design Audit's ratio steps above the base size.
+
+On `Yes`, add `fontSize."5xl"` and `lineHeight."5xl"` and one Text Variant, `display.xl`: the leftover audited size when there is one, else the audit's ratio continued one step past `4xl`, with its line height on the 4px grid, `letterSpacing.tight`, and the family and weight `display.lg` uses. On `No`, the token set has no `"5xl"` key at all. Skip the question on a re-run whose tokens already have `display.xl` or whose decisions record settles it. Record the answer and why either way.
 
 ## 9. Elevation
 

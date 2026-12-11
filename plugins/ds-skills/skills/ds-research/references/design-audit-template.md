@@ -39,6 +39,8 @@ Write `DESIGN_AUDIT.md` with exactly these sections, in this order. Record value
 | --- | --- | --- | --- | --- | --- |
 | forest | #2F5D50 | 173 | brand primary | 70 | none |
 
+**Hue count:** <six or fewer | n, keeping the Brand Hues <names> (the user's answer to the Hue count question) | six, merging <pairs> (the user's answer)>
+
 ### Families
 
 The previewed steps, as /ds-generate will start from them. One light row and one dark row per family, neutral first.

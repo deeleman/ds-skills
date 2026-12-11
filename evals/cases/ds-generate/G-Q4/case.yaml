@@ -17,5 +17,6 @@ execution:
     - Tokens path: the default (packages/design-system/src/tokens)
     - Brand name: splashpad
     - Theme Modes: light and dark
+    - Code Language: TypeScript
     - Package: scaffold a new one
     - Decisions record: write it

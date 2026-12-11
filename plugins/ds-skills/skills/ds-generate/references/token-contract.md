@@ -10,6 +10,7 @@ The exact shape every generated token set has. Names are fixed: a project choose
 - **Names say what a token is for**, in the pattern `<kind>.<role>.<emphasis>`. Emphasis words: `default`, `subtle`, `strong`, `pressed`, `disabled`, `weak` for fills; `primary`, `secondary`, `tertiary`, `disabled` for text. At most four tones per bucket, `disabled` included.
 - **Contrast is a gate.** Every pair in `pairs` meets its minimum in every Theme Mode **(validated)**. Disabled content is exempt and has no pair, but must still read as deliberately faded.
 - **Files are erasable TypeScript**: `as const` objects, explicit `.ts` import extensions, no `enum` or `namespace`. Object keys are camelCase; scale keys are as listed below (quote `"2xl"` and friends).
+- **In JavaScript** (`CODE_LANGUAGE: javascript`), every file below is `.js` instead of `.ts`. Each `X as const` becomes `/** @type {const} */ (X)`, so editors and `checkJs` keep the literal types the component props derive from, and imports use `.js` extensions. Names, shapes and values are identical: `export const space = /** @type {const} */ ({ none: 0, xs: 4 });`.
 
 ## Files
 
@@ -56,13 +57,13 @@ Leave out a group the project does not have (no `category`, no `opacity`, no `br
 
 | Group | Keys | Values |
 | --- | --- | --- |
-| `color` | `white`, `black`, `gray` (the Neutral, always this name; left out only when the user declined a Neutral, and then the `neutral` semantic roles and `text` reference the substitute Hue), up to six hues named by colour word (`red`, `orange`, `amber`, `yellow`, `lime`, `green`, `emerald`, `teal`, `cyan`, `sky`, `blue`, `indigo`, `violet`, `purple`, `pink`, `rose`, `brown`), never by brand or role. When two families would share a word, give one the neighbouring word (`green` and `emerald`) | Each family has steps `10`…`100` (10 lightest), uppercase `#RRGGBB` **(validated: at most one neutral, warning when there is none; at most six hues; steps 10–100)** |
+| `color` | `white`, `black`, `gray` (the Neutral, always this name; left out only when the user declined a Neutral, and then the `neutral` semantic roles and `text` reference the substitute Hue), six hues by default and up to nine when the user keeps brand hues (see the Hue count in dimensions.md), named by colour word (`red`, `orange`, `amber`, `yellow`, `lime`, `green`, `emerald`, `teal`, `cyan`, `sky`, `blue`, `indigo`, `violet`, `purple`, `pink`, `rose`, `brown`), never by brand or role. When two families would share a word, give one the neighbouring word (`green` and `emerald`) | Each family has steps `10`…`100` (10 lightest), uppercase `#RRGGBB` **(validated: at most one neutral, warning when there is none; at most nine hues, a warning above six; steps 10–100)** |
 | `space` | `none`, `xxs`, `xs`, `sm`, `md`, `lg`, `xl`, `"2xl"`, `"3xl"`, `"4xl"`, `"5xl"`, `"6xl"` | Unitless px on a 4px grid. Default 0, 2, 4, 8, 12, 16, 20, 24, 32, 40, 48, 64 |
 | `size` | `icon: { xs, sm, md, lg }`, `avatar: { sm, md, lg, xl }`, `control: { xs, sm, md, lg }`, `touchTarget` | Unitless px. `control.xs` is for compact elements (badges, tags, chips). Control heights are visual: on touch Form Factors a control smaller than `touchTarget` extends its hit area to it (`hitSlop` on React Native, padding or a pseudo-element on web). `touchTarget` is 44; the native adapter makes it 48 on Android |
 | `radius` | `none`, `xs`, `sm`, `md`, `lg`, `xl`, `full` | Unitless px; `full` is 9999 |
 | `borderWidth` | `hairline`, `thin`, `thick`, optional `heavy` | Unitless px: 1, 1, 2, and 3–4 for accent bars. The native adapter swaps `hairline` for `StyleSheet.hairlineWidth` |
 | `fontWeight` | `regular`, `medium`, `semibold`, `bold` | 400, 500, 600, 700; the weights any brand family ships. A Text Variant uses only weights its own family ships |
-| `fontSize` | `sm`, `md`, `lg`, `xl`, `"2xl"` always; `xs`, `"3xl"`, `"4xl"` as needed | Unitless px; `md` is the body size. Sizes need not sit on the grid (15px is fine) |
+| `fontSize` | `sm`, `md`, `lg`, `xl`, `"2xl"` always; `xs`, `"3xl"`, `"4xl"`, `"5xl"` as needed | Unitless px; `md` is the body size. Sizes need not sit on the grid (15px is fine) |
 | `lineHeight` | the same keys as `fontSize` | Unitless px on the 4px grid, paired with the size of the same key |
 | `letterSpacing` | `tight`, `normal`, `wide` | em strings; defaults `"-0.02em"`, `"0em"`, `"0.04em"`, replaced by the audit's values when it has them |
 | `shadow` | `sm`, `md`, `lg`, `xl` (as many as elevation needs) | `{ web: "<box-shadow>", native: { shadowColor, shadowOffset: { width, height }, shadowOpacity, shadowRadius, elevation } }` |
@@ -148,7 +149,7 @@ export const category = {                          // optional: tags, avatars, c
 
 ```ts
 export const textVariant = {
-  display: { lg, md, sm },
+  display: { xl, lg, md, sm },                     // xl optional, hero type only
   title: { lg, md, sm },
   body: { lg, md, sm },
   label: { lg, md, sm },
@@ -159,6 +160,8 @@ export const textVariant = {
 ```
 
 `fontSize` and `lineHeight` always use the same key.
+
+`display.xl` is the one optional Text Variant, for hero and marketing type. It exists only when the user answers the `display.xl` question in [dimensions.md](dimensions.md) with `Yes`, and it takes `fontSize."5xl"`; without it the token set has no `"5xl"` size or line height either. Every other variant and size key is fixed.
 
 ### Elevation and layout
 

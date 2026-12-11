@@ -7,3 +7,4 @@ Sample projects for trying the skills by hand. Copy one to a scratch directory b
 - `greenfield/` is an empty product with only a `package.json`. Use it for the greenfield flow.
 - `brand/` is the brand guide and marketing copy of Fernwood, a fictional coffee subscription. Point `/ds-branding` and `/ds-voice` at it.
 - `design-system/` is the token set and Brand Theme `/ds-generate` produced for the greenfield Fernwood product, following the token contract, with its decisions record. Use it to try `/ds-catalogue` and `/ds-components` without generating tokens first; the repo's tests build the theme runtime and components against it.
+- `design-system-js/` is the same token set and Brand Theme in JavaScript, as `/ds-generate` writes them when the Code Language is JavaScript. Use it to try the JavaScript flow of `/ds-catalogue` and `/ds-components`. The repo's tests check that it equals `design-system/` token for token.

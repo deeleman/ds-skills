@@ -18,7 +18,7 @@ After `/ds-generate`. Run it again to refresh the components: it replaces only t
 ```
 
 - **Props take design tokens only:** spacing (`padding`, `paddingX`, `margin`, `gap`), sizes (`width`, `height` and their `min`/`max` forms, or `"full"`), `bg`, `borderColor`, `borderWidth`, `borderSide`, `radius`, `elevation`, `grow` and `shrink`, plus `variant` and `color` on `Text`. The values are your token names in camelCase. A group's default token also answers to the group's name, so `bg="raised"` works as well as `bg="raisedDefault"`.
-- **Typos are caught at compile time.** The prop types come from your token files, so a misspelt or retired token is a type error.
+- **Typos are caught at compile time.** The prop types come from your token files, so a misspelt or retired token is a type error. In a JavaScript project, the components come as `.js` and `.jsx` files with `.d.ts` types, so your editor and `checkJs` catch the same mistakes.
 - **One API, two platforms.**
   - On the web, the components render DOM elements (choose one with `as`) and read the CSS variables in `tokens.css`, so switching between light and dark needs no re-render.
   - On React Native, they render `View` and `Text` with values from `useTheme()`, including native shadows and font handling.

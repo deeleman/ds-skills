@@ -11,16 +11,22 @@ One round per topic, in this order. Each topic lists what to ask, how to pick th
 
 ## 2. Palette
 
-The primitive palette holds one **Neutral** and at most six **Hues**, each a ten-step family built from one seed colour. Brand colours live in the Brand Palette; a hue family exists for a brand colour only when the product needs its tints and shades.
+The primitive palette holds one **Neutral** and six **Hues** by default (nine at most, see Hue count below), each a ten-step family built from one seed colour. Brand colours live in the Brand Palette; a hue family exists for a brand colour only when the product needs its tints and shades.
 
 1. **Neutral temperature:** cool (blue-grey), warm (brown-grey) or pure grey. Recommend the temperature that sits best with the Brand Palette. Only the seed's hue matters: neutral families keep almost no chroma, so pick any colour with the right hue as the seed (a brand surface colour is a good one).
-2. **Hues:** propose a set with a role for each, within six:
+2. **Hues:** propose a set with a role for each, within six unless the Hue count below allows more:
    - **Feedback:** error (red), warning (amber or orange), success (green), info (blue). Keep each feedback hue apart from the brand's primary colour: a green primary button must not read as "success". Share a hue only when six would otherwise be exceeded, and say so.
-   - **Brand:** a family for each brand colour the product uses for text, for fills that need lighter tints (selected rows, badges), or for interactive states. Seed it with that brand colour. Brand colours used only as single values (a surface colour, a hover shade the brand defines) stay in the Brand Palette without a family.
+   - **Brand:** a family for each brand colour the product uses for text, for fills that need lighter tints (selected rows, badges), or for interactive states (a **Brand Hue**). Seed it with that brand colour. Brand colours used only as single values (a surface colour, a hover shade the brand defines) stay in the Brand Palette without a family.
    - **Categories:** extra hues for tags, avatars or charts, only if the product shows categories.
+   - **Hue count:** when more than six families remain after feedback roles share and category hues are dropped, and reaching six would merge a Brand Hue, ask:
+     1. Ask `[❓] QUESTION - The brand defines <n> hues, but the palette holds six. Keep them?`
+     2. Offer `(Recommended) Keep the Brand Hues: <count> families (<names>)`. That is the smallest count that keeps every Brand Hue.
+     3. Offer `Merge to six`, naming each merged pair.
+
+     Never offer more than nine. When the Brand Hues alone need more, merge the closest brand pair until nine remain, and say so. Record the answer under Palette, so `/ds-generate` does not ask again.
 3. **Preview:** build each family with `node <this skill>/scripts/palette.mjs ramp "<seed>"` (add `--neutral` for the neutral). Show the user, per family, the seed's hue angle, the ten light steps, the ten dark steps and any warnings; leave out the rest of the output. Then check:
    - **Warnings:** a seed that cannot meet a contrast target, or with nearly identical neighbouring steps. Suggest a nearby seed without the warning, and preview again.
-   - **Hue spacing:** families whose `hue` values sit less than 30° apart (an orange accent next to an error red) read as the same colour. The brand colour keeps its hue: move the other seed away from it (an error red towards crimson, below hue 20, when the brand accent is orange), and preview again. When no seed far enough away still reads as its role, keep the closest one that does, and record the pair under Open questions so `/ds-generate` keeps the two apart in lightness and never puts them side by side.
+   - **Hue spacing:** families whose `hue` values sit less than 30° apart (an orange accent next to an error red) read as the same colour. The brand colour keeps its hue: move the other seed away from it (an error red towards crimson, below hue 20, when the brand accent is orange), and preview again. Two Brand Hues less than 30° apart are both kept and recorded under Open questions. When no seed far enough away still reads as its role, keep the closest one that does, and record the pair under Open questions so `/ds-generate` keeps the two apart in lightness and never puts them side by side.
 
 **Becomes:** neutral seed and temperature; per hue a name, seed, hue angle, roles, anchor step, the ten light and ten dark steps, and any warning that remains with the reason it was accepted.
 

@@ -35,14 +35,14 @@ Scripts live in this skill's `scripts/` folder and need Node 22.18 or later. The
    | Visual identity | `IDENTITY_AUDIT.md` has a `ds-skills:visual-identity` section |
    | Voice & tone | `IDENTITY_AUDIT.md` has a `ds-skills:voice-and-tone` section |
    | Design Audit | `DESIGN_AUDIT.md` exists |
-   | Tokens | `<TOKENS_PATH>/index.ts` exists, `src/theme/` holds the runtime and `src/theme/tokens.css` (web) or `src/theme/index.native.ts` (React Native), and `node <this skill>/scripts/validate.mjs <tokens entry> --brand <brand entry>` passes; files present but failing these is **incomplete** |
+   | Tokens | `<TOKENS_PATH>/index.ts` or `index.js` exists, `src/theme/` holds the runtime and `src/theme/tokens.css` (web) or `src/theme/index.native.ts` or `.js` (React Native), and `node <this skill>/scripts/validate.mjs <tokens entry> --brand <brand entry>` passes; files present but failing these is **incomplete** |
    | Catalogue | `<CATALOGUE_PATH>/index.html` exists, with `<meta name="generator" content="ds-skills build-catalogue">` |
-   | Components | `<DESIGN_SYSTEM_FOLDER>/src/components/shared/keys.ts` exists |
+   | Components | `<DESIGN_SYSTEM_FOLDER>/src/components/shared/keys.ts` or `keys.js` exists |
 
 3. Mark a done step **stale** when what it was built from changed after it:
    - **Tokens:** the Code Audit or Design Audit is newer than the newest file under `TOKENS_PATH` and `src/brands/`, or the Visual identity section's "Written by /ds-branding on" date is later than that file's date. Voice & tone changes never make tokens stale.
    - **Catalogue:** the tokens or `IDENTITY_AUDIT.md` are newer than its `index.html`.
-   - **Components:** the tokens are newer than `keys.ts`.
+   - **Components:** the tokens are newer than `keys.ts` or `keys.js`.
 4. Settle the **starting point**: an audit decides first (a Code Audit means existing codebase, a Design Audit greenfield); without either, UI source code decides (`.tsx`, `.jsx`, `.css`, `.scss` and similar outside `node_modules`, build output and the Design System Folder means existing codebase, none means greenfield). When both audits exist, ask.
 5. Show the user the plan: the sequence for the starting point, each step marked **done**, **stale**, **incomplete** or **to do**, with Voice & tone as an optional line under `/ds-branding`. A to-do step before a done one is **skipped (later steps built without it)**. Recommend starting from the first stale or incomplete step, else the first to-do step after the last done one. Ask the user to confirm the starting point and where to start: the recommendation, an earlier step to redo, or one single step.
 
