@@ -20,6 +20,10 @@ _Avoid_: Platform (on its own), mobile (when meaning React Native)
 The screen classes the product is designed for: phone, tablet, desktop.
 _Avoid_: Platform, device type
 
+**Code Language**:
+The language of the code the kit writes into the project: TypeScript (the default) or JavaScript, for projects with no TypeScript build step. It covers tokens, Brand Theme, theme runtime and components alike.
+_Avoid_: Output format, flavour
+
 ## Tokens
 
 **Design Token**:

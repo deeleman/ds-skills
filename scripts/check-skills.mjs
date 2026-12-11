@@ -5,7 +5,8 @@
 // - every skill is mentioned in README.md as `/<name>` and has a docs/skills/<name>.md page
 // - eval cases (evals/cases/<skill>/<id>/): the skill exists; each skill with cases has a trigger, a
 //   question and an e2e case; every case has graders, a scaffold.json and the shared scaffold.sh; every
-//   ds-generate e2e case carries the same contract-* graders as G-E1
+//   ds-generate e2e case carries the same contract-* graders as G-E1 (on .js
+//   token files in a JavaScript case)
 // Exits 1 and lists every problem found.
 
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
@@ -82,7 +83,9 @@ if (existsSync(evalCases)) {
     readdirSync(join(dir, "graders"))
       .filter((file) => file.startsWith("contract-"))
       .map((file) => file + readFileSync(join(dir, "graders", file), "utf8"))
-      .join("\n");
+      .join("\n")
+      // A JavaScript case (ADR 0007) grades the same token files as .js.
+      .replaceAll(/(path: '[^']+)\.js'/g, "$1.ts'");
   for (const skill of readdirSync(evalCases)) {
     if (!skillNames.includes(skill)) problems.push(`evals/cases/${skill}: no such skill`);
     const kinds = new Set();

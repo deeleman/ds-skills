@@ -30,4 +30,4 @@ Where to put the catalogue (default `<design system>/tokens-catalogue`), and you
 
 ## Requirements
 
-Node 22.18 or later.
+A token set from `/ds-generate`, in TypeScript or JavaScript. Node 22.18 or later.

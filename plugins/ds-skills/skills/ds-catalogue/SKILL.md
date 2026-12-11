@@ -12,9 +12,9 @@ Scripts live in this skill's `scripts/` folder and need Node 22.18 or later. The
 ## 1. Find the tokens
 
 1. Read the context block in `AGENTS.md`.
-2. Find the token set: `TOKENS_PATH` from the context block, else `<DESIGN_SYSTEM_FOLDER>/src/tokens`. Its `index.ts` must export `primitive`, `semantic` and `component`. When neither key is set or no `index.ts` is there, ask the user for the path, offering `<DESIGN_SYSTEM_FOLDER>/src/tokens` as the default.
+2. Find the token set: `TOKENS_PATH` from the context block, else `<DESIGN_SYSTEM_FOLDER>/src/tokens`. The token entry is `index.<ext>`, where `<ext>` is `ts` or `js` by the **Code Language**. Take that from `CODE_LANGUAGE`. When the key is not set, infer it from which entry exists, ask only when both do, and write it to the context block. The entry must export `primitive`, `semantic` and `component`. When neither path key is set or there is no entry, ask the user for the path, offering `<DESIGN_SYSTEM_FOLDER>/src/tokens` as the default.
 3. When there are no token files at all, say so and offer to run `/ds-generate` first.
-4. Find the Brand Theme: `<DESIGN_SYSTEM_FOLDER>/src/brands/<brand>/index.ts`. With more than one brand, ask which to show.
+4. Find the Brand Theme: `<DESIGN_SYSTEM_FOLDER>/src/brands/<brand>/index.<ext>`. With more than one brand, ask which to show.
 5. Check `node --version` is 22.18 or later. If it is older, tell the user the catalogue needs it and stop.
 
 Done when you have the tokens entry and the Brand Theme entry, both existing files.
@@ -47,6 +47,6 @@ Done when `index.html` is written.
 
 ## 4. Hand over
 
-1. Write `CATALOGUE_PATH` to the context block, as the project context reference describes.
+1. Write `CATALOGUE_PATH` to the context block, and `CODE_LANGUAGE` when step 1 inferred it, as the project context reference describes.
 2. Offer to make rebuilding independent of this skill: copy every `.mjs` file in this skill's `scripts/` into `<DESIGN_SYSTEM_FOLDER>/scripts/tokens/`, replacing older copies there (the scripts import each other, so they must come from the same release), and add a `tokens:catalogue` script with the build command above, its paths relative to the Design System Folder. When older copies were replaced, run `tokens:build` too, so `tokens.css` matches the refreshed scripts, and tell the user what changed in it.
 3. Tell the user where the catalogue is and how to open it (it works straight from disk), what it shows, and to run `/ds-catalogue` again (or `tokens:catalogue`) after changing tokens. When the audit has App chrome or Logo usage, say which logo went where, and list every gap the App shell shows (uncaptured values, discarded ones, and logos the guidance names that were not given).

@@ -10,6 +10,7 @@ The exact shape every generated token set has. Names are fixed: a project choose
 - **Names say what a token is for**, in the pattern `<kind>.<role>.<emphasis>`. Emphasis words: `default`, `subtle`, `strong`, `pressed`, `disabled`, `weak` for fills; `primary`, `secondary`, `tertiary`, `disabled` for text. At most four tones per bucket, `disabled` included.
 - **Contrast is a gate.** Every pair in `pairs` meets its minimum in every Theme Mode **(validated)**. Disabled content is exempt and has no pair, but must still read as deliberately faded.
 - **Files are erasable TypeScript**: `as const` objects, explicit `.ts` import extensions, no `enum` or `namespace`. Object keys are camelCase; scale keys are as listed below (quote `"2xl"` and friends).
+- **In JavaScript** (`CODE_LANGUAGE: javascript`), every file below is `.js` instead of `.ts`. Each `X as const` becomes `/** @type {const} */ (X)`, so editors and `checkJs` keep the literal types the component props derive from, and imports use `.js` extensions. Names, shapes and values are identical: `export const space = /** @type {const} */ ({ none: 0, xs: 4 });`.
 
 ## Files
 
