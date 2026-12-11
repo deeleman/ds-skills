@@ -43,11 +43,15 @@ A token scoped to one component, such as `button.radius`, that points at Semanti
 _Avoid_: Reference token, local token
 
 **Hue**:
-One of at most six non-neutral colour families in the primitive palette, each with up to ten steps numbered 10 to 100. Feedback roles (error, warning, success, info) borrow from these.
+One of the non-neutral colour families in the primitive palette, each with up to ten steps numbered 10 to 100. There are six by default, and up to nine when the brand defines more and the user keeps them. Feedback roles (error, warning, success, info) borrow from these.
 _Avoid_: Tone, colour (when meaning the family)
 
+**Brand Hue**:
+A Hue seeded by a Brand Palette colour that the product uses for text, for fills that need tints, or for interactive states. Merging one away costs the brand a colour, so `/ds-generate` and `/ds-research` ask before doing it.
+_Avoid_: Brand family, brand colour (when meaning the family)
+
 **Neutral**:
-The grayscale family of the primitive palette, counted separately from the six Hues. Optional: when neither the code nor the brand has a grey, the user may decline it, and a Hue then plays the neutral roles.
+The grayscale family of the primitive palette, counted separately from the Hues. Optional: when neither the code nor the brand has a grey, the user may decline it, and a Hue then plays the neutral roles.
 _Avoid_: Gray scale as a seventh hue
 
 **Brand Palette**:

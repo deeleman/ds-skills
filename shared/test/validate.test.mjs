@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { beforeEach, describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
-import { loadTokenSet, resolveReference } from "../scripts/tokens.mjs";
+import { colorFamilies, loadTokenSet, resolveReference } from "../scripts/tokens.mjs";
 import { validate } from "../scripts/validate.mjs";
 
 const fixture = (path) => fileURLToPath(new URL(`fixtures/${path}`, import.meta.url));
@@ -63,9 +63,17 @@ describe("validate", () => {
     assert.equal(validate(set, { modes: ["light"] }).pairs.length, set.pairs.length);
   });
 
-  it("rejects more than six hues", () => {
-    for (const name of ["orange", "violet", "teal", "pink"]) set.primitive.color[name] = { ...set.primitive.color.blue };
-    assert.equal(errorsMatching(/7 hues/).length, 1);
+  it("only warns for seven to nine hues, so kept brand hues are valid", () => {
+    for (const name of ["orange", "violet", "teal", "pink", "lime", "cyan"]) set.primitive.color[name] = { ...set.primitive.color.blue };
+    const result = validate(set);
+    assert.equal(colorFamilies(set.primitive).hues.length, 9);
+    assert.deepEqual(result.errors.filter((error) => /hues/.test(error)), []);
+    assert.deepEqual(result.warnings.filter((warning) => /hues/.test(warning)), ["primitive.color has 9 hues, more than the default 6; record why in the decisions record"]);
+  });
+
+  it("rejects more than nine hues", () => {
+    for (const name of ["orange", "violet", "teal", "pink", "lime", "cyan", "indigo"]) set.primitive.color[name] = { ...set.primitive.color.blue };
+    assert.equal(errorsMatching(/10 hues.*the maximum is 9/).length, 1);
   });
 
   it("only warns without a Neutral, so a declined Neutral with a Hue substitute is valid", () => {

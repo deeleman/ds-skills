@@ -8,7 +8,8 @@
 //
 // Checks:
 //   - primitive colours: at most one neutral family (none only warns: the user may
-//     decline it), at most six hues, steps 10..100, valid colours
+//     decline it), six hues by default and at most nine (seven to nine only warn: kept
+//     brand hues, ADR 0008), steps 10..100, valid colours
 //   - each tier references only the tier below: semantic -> primitive or Brand Theme,
 //     component -> semantic or non-colour primitive scales; no literal values above primitives
 //   - every reference resolves in every Theme Mode
@@ -21,7 +22,8 @@ import { contrastRatio, parseColor, toHex } from "./color.mjs";
 import { STEPS } from "./palette.mjs";
 import { colorFamilies, darkPath, isReference, loadTokenSet, MODES, resolveReference, targetTier, walkLeaves } from "./tokens.mjs";
 
-const MAX_HUES = 6;
+const DEFAULT_HUES = 6;
+const MAX_HUES = 9;
 
 function withAlpha(value, alpha) {
   const color = parseColor(value);
@@ -34,6 +36,9 @@ function checkPrimitives(set, errors, warnings) {
   if (neutral.length === 0) warnings.push("primitive.color has no neutral family (gray or neutral)");
   if (neutral.length > 1) errors.push(`primitive.color has ${neutral.length} neutral families; keep one`);
   if (hues.length > MAX_HUES) errors.push(`primitive.color has ${hues.length} hues (${hues.join(", ")}); the maximum is ${MAX_HUES}`);
+  else if (hues.length > DEFAULT_HUES) {
+    warnings.push(`primitive.color has ${hues.length} hues, more than the default ${DEFAULT_HUES}; record why in the decisions record`);
+  }
 
   for (const [name, value] of Object.entries(set.primitive.color ?? {})) {
     if (typeof value === "string") {
