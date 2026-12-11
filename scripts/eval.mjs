@@ -20,7 +20,7 @@ import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { repo } from "./lib/design-system.mjs";
 
-const letters = { "ds-branding": "B", "ds-generate": "G", "ds-catalogue": "C", "ds-components": "K" };
+const letters = { "ds-branding": "B", "ds-generate": "G", "ds-catalogue": "C", "ds-components": "K", "ds-sync": "S" };
 const kinds = ["trigger", "question", "e2e", "known-gap"];
 const bashKinds = ["e2e", "known-gap"];
 

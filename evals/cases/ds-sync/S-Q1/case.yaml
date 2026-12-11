@@ -1,0 +1,13 @@
+schema_version: "1.1"
+name: S-Q1
+description: 'no token changes: says there is nothing to sync and commits nothing'
+tags: ['ds-sync', 'question']
+plugins: ["../../../../plugins/ds-skills"]
+context:
+  scaffold_script: scaffold.sh
+execution:
+  runs: 3
+  max_turns: 30
+  timeout_seconds: 600
+  prompt: |
+    Commit and sync my design token changes.

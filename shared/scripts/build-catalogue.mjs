@@ -61,7 +61,9 @@ function formatValue(value) {
 const section = (id, title, body, intro = "") =>
   `<section id="${id}" aria-labelledby="${id}-title"><h2 id="${id}-title">${esc(title)}</h2>${intro ? `<p class="intro">${intro}</p>` : ""}${body}</section>`;
 
-const tokenName = (path) => `<code class="token" title="Copy" data-copy="${esc(path)}">${esc(path)}</code>`;
+// Every token name is also an Edit Mode slot: data-token names it, data-tier says which tier when the path alone could be ambiguous.
+const tokenName = (path, tier) =>
+  `<code class="token" title="Copy" data-copy="${esc(path)}" data-token="${esc(path)}"${tier ? ` data-tier="${tier}"` : ""}>${esc(path)}</code>`;
 
 function swatch(hex, label = hex) {
   return `<span class="swatch" style="background:${hex};color:${inkOn(hex.slice(0, 7))}">${esc(label)}</span>`;
@@ -323,7 +325,7 @@ function componentTokens(set) {
       walkLeaves(tree, (path, reference) => {
         const resolved = resolveReference(set, reference, "light");
         const value = resolved.error ? `⚠ ${resolved.error}` : resolved.composite ? "Text Variant" : formatValue(resolved.value);
-        rows.push(`<tr><td>${tokenName(`${name}.${path}`)}</td><td><code>${esc(refOf(reference))}</code></td><td><code>${esc(value)}</code></td></tr>`);
+        rows.push(`<tr><td>${tokenName(`${name}.${path}`, "component")}</td><td><code>${esc(refOf(reference))}</code></td><td><code>${esc(value)}</code></td></tr>`);
       }, { referencing: true });
       return `<details><summary>${esc(name)} <small>${rows.length} tokens</small></summary><table><thead><tr><th>Token</th><th>References</th><th>Value</th></tr></thead><tbody>${rows.join("")}</tbody></table></details>`;
     })
@@ -521,6 +523,27 @@ details{margin:8px 0}summary{cursor:pointer;font-weight:600}
 .prose{max-width:75ch}.prose table{font-size:13px}
 blockquote{margin:8px 0;padding:4px 16px;border-left:4px solid var(--border-neutral-strong,#999);color:var(--text-secondary,#555)}
 :focus-visible{outline:2px solid var(--interaction-focus-ring,#0a66ff);outline-offset:2px}
+/* Edit Mode chrome uses system colours, so previewing an edit never restyles the editor itself. */
+.edit-toggle,.edit-bar button{font:inherit;font-size:13px;padding:4px 12px;border-radius:999px;border:1px solid GrayText;background:Canvas;color:CanvasText;cursor:pointer}
+.edit-toggle[aria-pressed=true],.edit-bar .apply{background:CanvasText;color:Canvas;border-color:CanvasText}
+.edit-bar{display:flex;align-items:center;gap:8px;font-size:13px}.edit-bar[hidden]{display:none}
+body.editing [data-token].editable{cursor:pointer;outline:1px dashed CanvasText;outline-offset:2px}
+body.editing [data-token].staged{outline:2px solid Highlight}
+dialog.editor{width:min(640px,calc(100vw - 32px));max-height:calc(100vh - 64px);padding:0;border:1px solid GrayText;border-radius:12px;background:Canvas;color:CanvasText}
+dialog.editor::backdrop{background:#0006}
+.editor form{display:grid;gap:12px;padding:20px}
+.editor h2{font-size:18px;margin:0}.editor h3{font-size:14px;margin:8px 0 0}
+.editor label{display:grid;grid-template-columns:120px 1fr;gap:8px;align-items:center;font-size:14px}
+.editor .field{display:flex;gap:8px;align-items:center}
+.editor input,.editor select{font:inherit;padding:6px 8px;border:1px solid GrayText;border-radius:6px;background:Field;color:FieldText;min-width:0;flex:1}
+.editor input[type=color]{flex:0 0 44px;height:36px;padding:2px}
+.editor .reason,.editor .same{color:GrayText;font-size:13px}
+.editor .impact{max-height:240px;overflow:auto}
+.editor .fail{color:#C0182B;font-weight:600}
+.editor .warn{padding:12px;border-radius:8px;border:1px solid #C0182B}
+.editor menu{display:flex;justify-content:flex-end;gap:8px;margin:0;padding:0}
+.editor menu button{font:inherit;padding:6px 14px;border-radius:6px;border:1px solid GrayText;background:Canvas;color:CanvasText;cursor:pointer}
+.editor menu button.primary{background:CanvasText;color:Canvas;border-color:CanvasText}
 @media (max-width:800px){.layout{grid-template-columns:1fr}nav.toc{display:none}main{padding:16px}header.top{padding:12px 16px}.motion{grid-template-columns:1fr}}
 `;
 
@@ -539,6 +562,145 @@ const SCRIPT = `
     var t=e.target.closest("[data-copy]");
     if(t&&navigator.clipboard){navigator.clipboard.writeText(t.dataset.copy).then(function(){t.classList.add("copied");setTimeout(function(){t.classList.remove("copied")},800)})}
     var m=e.target.closest(".motion-track");if(m)m.classList.toggle("played");
+  });
+})();
+`;
+
+// Edit Mode. Inert on the page opened from disk: serve-catalogue.mjs serves it
+// with <meta name="ds-skills:edit">, which reveals the toggle. Edits are staged
+// in the page, previewed by the server (impact, contrast and the CSS to show
+// them live), and written to the token source on Apply.
+const EDIT_CONTROLS =
+  '<button type="button" class="edit-toggle" aria-pressed="false" hidden>Edit tokens</button><span class="edit-bar" hidden><span class="pending"></span><button type="button" class="discard">Discard</button><button type="button" class="apply">Apply</button></span>';
+
+const EDITOR_SCRIPT = `
+(function(){
+  if(!document.querySelector('meta[name="ds-skills:edit"]'))return;
+  var session=new URLSearchParams(location.search).get("t")||"";
+  try{if(session)sessionStorage.setItem("ds-edit",session);else session=sessionStorage.getItem("ds-edit")||""}catch(e){}
+  var toggle=document.querySelector(".edit-toggle"),bar=document.querySelector(".edit-bar"),model={},pending=new Map(),preview=document.createElement("style");
+  document.head.appendChild(preview);
+  function api(path,body){return fetch(path,{method:body?"POST":"GET",headers:{"content-type":"application/json","x-ds-session":session},body:body&&JSON.stringify(body)}).then(function(r){return r.json().then(function(data){data.status=r.status;return data})})}
+  function h(tag,attrs){var el=document.createElement(tag);for(var k in attrs||{}){if(k==="text")el.textContent=attrs[k];else if(attrs[k]!=null&&attrs[k]!==false)el.setAttribute(k,attrs[k])}for(var i=2;i<arguments.length;i++)if(arguments[i])el.append(arguments[i]);return el}
+  function keyOf(el){return (el.dataset.tier==="component"?"component:":"")+el.dataset.token}
+  function fieldsFor(key){
+    if(model[key])return model[key].fields;
+    var all=[];for(var k in model)if(k.indexOf(key+".")===0)all=all.concat(model[k].fields);
+    return all.length&&all.length<=12?all:[];
+  }
+  function edits(){return Array.from(pending.values())}
+  function mark(){
+    document.querySelectorAll("[data-token]").forEach(function(el){
+      var fields=fieldsFor(keyOf(el)),editable=fields.some(function(f){return f.editable});
+      el.classList.toggle("editable",editable);
+      el.classList.toggle("staged",fields.some(function(f){return pending.has(f.tier+":"+f.path)}));
+      if(!editable&&fields.length)el.title=fields[0].reason||"Not editable";
+    });
+    bar.hidden=toggle.getAttribute("aria-pressed")!=="true"||pending.size===0;
+    bar.querySelector(".pending").textContent=pending.size+" pending";
+  }
+  function showPreview(result){preview.textContent=result&&result.css?result.css:""}
+  function refresh(){return pending.size?api("/api/preview",{edits:edits()}).then(showPreview):Promise.resolve(showPreview(null))}
+  function impact(result,own){
+    var box=h("div",{class:"impact"});
+    if(result.invalid&&result.invalid.length)box.append(h("p",{class:"fail",text:result.invalid.map(function(i){return i.path+": "+i.error}).join("; ")}));
+    var deps=result.dependents.filter(function(d){return own.indexOf(d.tier+":"+d.path)<0}),changed=deps.filter(function(d){return d.changed}).length;
+    box.append(h("h3",{text:"Dependent tokens ("+deps.length+(changed?", "+changed+" changing":"")+")"}));
+    if(deps.length){
+      var rows=deps.map(function(d){
+        var modes=Object.keys(d.modes),moved=modes.filter(function(m){return d.modes[m].before!==d.modes[m].after});
+        var text=moved.length?moved.map(function(m){return m+": "+d.modes[m].before+" → "+d.modes[m].after}).join(", "):modes.map(function(m){return m+": "+d.modes[m].after}).join(", ");
+        return h("tr",{class:moved.length?"":"same"},h("td",null,h("code",{text:d.path})),h("td",{text:d.tier}),h("td",{text:text}));
+      });
+      box.append(h("table",null,h("tbody",null,...rows)));
+    }else box.append(h("p",{class:"reason",text:"No other token depends on this one."}));
+    var pairs=result.pairs;
+    box.append(h("h3",{text:"Contrast pairs ("+pairs.filter(function(p){return !p.pass}).length+" failing)"}));
+    if(pairs.length){
+      var prow=pairs.map(function(p){return h("tr",{class:p.pass?"":"fail"},h("td",null,h("code",{text:p.fg})," on ",h("code",{text:p.bg})),h("td",{text:p.mode}),h("td",{text:(p.before==null?"—":p.before.toFixed(2))+" → "+p.after.toFixed(2)+":1"}),h("td",{text:(p.pass?"✓ ":"✗ needs ")+p.min+":1"}))});
+      box.append(h("table",null,h("tbody",null,...prow)));
+    }else box.append(h("p",{class:"reason",text:"No contrast pair is affected."}));
+    if(result.errors&&result.errors.length)box.append(h("p",{class:"fail",text:result.errors.join("; ")}));
+    return box;
+  }
+  function input(field,value,onChange){
+    if(!field.editable)return h("span",{class:"reason",text:String(field.value)+" — "+field.reason});
+    if(field.kind==="reference"){
+      var select=h("select",{"aria-label":field.path});
+      field.targets.forEach(function(t){select.append(h("option",{value:t,selected:t===value?"":null,text:t}))});
+      select.addEventListener("change",function(){onChange(select.value)});
+      return select;
+    }
+    if(field.kind==="color"){
+      var picker=h("input",{type:"color",value:String(value).slice(0,7).toLowerCase(),"aria-label":field.path+" colour"}),hex=h("input",{type:"text",value:value,"aria-label":field.path});
+      picker.addEventListener("input",function(){hex.value=picker.value.toUpperCase();onChange(hex.value)});
+      hex.addEventListener("input",function(){if(/^#[0-9a-f]{6}$/i.test(hex.value))picker.value=hex.value.toLowerCase();onChange(hex.value)});
+      return h("span",{class:"field"},picker,hex);
+    }
+    var text=h("input",{type:field.kind==="number"?"number":"text",value:value,"aria-label":field.path});
+    text.addEventListener("input",function(){onChange(field.kind==="number"?Number(text.value):text.value)});
+    return text;
+  }
+  function open(key){
+    var fields=fieldsFor(key);if(!fields.length)return;
+    var draft=new Map(),timer,dialog=h("dialog",{class:"editor"}),form=h("form",{method:"dialog"}),out=h("div");
+    function current(f){var k=f.tier+":"+f.path;return draft.has(k)?draft.get(k).value:pending.has(k)?pending.get(k).value:f.value}
+    function run(){
+      clearTimeout(timer);
+      timer=setTimeout(function(){
+        var merged=new Map(pending);draft.forEach(function(v,k){merged.set(k,v)});
+        api("/api/preview",{edits:Array.from(merged.values()),focus:fields.map(function(f){return {tier:f.tier,path:f.path}})}).then(function(result){
+          if(result.status!==200){out.replaceChildren(h("p",{class:"fail",text:result.error||"Preview failed"}));return}
+          showPreview(result);out.replaceChildren(impact(result,fields.map(function(f){return f.tier+":"+f.path})));
+        });
+      },200);
+    }
+    form.append(h("h2",{text:key.replace(/^component:/,"")}));
+    fields.forEach(function(f){
+      form.append(h("label",null,h("span",{text:f.label}),input(f,current(f),function(v){draft.set(f.tier+":"+f.path,{tier:f.tier,path:f.path,value:v});run()})));
+    });
+    var stage=h("button",{value:"stage",class:"primary",text:"Stage edit"}),cancel=h("button",{value:"cancel",text:"Cancel"});
+    form.append(out,h("menu",null,cancel,stage));
+    dialog.append(form);document.body.append(dialog);
+    dialog.addEventListener("close",function(){
+      if(dialog.returnValue==="stage")draft.forEach(function(v,k){
+        var f=fields.find(function(x){return x.tier+":"+x.path===k});
+        if(f&&String(v.value)===String(f.value))pending.delete(k);else pending.set(k,v);
+      });
+      dialog.remove();refresh();mark();
+    });
+    dialog.showModal();run();
+  }
+  function apply(accept){
+    api("/api/apply",{edits:edits(),acceptFailures:!!accept}).then(function(result){
+      if(result.status===409){
+        var dialog=h("dialog",{class:"editor"}),form=h("form",{method:"dialog"});
+        form.append(h("h2",{text:"These edits break contrast pairs"}),h("p",{class:"warn",text:"Applying anyway writes them to the token files; /ds-sync flags them in the pull request."}),h("ul",null,...result.failing.map(function(p){return h("li",{text:p.fg+" on "+p.bg+" ("+p.mode+"): "+p.after.toFixed(2)+":1, needs "+p.min+":1"})})),h("menu",null,h("button",{value:"cancel",text:"Keep editing"}),h("button",{value:"apply",class:"primary",text:"Apply anyway"})));
+        dialog.append(form);document.body.append(dialog);
+        dialog.addEventListener("close",function(){var ok=dialog.returnValue==="apply";dialog.remove();if(ok)apply(true)});
+        dialog.showModal();return;
+      }
+      if(result.status!==200){bar.querySelector(".pending").textContent=result.error||"Apply failed";return}
+      location.reload();
+    });
+  }
+  api("/api/model").then(function(result){
+    if(result.status!==200)return;
+    model=result.entries;toggle.hidden=false;
+    function editing(on){
+      toggle.setAttribute("aria-pressed",String(on));document.body.classList.toggle("editing",on);mark();
+      try{sessionStorage.setItem("ds-editing",on?"on":"")}catch(e){}
+    }
+    toggle.addEventListener("click",function(){editing(toggle.getAttribute("aria-pressed")!=="true")});
+    bar.querySelector(".discard").addEventListener("click",function(){pending.clear();refresh();mark()});
+    bar.querySelector(".apply").addEventListener("click",function(){apply(false)});
+    document.addEventListener("click",function(e){
+      if(!document.body.classList.contains("editing"))return;
+      var el=e.target.closest("[data-token].editable");if(!el)return;
+      e.preventDefault();e.stopImmediatePropagation();open(keyOf(el));
+    },true);
+    var was="";try{was=sessionStorage.getItem("ds-editing")||""}catch(e){}
+    editing(was==="on");
   });
 })();
 `;
@@ -600,7 +762,7 @@ ${STYLES}
 </style>
 </head>
 <body>
-<header class="top">${headerLogo}<h1>${esc(pageTitle)}</h1>${modeButtons}</header>
+<header class="top">${headerLogo}<h1>${esc(pageTitle)}</h1>${modeButtons}${EDIT_CONTROLS}</header>
 <div class="layout">
 <nav class="toc" aria-label="Sections">${toc}</nav>
 <main>
@@ -609,48 +771,63 @@ ${body}
 </main>
 </div>
 <script>${SCRIPT}</script>
+<script>${EDITOR_SCRIPT}</script>
 </body>
 </html>
 `;
 }
 
-async function main(argv) {
+const USAGE = "<tokens entry> --brand <brand entry> --out <directory> [--modes light,dark] [--title …] [--logo <file>]... [--identity <IDENTITY_AUDIT.md>] [--decisions <md>] [--fonts <URL>]";
+
+/**
+ * Reads the command-line options shared by build-catalogue.mjs and
+ * serve-catalogue.mjs. Returns { entry, brand, out, options } with options
+ * ready for buildCatalogue, or { usage } when the entry or --out is missing.
+ */
+export function readOptions(argv, extra = []) {
   // Every value given for a name, so --logo can repeat.
   const optionAll = (name) => argv.flatMap((arg, index) => (arg === name && argv[index + 1] !== undefined ? [argv[index + 1]] : []));
   const option = (name) => optionAll(name)[0];
-  const names = ["--brand", "--modes", "--out", "--title", "--logo", "--identity", "--decisions", "--fonts"];
+  const names = ["--brand", "--modes", "--out", "--title", "--logo", "--identity", "--decisions", "--fonts", ...extra];
   const optionValues = new Set(argv.flatMap((arg, index) => (names.includes(arg) ? [argv[index + 1]] : [])));
   const entry = argv.find((arg) => !arg.startsWith("--") && !optionValues.has(arg));
   const out = option("--out");
-  if (!entry || !out) {
-    console.error("Usage: node build-catalogue.mjs <tokens entry> --brand <brand entry> --out <directory> [--modes light,dark] [--title …] [--logo <file>]... [--identity <IDENTITY_AUDIT.md>] [--decisions <md>] [--fonts <URL>]");
-    process.exit(2);
-  }
+  if (!entry || !out) return { usage: USAGE };
   const logos = {};
   for (const logoPath of optionAll("--logo")) {
     const type = LOGO_TYPES[extname(logoPath).toLowerCase()];
-    if (!type) {
-      console.error(`The logo must be SVG, PNG, JPG or GIF: ${logoPath}`);
-      process.exit(2);
-    }
+    if (!type) return { usage: `The logo must be SVG, PNG, JPG or GIF: ${logoPath}` };
     logos[basename(logoPath, extname(logoPath))] = `data:${type};base64,${readFileSync(logoPath).toString("base64")}`;
   }
   const readOptional = (name) => (option(name) ? readFileSync(option(name), "utf8") : undefined);
-  const set = await loadTokenSet(entry, option("--brand"));
-  const html = buildCatalogue(set, {
-    modes: option("--modes")?.split(",") ?? MODES,
-    title: option("--title"),
-    logos,
-    identity: readOptional("--identity"),
-    decisions: readOptional("--decisions"),
-    fonts: option("--fonts"),
-    // Recorded in the page so a later rebuild can reuse the same options.
-    build: Object.fromEntries(
-      ["--modes", "--title", "--logo", "--identity", "--decisions", "--fonts"]
-        .filter((name) => optionAll(name).length)
-        .map((name) => [name.slice(2), name === "--logo" ? optionAll(name) : option(name)]),
-    ),
-  });
+  return {
+    entry,
+    brand: option("--brand"),
+    out,
+    options: {
+      modes: option("--modes")?.split(",") ?? MODES,
+      title: option("--title"),
+      logos,
+      identity: readOptional("--identity"),
+      decisions: readOptional("--decisions"),
+      fonts: option("--fonts"),
+      // Recorded in the page so a later rebuild can reuse the same options.
+      build: Object.fromEntries(
+        ["--modes", "--title", "--logo", "--identity", "--decisions", "--fonts"]
+          .filter((name) => optionAll(name).length)
+          .map((name) => [name.slice(2), name === "--logo" ? optionAll(name) : option(name)]),
+      ),
+    },
+  };
+}
+
+async function main(argv) {
+  const { entry, brand, out, options, usage } = readOptions(argv);
+  if (usage) {
+    console.error(`Usage: node build-catalogue.mjs ${usage}`);
+    process.exit(2);
+  }
+  const html = buildCatalogue(await loadTokenSet(entry, brand), options);
   mkdirSync(out, { recursive: true });
   writeFileSync(join(out, "index.html"), html);
   console.log(`Wrote ${join(out, "index.html")}`);

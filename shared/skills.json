@@ -17,7 +17,7 @@
     "references": ["project-context.md"]
   },
   "ds-catalogue": {
-    "scripts": ["build-catalogue.mjs"],
+    "scripts": ["build-catalogue.mjs", "serve-catalogue.mjs"],
     "references": ["project-context.md"]
   },
   "ds-components": {
@@ -25,6 +25,10 @@
     "references": ["project-context.md"]
   },
   "ds-voice": {
+    "references": ["project-context.md"]
+  },
+  "ds-sync": {
+    "scripts": ["diff-tokens.mjs", "validate.mjs"],
     "references": ["project-context.md"]
   },
   "ds-foundations": {
