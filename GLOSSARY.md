@@ -82,6 +82,20 @@ _Avoid_: Text style, font preset
 Light or dark: the variant a set of Semantic and Component Tokens resolves to.
 _Avoid_: Color scheme, appearance
 
+**Dependent Token**:
+A Semantic or Component Token whose resolved value comes, directly or through a chain of references, from another token, so changing that token changes it too. The reverse of a reference.
+_Avoid_: Child token, downstream token, consumer
+
+## Catalogue
+
+**Catalogue**:
+The self-contained HTML page `/ds-catalogue` builds, showing every token of a set visually in every Theme Mode.
+_Avoid_: Storybook, token docs, style guide
+
+**Edit Mode**:
+The catalogue served by a local server, where any token can be changed from the page, its Dependent Tokens and contrast pairs previewed, and applied edits written to the token files for `/ds-sync` to commit.
+_Avoid_: Token editor, admin mode, live mode
+
 ## Audits
 
 **Code Audit**:

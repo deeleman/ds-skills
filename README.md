@@ -7,7 +7,7 @@ The kit covers both starting points:
 - **Existing codebase.** Audit the values already in use, read the brand, then formalise everything into tokens.
 - **Greenfield.** Read the brand (or describe it), answer a short design interview, then generate tokens from scratch.
 
-![Flowchart: an existing codebase runs /ds-audit then /ds-branding; greenfield runs /ds-branding then /ds-research. Both lead to /ds-generate, which feeds /ds-catalogue and /ds-components. /ds-voice optionally follows /ds-branding.](docs/assets/ds_skills_flowchart.png)
+![Flowchart: an existing codebase runs /ds-audit then /ds-branding; greenfield runs /ds-branding then /ds-research. Both lead to /ds-generate, which feeds /ds-catalogue and /ds-components. /ds-voice optionally follows /ds-branding. Edits made in the catalogue's Edit Mode are committed by /ds-sync.](docs/assets/ds_skills_flowchart.png)
 
 `/ds-foundations` runs the whole sequence with a checkpoint between steps. Every step also works on its own.
 
@@ -21,8 +21,9 @@ Run `/ds-foundations` for the whole sequence, or any skill on its own:
 | `/ds-branding` | Reads brand guides, design files and marketing sites (or interviews you when there are none) and writes the visual identity section of `IDENTITY_AUDIT.md`. | [Available](docs/skills/ds-branding.md) |
 | `/ds-research` | Interviews you about palette, density, shape, depth, motion and type for a greenfield product, and writes `DESIGN_AUDIT.md`. | [Available](docs/skills/ds-research.md) |
 | `/ds-generate` | Turns the audits into primitive, semantic and component tokens in TypeScript or JavaScript, with light and dark themes, React and React Native theme bindings and DTCG JSON. | [Available](docs/skills/ds-generate.md) |
-| `/ds-catalogue` | Builds a self-contained HTML catalogue of every token. | [Available](docs/skills/ds-catalogue.md) |
+| `/ds-catalogue` | Builds a self-contained HTML catalogue of every token, and serves it in Edit Mode to change tokens from the page, with each edit's impact and contrast checks. | [Available](docs/skills/ds-catalogue.md) |
 | `/ds-components` | Generates `Box`, `Text`, `Row`, `Column` and `Flex` for React and React Native. | [Available](docs/skills/ds-components.md) |
+| `/ds-sync` | Commits token changes, pushes them and opens a pull request with before and after tables of every changed token, Dependent Token and contrast pair. | [Available](docs/skills/ds-sync.md) |
 | `/ds-voice` | Captures voice, tone per moment and copywriting rules from guides, sites and product copy (or an interview), and writes the voice and tone section of `IDENTITY_AUDIT.md`. | [Available](docs/skills/ds-voice.md) |
 | `/ds-foundations` | Runs the full sequence for either starting point, with a checkpoint between steps, and resumes where it stopped. | [Available](docs/skills/ds-foundations.md) |
 

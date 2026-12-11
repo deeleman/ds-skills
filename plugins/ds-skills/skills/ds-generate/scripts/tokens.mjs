@@ -19,6 +19,7 @@
 // per Target Platform (a shadow: a box-shadow string on web, shadow props and
 // elevation on React Native); it is a single token.
 
+import { execFileSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
 import { resolve } from "node:path";
 
@@ -36,6 +37,18 @@ export async function loadTokenSet(tokensEntry, brandEntry) {
     pairs: tokens.pairs ?? [],
     brand,
   };
+}
+
+/**
+ * Loads a token set in a child Node process, so files edited since this
+ * process started are read afresh: imports are cached for a process's life.
+ */
+export function loadTokenSetFresh(tokensEntry, brandEntry) {
+  const script = `const { loadTokenSet } = await import(${JSON.stringify(import.meta.url)});
+const [tokens, brand] = JSON.parse(process.argv[1]);
+process.stdout.write(JSON.stringify(await loadTokenSet(tokens, brand ?? undefined)));`;
+  const args = JSON.stringify([resolve(tokensEntry), brandEntry ? resolve(brandEntry) : null]);
+  return JSON.parse(execFileSync(process.execPath, ["--input-type=module", "-e", script, args], { encoding: "utf8", maxBuffer: 1 << 26 }));
 }
 
 const isPlainObject = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
@@ -138,4 +151,16 @@ export function resolveReference(set, reference, mode, seen = []) {
     return resolved.error || alpha === undefined ? resolved : { ...resolved, alpha };
   }
   return { error: `${path} does not point into any tier` };
+}
+
+/**
+ * Why a tier may not reference a path, or null when it may: semantic tokens
+ * point at primitives or the Brand Theme, component tokens at semantic tokens
+ * or non-colour primitive scales.
+ */
+export function tierRuleViolation(set, tier, ref) {
+  const target = targetTier(set, ref);
+  if (tier === "semantic" && target === "semantic") return `references ${ref}, another semantic token; reference a primitive or the Brand Theme`;
+  if (tier === "component" && (target === "brand" || ref.startsWith("color."))) return `references ${ref} directly; components use semantic colours`;
+  return null;
 }

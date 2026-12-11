@@ -21,7 +21,7 @@
 import { isMain } from "./cli.mjs";
 import { contrastRatio, parseColor, toHex } from "./color.mjs";
 import { STEPS } from "./palette.mjs";
-import { colorFamilies, darkPath, isReference, loadTokenSet, MODES, resolveReference, targetTier, walkLeaves } from "./tokens.mjs";
+import { colorFamilies, darkPath, isReference, loadTokenSet, MODES, resolveReference, tierRuleViolation, walkLeaves } from "./tokens.mjs";
 
 const DEFAULT_HUES = 6;
 const MAX_HUES = 9;
@@ -67,13 +67,9 @@ function checkReference(set, tier, path, reference, modes, errors, overrides) {
     return;
   }
   const ref = typeof reference === "string" ? reference : reference.ref;
-  const target = targetTier(set, ref);
-  if (tier === "semantic" && target === "semantic") {
-    errors.push(`${tier}.${path}: references ${ref}, another semantic token; reference a primitive or the Brand Theme`);
-    return;
-  }
-  if (tier === "component" && (target === "brand" || ref.startsWith("color."))) {
-    errors.push(`${tier}.${path}: references ${ref} directly; components use semantic colours`);
+  const violation = tierRuleViolation(set, tier, ref);
+  if (violation) {
+    errors.push(`${tier}.${path}: ${violation}`);
     return;
   }
   if (typeof reference === "object") {

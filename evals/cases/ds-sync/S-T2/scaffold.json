@@ -1,0 +1,54 @@
+{
+  "designSystem": {
+    "into": "packages/design-system",
+    "components": false
+  },
+  "link": [
+    [
+      "node_modules",
+      "node_modules"
+    ]
+  ],
+  "agents": {
+    "DESIGN_SYSTEM_FOLDER": "packages/design-system",
+    "TOKENS_PATH": "packages/design-system/src/tokens",
+    "TARGET_PLATFORMS": "web, react-native",
+    "THEME_MODES": "light, dark"
+  },
+  "write": {
+    ".gitignore": "node_modules\n",
+    "NOTES.md": "# Notes\n"
+  },
+  "run": [
+    [
+      "git",
+      "init",
+      "-q",
+      "-b",
+      "main"
+    ],
+    [
+      "git",
+      "config",
+      "user.name",
+      "Eval"
+    ],
+    [
+      "git",
+      "config",
+      "user.email",
+      "eval@example.com"
+    ],
+    [
+      "git",
+      "add",
+      "-A"
+    ],
+    [
+      "git",
+      "commit",
+      "-qm",
+      "Design system"
+    ]
+  ]
+}

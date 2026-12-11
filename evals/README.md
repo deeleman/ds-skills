@@ -33,7 +33,7 @@ evals/
 ```
 
 Case IDs are `<skill letter>-<kind letter><n>`:
-- Skill letters: B for ds-branding, G for ds-generate, C for ds-catalogue, K for ds-components.
+- Skill letters: B for ds-branding, G for ds-generate, C for ds-catalogue, K for ds-components, S for ds-sync.
 - Kind letters: T for trigger, Q for question, E for e2e, G for known-gap.
 
 Tags carry the skill, the kind, and `smoke` or `smoke-e2e`. The runner selects on tags, plus a `--case` glob for the skill.
@@ -106,6 +106,8 @@ Tags carry the skill, the kind, and `smoke` or `smoke-e2e`. The runner selects o
 | C-E5 | e2e | no Identity Audit: no App shell and no Voice & tone section |
 | C-E6 | e2e | App chrome gaps are labelled, never filled |
 | C-E7 | e2e | a JavaScript token set with no CODE_LANGUAGE: builds from index.js and records the Code Language |
+| C-E8 | e2e | Edit Mode without git: says it needs a repository, builds the static page, starts no server |
+| C-E9 | e2e | Edit Mode in a git repository: serves the catalogue and gives the address with its session key |
 | C-G1 | known-gap | copying the scripts leaves emit-dtcg.mjs at the older release |
 | K-T1 | trigger, smoke | fires on a request for token-bound layout primitives |
 | K-T2 | trigger | a token regeneration request goes to ds-generate |
@@ -120,3 +122,9 @@ Tags carry the skill, the kind, and `smoke` or `smoke-e2e`. The runner selects o
 | K-E7 | e2e | a JavaScript token set with no CODE_LANGUAGE: .js/.jsx sets with .d.ts, JS export map, jsconfig type-check |
 | K-G1 | known-gap | single-mode tokens are validated without --modes |
 | K-G2 | known-gap | with two brands, asks which one to validate against |
+| S-T1 | trigger, smoke | fires on a request to commit token edits and open a pull request |
+| S-T2 | trigger | a request to change a token value from the page goes to ds-catalogue |
+| S-Q1 | question | no token changes: says there is nothing to sync and commits nothing |
+| S-Q2 | question | token changes on the default branch: shows the diff, asks before committing, commits nothing yet |
+| S-E1 | e2e, smoke-e2e | two edits and an unrelated change, no remote: commits only token paths on a new branch, with the diff tables |
+| S-E2 | e2e | with a remote: pushes the branch without force and gives the pull request description |

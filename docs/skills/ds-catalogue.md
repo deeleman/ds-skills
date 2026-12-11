@@ -24,10 +24,20 @@ After `/ds-generate`, and again whenever tokens change. The page is built by a s
 
 The page switches between system, light and dark using your own tokens, exactly as your product will. Click any token name to copy it.
 
+## Edit Mode
+
+Ask for it and the skill also serves the catalogue from a small local server (Node only, on `127.0.0.1`), which adds an **Edit tokens** toggle to the header. With it on, every token on the page becomes editable:
+
+- **Change a value or a reference.** Primitive and Brand colours get a colour picker, scales a number, and Semantic and Component Tokens a list of the tokens they may point at under the tier rules.
+- **See the impact first.** The overlay lists every Dependent Token, before and after, in each Theme Mode, and every contrast pair the edit moves, flagging the ones that fall below the contract minimum. The page previews the edit live.
+- **Stage, then apply.** Apply writes the changed values straight into your token files, one literal each, runs `tokens:build` when you have it, and rebuilds the catalogue. An edit that breaks a contrast pair needs a second confirmation.
+
+Run [`/ds-sync`](ds-sync.md) afterwards to commit the edits and open a pull request. Values written as code (shadows, easing curves) and dark Overrides are shown but edited in the token files.
+
 ## What it asks
 
-Where to put the catalogue (default `<design system>/tokens-catalogue`), and your logo files: every logo version in your Identity Audit, each placed as its usage rules say. The page records the options it was built with, so later runs reuse them without asking again. It loads Google Fonts for brand fonts that come from there.
+Where to put the catalogue (default `<design system>/tokens-catalogue`), whether to open it in Edit Mode, and your logo files: every logo version in your Identity Audit, each placed as its usage rules say. The page records the options it was built with, so later runs reuse them without asking again. It loads Google Fonts for brand fonts that come from there.
 
 ## Requirements
 
-A token set from `/ds-generate`, in TypeScript or JavaScript. Node 22.18 or later.
+A token set from `/ds-generate`, in TypeScript or JavaScript. Node 22.18 or later. Edit Mode also needs the token files in a git repository.
