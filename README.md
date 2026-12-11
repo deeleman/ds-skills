@@ -7,21 +7,7 @@ The kit covers both starting points:
 - **Existing codebase.** Audit the values already in use, read the brand, then formalise everything into tokens.
 - **Greenfield.** Read the brand (or describe it), answer a short design interview, then generate tokens from scratch.
 
-```mermaid
-flowchart LR
-  subgraph existing [Existing codebase]
-    A[/ds-audit/] --> B[/ds-branding/]
-  end
-  subgraph greenfield [Greenfield]
-    B2[/ds-branding/] --> R[/ds-research/]
-  end
-  B --> G[/ds-generate/]
-  R --> G
-  G --> C[/ds-catalogue/]
-  G --> P[/ds-components/]
-  B -. optional .-> V[/ds-voice/]
-  B2 -. optional .-> V
-```
+![Flowchart: an existing codebase runs /ds-audit then /ds-branding; greenfield runs /ds-branding then /ds-research. Both lead to /ds-generate, which feeds /ds-catalogue and /ds-components. /ds-voice optionally follows /ds-branding.](docs/assets/ds_skills_flowchart.png)
 
 `/ds-foundations` runs the whole sequence with a checkpoint between steps. Every step also works on its own.
 
