@@ -1,0 +1,52 @@
+---
+import { install } from '../data/site';
+import CodeBlock from './CodeBlock.astro';
+---
+
+<div class="qs">
+  <div class="qs-tabs" role="tablist" aria-label="Choose your agent">
+    {
+      install.map((option, i) => (
+        <button
+          type="button"
+          role="tab"
+          id={`tab-${option.id}`}
+          aria-controls={`panel-${option.id}`}
+          aria-selected={i === 0 ? 'true' : 'false'}
+          tabindex={i === 0 ? 0 : -1}
+        >
+          {option.label}
+        </button>
+      ))
+    }
+  </div>
+  {
+    install.map((option, i) => (
+      <div class="qs-panel" role="tabpanel" id={`panel-${option.id}`} aria-labelledby={`tab-${option.id}`} hidden={i !== 0}>
+        <p class="qs-note">{option.note}</p>
+        {option.steps.map((step) => (
+          <div class="qs-step">
+            {step.caption && <p class="qs-caption">{step.caption}</p>}
+            <CodeBlock code={step.code} shell />
+          </div>
+        ))}
+      </div>
+    ))
+  }
+</div>
+
+<style>
+  .qs { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow); padding: 8px; }
+  .qs-tabs { display: flex; gap: 4px; padding: 4px; background: var(--surface-2); border-radius: 14px; overflow-x: auto; }
+  .qs-tabs button {
+    flex: 1; white-space: nowrap; padding: 9px 16px; border: 0; border-radius: 10px; cursor: pointer;
+    background: transparent; color: var(--text-2); font: inherit; font-size: 14.5px; font-weight: 600;
+    transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+  }
+  .qs-tabs button:hover { color: var(--text); }
+  .qs-tabs button[aria-selected='true'] { background: var(--surface); color: var(--text); box-shadow: var(--shadow); }
+  .qs-panel { padding: 20px 16px 12px; }
+  .qs-note { color: var(--text-2); margin-bottom: 18px; }
+  .qs-step { margin-bottom: 16px; }
+  .qs-caption { font-size: 13.5px; font-weight: 600; color: var(--text-3); margin-bottom: 8px; }
+</style>

@@ -1,0 +1,22 @@
+---
+interface Props {
+  code: string;
+  /** Prefix each line with a dim `$` prompt (not copied). */
+  shell?: boolean;
+  label?: string;
+}
+import Icon from './Icon.astro';
+
+const { code, shell = false, label = 'Copy to clipboard' } = Astro.props;
+const lines = code.split('\n');
+---
+
+<div class="code">
+  <pre><code>{lines.map((line, i) => (
+    <>{shell && !line.startsWith('/') && <span class="prompt">$ </span>}{line}{i < lines.length - 1 && '\n'}</>
+  ))}</code></pre>
+  <button class="copy" type="button" data-copy={code} aria-label={label}>
+    <Icon name="copy" class="icon-copy" />
+    <Icon name="check" class="icon-done" />
+  </button>
+</div>

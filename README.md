@@ -2,6 +2,8 @@
 
 Agent skills that take a product from scattered visual decisions, or none at all, to an opinionated set of design tokens, a visual catalogue, React primitives and component specs. They target Claude Code first and work in any agent that reads `SKILL.md`.
 
+Read the guide, with a page for every skill, at **[deeleman.github.io/ds-skills](https://deeleman.github.io/ds-skills/)**.
+
 The kit covers both starting points:
 
 - **Existing codebase.** Audit the values already in use, read the brand, then formalise everything into tokens.

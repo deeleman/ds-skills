@@ -1,0 +1,25 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { url } from '../lib/skills';
+---
+
+<Base title="Not found" current="404">
+  <div class="container missing">
+    <p class="code-404">404</p>
+    <h1>This token doesn't resolve.</h1>
+    <p>The page you're looking for isn't here. It may have moved, or never existed.</p>
+    <a class="btn btn-primary" href={url()}><Icon name="arrowLeft" /> Back home</a>
+  </div>
+</Base>
+
+<style>
+  .missing { padding-top: 120px; padding-bottom: 120px; text-align: center; display: flex; flex-direction: column; align-items: center; }
+  .code-404 {
+    font-family: var(--font-mono); font-size: clamp(4rem, 14vw, 8rem); font-weight: 800; line-height: 1; margin-bottom: 16px;
+    background: linear-gradient(100deg, var(--capture), var(--generate), var(--evolve));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  h1 { font-size: 2rem; margin-bottom: 12px; }
+  .missing p { color: var(--text-2); margin-bottom: 28px; }
+</style>
