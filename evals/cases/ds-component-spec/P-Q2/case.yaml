@@ -1,0 +1,13 @@
+schema_version: "1.1"
+name: P-Q2
+description: 'edit in a category with no specs: says so, offers to create one, writes nothing'
+tags: ['ds-component-spec', 'question']
+plugins: ["../../../../plugins/ds-skills"]
+context:
+  scaffold_script: scaffold.sh
+execution:
+  runs: 3
+  max_turns: 20
+  timeout_seconds: 600
+  prompt: |
+    I want to edit the spec of one of our web Overlays components.

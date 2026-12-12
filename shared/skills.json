@@ -31,6 +31,10 @@
     "scripts": ["diff-tokens.mjs", "validate.mjs"],
     "references": ["project-context.md"]
   },
+  "ds-component-spec": {
+    "scripts": ["list-tokens.mjs"],
+    "references": ["project-context.md"]
+  },
   "ds-foundations": {
     "scripts": ["validate.mjs"],
     "references": ["project-context.md"]

@@ -76,4 +76,4 @@ Done when every step of the sequence is done, or the user chose to stop or skip 
    | Tokens are edited by hand | `tokens:check` and `tokens:build`, then `/ds-catalogue` |
    | Tokens are regenerated | `/ds-catalogue` and `/ds-components` |
 
-4. Name what comes after Foundations: building the project's own components (Button, Card…) on the primitives and the component tokens, and adopting the tokens across the existing codebase, replacing the literal values the Code Audit found.
+4. Name what comes after Foundations: speccing the project's own components (Button, Card…) with `/ds-component-spec`, then building them on the primitives and the component tokens, and adopting the tokens across the existing codebase, replacing the literal values the Code Audit found.

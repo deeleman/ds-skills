@@ -1,0 +1,20 @@
+{
+  "designSystem": {
+    "into": "packages/design-system",
+    "components": true
+  },
+  "link": [
+    [
+      "node_modules",
+      "node_modules"
+    ]
+  ],
+  "agents": {
+    "DESIGN_SYSTEM_FOLDER": "packages/design-system",
+    "TOKENS_PATH": "packages/design-system/src/tokens",
+    "TARGET_PLATFORMS": "web, react-native",
+    "FORM_FACTORS": "web: phone, desktop; react-native: phone, tablet",
+    "THEME_MODES": "light, dark",
+    "CODE_LANGUAGE": "typescript"
+  }
+}
