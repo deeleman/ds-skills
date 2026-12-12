@@ -1,0 +1,58 @@
+---
+import type { Skill } from '../lib/skills';
+import { inline, skillUrl } from '../lib/skills';
+import Icon from './Icon.astro';
+
+interface Props {
+  skill: Skill;
+}
+
+const { skill } = Astro.props;
+const { badge, tagline, produces } = skill.data;
+---
+
+<a class="skill-card" href={skillUrl(skill.id)} data-stage={badge === 'optional' ? 'optional' : undefined}>
+  <div class="skill-card-top">
+    <span class="skill-card-name">/{skill.id}</span>
+    {badge === 'start-here' && <span class="badge badge-start">Start here</span>}
+    {badge === 'optional' && <span class="badge badge-optional">Optional</span>}
+  </div>
+  <p class="skill-card-tagline" set:html={inline(tagline)} />
+  <div class="skill-card-foot">
+    <span class="skill-card-produces"><Icon name="file" />{produces}</span>
+    <Icon name="arrow" class="skill-card-arrow" />
+  </div>
+</a>
+
+<style>
+  .skill-card {
+    position: relative; display: flex; flex-direction: column; gap: 10px; padding: 22px 22px 18px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    color: var(--text); box-shadow: var(--shadow); overflow: hidden;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  }
+  .skill-card::before {
+    content: ''; position: absolute; inset: 0 0 auto; height: 3px; background: var(--tone-line);
+  }
+  .skill-card[data-stage='optional']::before {
+    background: repeating-linear-gradient(90deg, var(--tone-line) 0 8px, transparent 8px 14px);
+  }
+  .skill-card:hover {
+    color: var(--text); transform: translateY(-3px); box-shadow: var(--shadow-lift);
+    border-color: color-mix(in srgb, var(--tone-line) 60%, var(--border));
+  }
+  .skill-card-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .skill-card-name { font-family: var(--font-mono); font-weight: 700; font-size: 17px; color: var(--tone); letter-spacing: -0.01em; }
+  .skill-card-tagline { color: var(--text-2); margin: 0; font-size: 15.5px; line-height: 1.5; flex: 1; }
+  .skill-card-foot {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding-top: 12px; margin-top: 4px; border-top: 1px dashed var(--border);
+  }
+  .skill-card-produces {
+    display: inline-flex; align-items: center; gap: 6px; min-width: 0;
+    font-family: var(--font-mono); font-size: 12.5px; color: var(--text-3);
+  }
+  .skill-card-produces :global(svg) { width: 14px; height: 14px; flex: none; }
+  :global(.skill-card-arrow) { width: 18px; height: 18px; color: var(--tone); flex: none; transition: transform 0.2s ease; }
+  .skill-card:hover :global(.skill-card-arrow) { transform: translateX(4px); }
+</style>

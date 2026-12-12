@@ -1,0 +1,314 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import CodeBlock from '../../components/CodeBlock.astro';
+import Icon from '../../components/Icon.astro';
+import { getSkills, inline, skillUrl, url, type Skill } from '../../lib/skills';
+import { stageById } from '../../data/stages';
+
+export const getStaticPaths = (async () => {
+  const skills = await getSkills();
+  return skills.map((skill, i) => ({
+    params: { id: skill.id },
+    props: { skill, prev: skills[i - 1], next: skills[i + 1], all: skills },
+  }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  skill: Skill;
+  prev?: Skill;
+  next?: Skill;
+  all: Skill[];
+}
+
+const { skill, prev, next, all } = Astro.props;
+const { data } = skill;
+const stage = stageById[data.stage];
+const { Content, headings } = await render(skill);
+const byId = (id: string) => all.find((s) => s.id === id);
+
+const toc = [
+  ...headings.filter((h) => h.depth === 2).map((h) => ({ slug: h.slug, text: h.text })),
+  { slug: 'reads-and-writes', text: 'Reads & writes' },
+  { slug: 'try-it', text: 'Try it' },
+  { slug: 'scope', text: 'Scope' },
+  { slug: 'faq', text: 'FAQ' },
+  ...(data.next.length ? [{ slug: 'next-step', text: 'Next step' }] : []),
+];
+---
+
+<Base title={`/${skill.id}`} description={data.description} current={skill.id}>
+  <div class="page" data-stage={data.stage}>
+    <article class="article">
+      <header class="skill-hero">
+        <div class="hero-glow" aria-hidden="true"></div>
+        <nav class="crumbs" aria-label="Breadcrumb">
+          <a href={url('#skills')}>Skills</a>
+          <span aria-hidden="true">/</span>
+          <span class="pill">{stage.step ? `${stage.step} · ${stage.name}` : stage.name}</span>
+          {data.badge === 'start-here' && <span class="badge badge-start">Start here</span>}
+          {data.badge === 'optional' && <span class="badge badge-optional">Optional</span>}
+        </nav>
+        <h1 class="skill-title">/{skill.id}</h1>
+        <p class="skill-tagline" set:html={inline(data.tagline)} />
+        <p class="skill-desc">{data.description}</p>
+      </header>
+
+      <div class="prose">
+        <Content />
+      </div>
+
+      <section class="block" id="reads-and-writes" aria-labelledby="reads-and-writes-title">
+        <h2 id="reads-and-writes-title" class="block-title">Reads &amp; writes</h2>
+        <div class="io">
+          <div class="io-card">
+            <h3><Icon name="in" /> It reads</h3>
+            <ul>{data.reads.map((item) => <li set:html={inline(item)} />)}</ul>
+          </div>
+          <div class="io-card io-out">
+            <h3><Icon name="out" /> It writes</h3>
+            <ul>{data.writes.map((item) => <li set:html={inline(item)} />)}</ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="block" id="try-it" aria-labelledby="try-it-title">
+        <h2 id="try-it-title" class="block-title">Try it</h2>
+        <p class="block-lead">Type the command, or just ask in your own words. Your agent picks the skill either way.</p>
+        <div class="examples">
+          {
+            data.examples.map((example) => (
+              <div class="example">
+                <CodeBlock code={example.prompt} />
+                <p set:html={inline(example.note)} />
+              </div>
+            ))
+          }
+        </div>
+      </section>
+
+      <section class="block" id="scope" aria-labelledby="scope-title">
+        <h2 id="scope-title" class="block-title">Scope</h2>
+        <div class="scope">
+          <div class="scope-col scope-can">
+            <h3>What it can do</h3>
+            <ul>
+              {
+                data.can.map((item) => (
+                  <li>
+                    <span class="scope-icon"><Icon name="check" /></span>
+                    <span set:html={inline(item)} />
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+          <div class="scope-col scope-cannot">
+            <h3>What it won't do</h3>
+            <ul>
+              {
+                data.cannot.map((item) => (
+                  <li>
+                    <span class="scope-icon"><Icon name="x" /></span>
+                    <span set:html={inline(item)} />
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="block" id="faq" aria-labelledby="faq-title">
+        <h2 id="faq-title" class="block-title">FAQ</h2>
+        <div class="faq">
+          {
+            data.faq.map((item, i) => (
+              <details open={i === 0}>
+                <summary set:html={inline(item.q)} />
+                <p set:html={inline(item.a)} />
+              </details>
+            ))
+          }
+        </div>
+      </section>
+
+      {
+        data.next.length > 0 && (
+          <section class="block" id="next-step" aria-labelledby="next-step-title">
+            <h2 id="next-step-title" class="block-title">Next step</h2>
+            <div class="next">
+              {data.next.map((n) => {
+                const target = byId(n.skill);
+                return (
+                  <a
+                    class="next-card"
+                    href={skillUrl(n.skill)}
+                    data-stage={target?.data.badge === 'optional' ? 'optional' : target?.data.stage}
+                  >
+                    <span class="next-name">/{n.skill}</span>
+                    <span class="next-why" set:html={inline(n.why)} />
+                    <Icon name="arrow" class="next-arrow" />
+                  </a>
+                );
+              })}
+            </div>
+          </section>
+        )
+      }
+
+      <nav class="pager" aria-label="Skills">
+        {
+          prev ? (
+            <a href={skillUrl(prev.id)} class="pager-link">
+              <small><Icon name="arrowLeft" /> Previous</small>
+              <span>/{prev.id}</span>
+            </a>
+          ) : (
+            <a href={url()} class="pager-link">
+              <small><Icon name="arrowLeft" /> Back</small>
+              <span>Home</span>
+            </a>
+          )
+        }
+        {
+          next ? (
+            <a href={skillUrl(next.id)} class="pager-link pager-next">
+              <small>Next <Icon name="arrow" /></small>
+              <span>/{next.id}</span>
+            </a>
+          ) : (
+            <a href={url('author/')} class="pager-link pager-next">
+              <small>Next <Icon name="arrow" /></small>
+              <span>About the author</span>
+            </a>
+          )
+        }
+      </nav>
+    </article>
+
+    <aside class="toc" aria-label="On this page">
+      <p class="toc-title">On this page</p>
+      <ul>
+        {
+          toc.map((item) => (
+            <li>
+              <a href={`#${item.slug}`} data-spy={item.slug}>
+                {item.text}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </aside>
+  </div>
+</Base>
+
+<style>
+  .page {
+    display: grid; grid-template-columns: minmax(0, 760px) 200px; gap: 64px; justify-content: center;
+    padding: 0 40px;
+  }
+  .article { min-width: 0; padding: 56px 0 72px; }
+  @media (max-width: 1240px) { .page { grid-template-columns: minmax(0, 760px); } .toc { display: none; } }
+  @media (max-width: 640px) { .page { padding: 0 16px; } .article { padding-top: 32px; } }
+
+  /* Hero */
+  .skill-hero { position: relative; padding-bottom: 36px; margin-bottom: 40px; border-bottom: 1px solid var(--border); }
+  .hero-glow {
+    position: absolute; inset: -120px -200px auto auto; width: 520px; height: 360px; pointer-events: none; z-index: -1;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--tone-line) 28%, transparent), transparent);
+  }
+  .crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 22px; font-size: 14px; color: var(--text-3); }
+  .crumbs > a { color: var(--text-2); }
+  .crumbs > a:hover { color: var(--text); }
+  .skill-title {
+    font-family: var(--font-mono); font-size: clamp(2.2rem, 6vw, 3.4rem); letter-spacing: -0.045em;
+    color: var(--tone); margin-bottom: 14px; overflow-wrap: anywhere;
+  }
+  .skill-tagline { font-size: clamp(1.2rem, 2.4vw, 1.45rem); font-weight: 650; letter-spacing: -0.015em; line-height: 1.35; margin-bottom: 12px; }
+  .skill-desc { color: var(--text-2); font-size: 1.0625rem; margin: 0; }
+
+  /* Blocks */
+  .block { margin-top: 56px; scroll-margin-top: 24px; }
+  .block-title { font-size: 1.6rem; margin-bottom: 18px; }
+  .block-lead { color: var(--text-2); margin-top: -6px; }
+
+  .io { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .io-card { padding: 20px 22px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow); }
+  .io-out { background: var(--tone-bg); border-color: color-mix(in srgb, var(--tone-line) 40%, transparent); }
+  .io-card h3 { display: flex; align-items: center; gap: 8px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--text-3); margin-bottom: 12px; }
+  .io-out h3 { color: var(--tone); }
+  .io-card h3 :global(svg) { width: 16px; height: 16px; }
+  .io-card ul { margin: 0; padding-left: 1.1em; color: var(--text-2); font-size: 15px; }
+  .io-card li { margin: 6px 0; }
+  .io-card :global(code) { white-space: normal; }
+  @media (max-width: 640px) { .io { grid-template-columns: 1fr; } }
+
+  .examples { display: grid; gap: 18px; }
+  .example p { color: var(--text-2); margin: 10px 2px 0; font-size: 15px; }
+
+  .scope { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .scope-col { padding: 22px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface); }
+  .scope-col h3 { font-size: 1.05rem; margin-bottom: 14px; }
+  .scope-col ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+  .scope-col li { display: grid; grid-template-columns: auto 1fr; gap: 12px; color: var(--text-2); font-size: 15px; line-height: 1.55; }
+  .scope-col :global(code) { white-space: normal; }
+  .scope-icon { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; margin-top: 1px; }
+  .scope-icon :global(svg) { width: 13px; height: 13px; stroke-width: 2.6; }
+  .scope-can .scope-icon { background: color-mix(in srgb, var(--ok) 15%, transparent); color: var(--ok); }
+  .scope-cannot .scope-icon { background: color-mix(in srgb, var(--no) 14%, transparent); color: var(--no); }
+  @media (max-width: 760px) { .scope { grid-template-columns: 1fr; } }
+
+  .faq { display: grid; gap: 10px; }
+  .faq details { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); transition: border-color 0.15s; }
+  .faq details[open] { border-color: color-mix(in srgb, var(--tone-line) 50%, var(--border)); }
+  .faq summary {
+    list-style: none; cursor: pointer; padding: 16px 52px 16px 20px; position: relative;
+    font-weight: 650; color: var(--text);
+  }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after {
+    content: '+'; position: absolute; right: 18px; top: 50%; transform: translateY(-50%);
+    display: grid; place-items: center; width: 24px; height: 24px; border-radius: 8px;
+    background: var(--surface-2); color: var(--text-2); font-weight: 500; transition: transform 0.2s;
+  }
+  .faq details[open] summary::after { content: '−'; background: var(--tone-bg); color: var(--tone); }
+  .faq details p { margin: 0; padding: 0 20px 18px; color: var(--text-2); }
+
+  .next { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 14px; }
+  .next-card {
+    position: relative; display: flex; flex-direction: column; gap: 6px; padding: 18px 44px 18px 18px;
+    border-radius: var(--radius); background: var(--tone-bg); color: var(--text);
+    border: 1px solid color-mix(in srgb, var(--tone-line) 40%, transparent);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .next-card:hover { color: var(--text); transform: translateY(-2px); box-shadow: var(--shadow-lift); }
+  .next-name { font-family: var(--font-mono); font-weight: 700; color: var(--tone); }
+  .next-why { color: var(--text-2); font-size: 14.5px; line-height: 1.5; }
+  :global(.next-arrow) { position: absolute; right: 16px; top: 20px; width: 18px; height: 18px; color: var(--tone); transition: transform 0.2s; }
+  .next-card:hover :global(.next-arrow) { transform: translateX(3px); }
+
+  .pager { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 72px; padding-top: 32px; border-top: 1px solid var(--border); }
+  .pager-link {
+    display: flex; flex-direction: column; gap: 2px; padding: 16px 18px; border-radius: var(--radius);
+    border: 1px solid var(--border); color: var(--text); transition: border-color 0.15s, background 0.15s;
+  }
+  .pager-link:hover { color: var(--text); border-color: var(--border-strong); background: var(--surface); }
+  .pager-link small { display: inline-flex; align-items: center; gap: 6px; color: var(--text-3); font-size: 13px; }
+  .pager-link small :global(svg) { width: 14px; height: 14px; }
+  .pager-link span { font-family: var(--font-mono); font-weight: 700; }
+  .pager-next { text-align: right; align-items: flex-end; }
+
+  /* Table of contents */
+  .toc { position: sticky; top: 0; align-self: start; padding: 64px 0 32px; }
+  .toc-title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-3); margin-bottom: 12px; }
+  .toc ul { list-style: none; margin: 0; padding: 0; border-left: 1px solid var(--border); }
+  .toc a {
+    display: block; padding: 5px 0 5px 14px; margin-left: -1px; border-left: 2px solid transparent;
+    color: var(--text-3); font-size: 14px; transition: color 0.15s, border-color 0.15s;
+  }
+  .toc a:hover { color: var(--text); }
+  .toc a[aria-current] { color: var(--tone); border-left-color: var(--tone); font-weight: 600; }
+</style>

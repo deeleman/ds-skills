@@ -1,0 +1,13 @@
+---
+interface Props {
+  class?: string;
+}
+const { class: className = 'brand-mark' } = Astro.props;
+---
+
+<svg class={className} viewBox="0 0 32 32" aria-hidden="true">
+  <rect x="2" y="2" width="13" height="13" rx="4" fill="#6b5ce0" />
+  <rect x="17" y="2" width="13" height="13" rx="6.5" fill="#2a8a66" />
+  <rect x="2" y="17" width="13" height="13" rx="6.5" fill="#3e6fc4" />
+  <rect x="17" y="17" width="13" height="13" rx="4" fill="#c9bfae" />
+</svg>

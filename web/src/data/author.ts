@@ -1,0 +1,45 @@
+export const author = {
+  name: 'Pablo Deeleman',
+  role: 'UI Frontend Architect & Design Systems Specialist',
+  location: 'Barcelona',
+  bio: [
+    'Pablo has been shipping for the web since 2000, working where branding, UX and frontend engineering meet. He builds large, scalable web applications and the design systems that hold them together. Pablo currently leads frontend architecture at **Nory.ai**, and leads the development of its two design systems: **Bento** (React) and **Ekiben** (React Native).',
+    'Over the past ten years he has worked on products used by millions. At **Gameloft** he worked on internal tools and led the move to ES6. At **Red Hat** he worked on the Angular UI of JBoss Fuse. At **Dynatrace** he architected the UI layer of Session Replay and contributed to the company\'s next-generation design system. At **Twilio**, as a Staff Frontend Engineer, he led the UI and Auth layers of Twilio Admin, a console more than 20 teams build on.',
+    'He also teaches. As a visiting lecturer at **Harbour.Space** in Barcelona, he teaches Design Systems for Interactive Applications. He wrote the first edition of **Learning Angular** for Packt Publishing, and co-wrote editions two to four.',
+  ],
+  experience: [
+    { years: '2025–now', company: 'Nory', title: 'Staff Product Engineer', summary: 'Leads frontend architecture and the development of the Bento (React) and Ekiben (React Native) design systems.' },
+    { years: '2024–2025', company: 'GitKraken', title: 'Frontend Architect (Consultant)', summary: 'Tackled performance and scalability on GitKraken Desktop.' },
+    { years: '2022–2024', company: 'Twilio', title: 'Staff Frontend Engineer', summary: 'Led the UI and Auth layers of Twilio Admin, used by 20+ teams.' },
+    { years: '2018–2021', company: 'Dynatrace', title: 'Senior Frontend Engineer', summary: 'Architected the Session Replay UI layer and contributed to the next-generation design system.' },
+    { years: '2017–2018', company: 'Red Hat', title: 'Senior Frontend Engineer', summary: 'Worked on the Angular UI of JBoss Fuse.' },
+    { years: '2015–2016', company: 'Gameloft', title: 'Senior Frontend Engineer', summary: 'Worked on internal tools and led the ES6 migration.' },
+  ],
+  teaching: {
+    title: 'Visiting Lecturer, Design Systems',
+    place: 'Harbour.Space, Barcelona',
+    summary: 'Teaches Design Systems for Interactive Applications.',
+  },
+  book: {
+    title: 'Learning Angular',
+    publisher: 'Packt Publishing',
+    summary: 'Author of the first edition and co-author of editions 2 to 4.',
+    url: 'https://www.packtpub.com/en-cl/product/learning-angular-9781803240602',
+  },
+  expertise: [
+    { name: 'Design Systems', detail: 'Audit, planning and implementation across product teams' },
+    { name: 'Frontend libraries', detail: 'React, Angular and Vue.js' },
+    { name: 'TypeScript & JavaScript', detail: '' },
+    { name: 'AI engineering', detail: 'LLMs, agent design and AI-driven tooling' },
+    { name: 'Server-side JavaScript', detail: 'Express.js and NestJS' },
+    { name: 'CSS, Sass & Tailwind', detail: '' },
+    { name: 'State management', detail: 'Redux, RxJS, Jotai and Zustand' },
+    { name: 'Web accessibility', detail: 'WAI-ARIA, keyboard and screen-reader QA' },
+  ],
+  contact: [
+    { label: 'Email', value: 'hello@uiux.es', href: 'mailto:hello@uiux.es', icon: 'mail' },
+    { label: 'LinkedIn', value: 'in/pablodeeleman', href: 'https://www.linkedin.com/in/pablodeeleman/', icon: 'linkedin' },
+    { label: 'GitHub', value: '@deeleman', href: 'https://github.com/deeleman', icon: 'github' },
+    { label: 'Website', value: 'uiux.es', href: 'https://www.uiux.es/', icon: 'globe' },
+  ],
+} as const;

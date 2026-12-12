@@ -1,0 +1,88 @@
+---
+import { getSkills, skillUrl, url } from '../lib/skills';
+import { stages } from '../data/stages';
+import { site } from '../data/site';
+import BrandMark from './BrandMark.astro';
+import Icon from './Icon.astro';
+import ThemeToggle from './ThemeToggle.astro';
+
+interface Props {
+  /** 'home', 'author' or a skill id. */
+  current: string;
+}
+
+const { current } = Astro.props;
+const skills = await getSkills();
+const home = url();
+const onHome = current === 'home';
+// On the home page these are in-page anchors, which the scroll spy marks as current.
+const guide = [
+  { id: 'intro', label: 'Introduction', icon: 'sparkle' },
+  { id: 'how-it-works', label: 'How it works', icon: 'map' },
+  { id: 'quick-start', label: 'Quick Start', icon: 'bolt' },
+] as const;
+---
+
+<aside class="sidebar" id="sidebar" aria-label="Site">
+  <div class="sidebar-head">
+    <a class="brand" href={home}>
+      <BrandMark />
+      <span class="brand-name">ds-skills</span>
+      <span class="version">v{site.version}</span>
+    </a>
+    <button class="icon-btn sidebar-close" type="button" data-drawer-close aria-label="Close menu">
+      <Icon name="close" />
+    </button>
+  </div>
+
+  <nav class="nav-group" aria-label="Guide">
+    <span class="nav-label">Get started</span>
+    {
+      guide.map((item) => (
+        <a class="nav-link" href={onHome ? `#${item.id}` : `${home}#${item.id}`} data-spy={onHome ? item.id : undefined}>
+          <Icon name={item.icon} />
+          {item.label}
+        </a>
+      ))
+    }
+  </nav>
+
+  {
+    stages.map((stage) => (
+      <nav class="nav-group" data-stage={stage.id} aria-label={stage.name}>
+        <span class="nav-label">
+          {stage.step && <span class="nav-step">{stage.step}</span>}
+          {stage.name}
+        </span>
+        {skills
+          .filter((s) => s.data.stage === stage.id)
+          .map((s) => (
+            <a
+              class="nav-link mono"
+              href={skillUrl(s.id)}
+              aria-current={current === s.id ? 'page' : undefined}
+              data-stage={s.data.badge === 'optional' ? 'optional' : undefined}
+            >
+              <span class="nav-dot" />/{s.id}
+            </a>
+          ))}
+      </nav>
+    ))
+  }
+
+  <nav class="nav-group" aria-label="About">
+    <span class="nav-label">About</span>
+    <a class="nav-link" href={url('author/')} aria-current={current === 'author' ? 'page' : undefined}>
+      <Icon name="user" />
+      Author
+    </a>
+  </nav>
+
+  <div class="sidebar-foot">
+    <a href={site.repo} rel="noopener">
+      <Icon name="github" />
+      GitHub
+    </a>
+    <ThemeToggle />
+  </div>
+</aside>

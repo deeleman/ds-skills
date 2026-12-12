@@ -1,0 +1,100 @@
+---
+import { getImage } from 'astro:assets';
+import flowchart from '../../../docs/assets/ds_skills_flowchart.png';
+import Sidebar from '../components/Sidebar.astro';
+import BrandMark from '../components/BrandMark.astro';
+import Icon from '../components/Icon.astro';
+import ThemeToggle from '../components/ThemeToggle.astro';
+import { site } from '../data/site';
+import { url } from '../lib/skills';
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** Passed to the sidebar: 'home', 'author' or a skill id. */
+  current: string;
+}
+
+const { title, description = site.description, current } = Astro.props;
+const fullTitle = title ? `${title} · ds-skills` : 'ds-skills · Design system foundations, built by your agent';
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const og = await getImage({ src: flowchart, width: 1200, format: 'png' });
+const ogUrl = new URL(og.src, Astro.site);
+---
+
+<!doctype html>
+<html lang="en" data-theme-choice="system">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href={url('favicon.svg')} />
+    <link rel="sitemap" href={url('sitemap-index.xml')} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="ds-skills" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogUrl} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0e0e12" media="(prefers-color-scheme: dark)" />
+    <script is:inline>
+      (() => {
+        let choice = 'system';
+        try {
+          const stored = localStorage.getItem('theme');
+          if (stored === 'light' || stored === 'dark') choice = stored;
+        } catch {}
+        const root = document.documentElement;
+        root.dataset.themeChoice = choice;
+        if (choice !== 'system') root.dataset.theme = choice;
+      })();
+    </script>
+  </head>
+  <body>
+    <div class="shell">
+      <Sidebar current={current} />
+      <div class="scrim" data-drawer-close></div>
+      <div class="main">
+        <header class="topbar">
+          <a class="brand" href={url()}>
+            <BrandMark />
+            <span class="brand-name">ds-skills</span>
+          </a>
+          <div style="display:flex;gap:8px">
+            <ThemeToggle />
+            <button class="icon-btn" type="button" data-drawer-open aria-controls="sidebar" aria-label="Open menu">
+              <Icon name="menu" />
+            </button>
+          </div>
+        </header>
+        <slot />
+        <footer class="footer">
+          <div class="container footer-inner">
+            <span>
+              <strong>ds-skills</strong> v{site.version} · MIT licence · Made by{" "}
+              <a href={url('author/')}>{site.author.name}</a>
+            </span>
+            <a href={site.repo} rel="noopener"><Icon name="github" /> Source on GitHub</a>
+          </div>
+        </footer>
+      </div>
+    </div>
+    <script>
+      import '../scripts/site';
+    </script>
+  </body>
+</html>
+
+<style>
+  .footer { border-top: 1px solid var(--border); padding: 28px 0 36px; color: var(--text-3); font-size: 14px; }
+  .footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+  .footer strong { color: var(--text-2); font-family: var(--font-mono); }
+  .footer a { color: var(--text-2); display: inline-flex; align-items: center; gap: 6px; }
+  .footer a:hover { color: var(--text); }
+  .footer :global(svg) { width: 16px; height: 16px; }
+</style>

@@ -1,0 +1,55 @@
+name: Web
+
+# Builds the marketing site in web/ on every change that can affect it,
+# and deploys it to GitHub Pages from main.
+on:
+  pull_request:
+    paths:
+      - web/**
+      - docs/assets/**
+      - plugins/ds-skills/.claude-plugin/plugin.json
+      - .github/workflows/web.yml
+  push:
+    branches:
+      - main
+    paths:
+      - web/**
+      - docs/assets/**
+      - plugins/ds-skills/.claude-plugin/plugin.json
+      - .github/workflows/web.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: web-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build (type-check included) and upload the site
+        uses: withastro/action@v6
+        with:
+          path: ./web
+          node-version: 22
+
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
