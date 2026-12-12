@@ -2,12 +2,18 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { buildCatalogue } from "../scripts/build-catalogue.mjs";
-import { loadTokenSet } from "../scripts/tokens.mjs";
+import { buildCatalogue, chromeColor } from "../scripts/build-catalogue.mjs";
+import { deltaEOK, parseColor, rgbToOklch } from "../scripts/color.mjs";
+import { loadTokenSet, resolveReference } from "../scripts/tokens.mjs";
 
 const fixture = (path) => fileURLToPath(new URL(`fixtures/${path}`, import.meta.url));
 const set = await loadTokenSet(fixture("tokens/index.ts"), fixture("brands/fernwood/index.ts"));
 const html = buildCatalogue(set);
+// The generated design system, whose names follow the token contract.
+const app = await loadTokenSet(
+  fileURLToPath(new URL("../../fixtures/design-system/src/tokens/index.ts", import.meta.url)),
+  fileURLToPath(new URL("../../fixtures/design-system/src/brands/fernwood/index.ts", import.meta.url)),
+);
 
 describe("buildCatalogue", () => {
   it("is one self-contained page that styles itself with the set's variables", () => {
@@ -82,9 +88,42 @@ describe("buildCatalogue", () => {
 
   it("embeds the logo and loads fonts only when given", () => {
     const branded = buildCatalogue(set, { logos: { logo: "data:image/svg+xml;base64,PHN2Zy8+" }, fonts: "https://fonts.googleapis.com/css2?family=Inter" });
-    assert.match(branded, /<header class="top"><img src="data:image\/svg\+xml;base64,PHN2Zy8\+" alt="fernwood logo"/);
+    assert.match(branded, /<div class="masthead"><h1><img src="data:image\/svg\+xml;base64,PHN2Zy8\+" alt="fernwood logo"[^>]*><\/h1><p class="tagline">Design Tokens Catalogue<\/p>/);
     assert.match(branded, /<link rel="stylesheet" href="https:\/\/fonts.googleapis.com\/css2\?family=Inter">/);
     assert.doesNotMatch(html, /<img /);
+  });
+
+  it("puts the brand and tagline atop the sidebar, and only the controls in the header", () => {
+    assert.match(html, /<aside class="sidebar">\n<div class="masthead"><h1>Fernwood<\/h1><p class="tagline">Design Tokens Catalogue<\/p><\/div>\n<nav class="toc"/);
+    assert.match(html, /<header class="top"><div class="modes"[^]*?<\/div><button type="button" class="edit-toggle"[^]*?<\/span><\/header>/);
+  });
+
+  describe("chrome colour", () => {
+    const flat = (bg) => {
+      const copy = structuredClone(app);
+      copy.semantic.bg.neutral.subtle = copy.semantic.bg.neutral.default;
+      copy.semantic.bg.brand.weak = bg ?? copy.semantic.bg.neutral.default;
+      return copy;
+    };
+
+    it("takes the app's secondary surface when it stands out from the page", () => {
+      assert.equal(chromeColor(app, "light"), "#E9DDD6");
+      assert.match(buildCatalogue(app), /:root \{ --catalogue-chrome: #E9DDD6; \}\n:root\[data-theme="dark"\] \{ --catalogue-chrome: #35322D; \}/);
+    });
+
+    it("falls back to a brand-hued tint when the app's surfaces blend into the page", () => {
+      for (const mode of ["light", "dark"]) {
+        const page = resolveReference(app, app.semantic.bg.neutral.default, mode).value;
+        const tint = chromeColor(flat(), mode);
+        assert.ok(deltaEOK(tint, page) >= 0.04, mode);
+        assert.ok(Math.abs(rgbToOklch(parseColor(tint)).h - rgbToOklch(parseColor(resolveReference(app, app.semantic.bg.brand.strong, mode).value)).h) < 10, mode);
+      }
+    });
+
+    it("keeps the page colour when nothing qualifies", () => {
+      assert.equal(chromeColor(set, "light"), null);
+      assert.match(html, /--catalogue-chrome: var\(--bg-neutral-default\);/);
+    });
   });
 
   describe("App shell", () => {

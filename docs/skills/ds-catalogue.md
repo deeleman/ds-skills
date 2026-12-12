@@ -24,6 +24,8 @@ After `/ds-generate`, and again whenever tokens change. The page is built by a s
 
 The page switches between system, light and dark using your own tokens, exactly as your product will. Click any token name to copy it.
 
+A sidebar on the left holds your logo (or brand name) with the "Design Tokens Catalogue" tagline, and the list of sections. The header above the content holds only the mode switch and the Edit Mode toggle. It keeps your raised surface colour, as your tokens set it. The sidebar takes your secondary surface colour. When that colour blends into the page, as it can in an app whose surfaces are all one colour, it takes your weak brand fill, or else a soft tint of your brand hue, so the sidebar always stands out and your text stays readable on it.
+
 ## Edit Mode
 
 Ask for it and the skill also serves the catalogue from a small local server (Node only, on `127.0.0.1`), which adds an **Edit tokens** toggle to the header. With it on, every token on the page becomes editable:
