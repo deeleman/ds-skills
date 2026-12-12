@@ -30,7 +30,7 @@ It shows the path and a summary before it writes anything.
 
 ## What you get
 
-`<design system>/src/components/<web|native>/<category>/<Name>/<Name>.spec.md`, beside the `/ds-components` primitives:
+`<design system>/src/components/<web|native>/<category>/<Name>/<Name>.spec.md`, beside the `/ds-components` primitives (`Flex`, `Row` and `Column` share the `layout/` folder, but are never specced):
 
 - **A frontmatter table:** version `0.1.0`, status `Draft`, date, Target Platform, category and Code Language. Author and reviewers are left as `<TBD>` for you.
 - **Nine sections:**

@@ -20,4 +20,4 @@ The fixed list of Component Categories. A Component Spec belongs to exactly one,
 - **Feedback or Overlays:** a Toast and a Tooltip both float. A Toast reports a result (Feedback); a Tooltip explains its anchor (Overlays).
 - **Content Display or Layout:** Layout has no content or styling of its own beyond spacing. A Card has a surface and a radius, so it is Content Display.
 - **Feedback or Data Visualization:** a ProgressBar shows a task's progress (Feedback); a Meter shows a quantity in a known range (Data Visualization).
-- **Layout or the primitives:** `Box`, `Flex`, `Row` and `Column` come from `/ds-components` and are not specced here. A Layout component composes them for a recurring arrangement.
+- **Layout or the primitives:** `Box`, `Text`, `Flex`, `Row` and `Column` come from `/ds-components` and are not specced here. `Flex`, `Row` and `Column` live in the `layout/` folder all the same, and `Box` and `Text` in `foundations/`. A Layout component composes them for a recurring arrangement.

@@ -98,6 +98,10 @@ _Avoid_: Token editor, admin mode, live mode
 
 ## Components
 
+**Primitive Component**:
+One of the five token-driven components `/ds-components` installs: `Box` and `Text` in the `foundations/` folder, and `Flex`, `Row` and `Column` in the `layout/` folder, under each Target Platform. The `foundations/` folder holds only these two base primitives, not the whole of the Foundations. Primitive Components have no Component Spec.
+_Avoid_: Base component, atom
+
 **Component Spec**:
 A Markdown contract for one component (its purpose, anatomy, API, accessibility, design tokens and changelog), written by `/ds-component-spec` for an agent to build from and a person to review. It holds no implementation.
 _Avoid_: Component doc, RFC, design doc

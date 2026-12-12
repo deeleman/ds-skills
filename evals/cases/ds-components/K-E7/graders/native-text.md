@@ -1,5 +1,5 @@
 ---
 type: 'file_exists'
-path: 'packages/design-system/src/components/native/Text.jsx'
+path: 'packages/design-system/src/components/native/foundations/Text/Text.jsx'
 exists: true
 ---

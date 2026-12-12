@@ -12,7 +12,7 @@ A spec lives at `<DESIGN_SYSTEM_FOLDER>/src/components/<web|native>/<category>/<
 - **Then by a fixed Component Category:** `actions`, `forms`, `navigation`, `feedback`, `overlays`, `content-display`, `media`, `layout` or `data-visualization`. The list ships with the skill and is not a context key, so every project files components the same way and no category grows by accident. A component that fits none goes in the closest category.
 - **One folder per component.** The spec waits there for the code that implements it.
 
-Category folders sit beside the primitives' flat files (`Box.tsx`, `index.ts`). `/ds-components` touches only the files it generated, and `/ds-component-spec` touches only `.spec.md` files, so the two never write the same path.
+Category folders sit beside the primitives' flat files (`Box.tsx`, `index.ts`). (Superseded by ADR 0013: the primitives now live in `foundations/` and `layout/`, one folder each, and are never specced.) `/ds-components` touches only the files it generated, and `/ds-component-spec` touches only `.spec.md` files, so the two never write the same path.
 
 Specs cite only tokens that `list-tokens.mjs` finds in the project's token set. A need no token meets is recorded as a New Token Candidate rather than given a made-up name. Roles come from the WAI-ARIA Authoring Practices as listed in the skill's references, mapped to React Native's `role` values where those exist.
 

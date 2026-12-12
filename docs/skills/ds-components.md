@@ -8,6 +8,23 @@ After `/ds-generate`. Run it again to refresh the components: it replaces only t
 
 ## What you get
 
+Each platform gets its own folder, with one folder per component:
+
+```
+src/components/
+  shared/keys.ts
+  web/                      (and native/, with the same layout)
+    foundations/Box/Box.tsx
+    foundations/Text/Text.tsx
+    layout/Flex/Flex.tsx
+    layout/Row/Row.tsx
+    layout/Column/Column.tsx
+    style.ts
+    index.ts
+```
+
+`layout/` is the same folder `/ds-component-spec` uses for the Layout category, so your own layout components end up next to `Flex`, `Row` and `Column`. You import everything from the package's `./components` entry, so these paths never reach your imports.
+
 ```tsx
 <Column as="main" padding="lg" gap="md" bg="neutralDefault">
   <Row align="center" justify="between">

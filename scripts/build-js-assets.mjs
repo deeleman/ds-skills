@@ -38,10 +38,12 @@ const PLACEHOLDERS = {
   ],
   components: [
     ['"../../tokens/index.js"', '"{{TOKENS_IMPORT}}"'],
+    // Components two folders down (foundations/Box/) reach the theme from the platform folder.
+    ['"../../../../theme/', '"../../{{THEME_DIR}}/'],
     ['"../../theme/', '"{{THEME_DIR}}/'],
   ],
 };
-const LEFTOVER = /tokens\/index\.|brands\/fernwood|"\.\.\/\.\.\/theme/;
+const LEFTOVER = /tokens\/index\.|brands\/fernwood|"(?:\.\.\/)+theme/;
 
 function compile(out) {
   const scratch = mkdtempSync(join(tmpdir(), "ds-js-assets-"));

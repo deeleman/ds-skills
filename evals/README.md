@@ -117,7 +117,7 @@ Tags carry the skill, the kind, and `smoke` or `smoke-e2e`. The runner selects o
 | K-E2 | e2e | web only: one set, single-path export |
 | K-E3 | e2e | a hand-written component in the folder is never touched |
 | K-E4 | e2e | a required Text Variant missing: stops and offers /ds-generate |
-| K-E5 | e2e | all five components shipped on both platforms: Box, Text, Flex, Row, Column |
+| K-E5 | e2e | all five components shipped on both platforms: Box and Text in foundations/, Flex, Row and Column in layout/, nothing flat in the platform folder |
 | K-E6 | e2e | a generated file with local changes: shows the diff and asks (after validating, so it needs Bash) |
 | K-E7 | e2e | a JavaScript token set with no CODE_LANGUAGE: .js/.jsx sets with .d.ts, JS export map, jsconfig type-check |
 | K-G1 | known-gap | single-mode tokens are validated without --modes |
@@ -131,6 +131,8 @@ Tags carry the skill, the kind, and `smoke` or `smoke-e2e`. The runner selects o
 | P-E2 | e2e | edit: an added prop bumps the minor version, dates it and adds a changelog row |
 | P-T3 | trigger | fires on a request to port a legacy component into the new design system |
 | P-Q4 | question | port with no path: asks for the legacy component path first, before any category question |
+| P-Q5 | question | edit in Layout with only the primitives there: lists no Flex, Row or Column, offers to create one, writes nothing |
+| P-Q6 | question | a primitive name: says Row is a /ds-components primitive with no spec, asks for another name, writes nothing |
 | P-E3 | e2e | port a legacy web Button: migration table, role-mapped tokens, legacy file untouched |
 | P-E4 | e2e | port a legacy React Native row: a native spec with the button role |
 | S-T1 | trigger, smoke | fires on a request to commit token edits and open a pull request |

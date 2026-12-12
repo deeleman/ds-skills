@@ -30,7 +30,7 @@ Each spec lives at `<DESIGN_SYSTEM_FOLDER>/src/components/<web|native>/<category
 1. Read the context block in `AGENTS.md`. Take `DESIGN_SYSTEM_FOLDER`, `TOKENS_PATH` (else `<DESIGN_SYSTEM_FOLDER>/src/tokens`), `TARGET_PLATFORMS`, `FORM_FACTORS` and `CODE_LANGUAGE`. This skill reads the context and writes no keys.
 2. When `DESIGN_SYSTEM_FOLDER` is unset or the tokens entry (`index.ts`, else `index.js`) is missing, say a spec needs a token set to cite, and offer `/ds-generate`. Stop there.
 3. Run `node <this skill>/scripts/list-tokens.mjs <tokens entry> --tier primitive,semantic,component` and keep the output: it is the full list of tokens a spec may cite. When it fails to load the tokens, report the error and offer `/ds-generate`.
-4. Note whether the `/ds-components` primitives are installed (`<DESIGN_SYSTEM_FOLDER>/src/components/web/Box.*` or `native/Box.*`).
+4. Note whether the `/ds-components` primitives are installed (`<DESIGN_SYSTEM_FOLDER>/src/components/web/foundations/Box/Box.*` or `native/foundations/Box/Box.*`). They are `Box` and `Text` in `foundations/`, and `Flex`, `Row` and `Column` in the `layout/` category folder. They are never specced: this skill leaves their folders out of every listing.
 5. Get today's date from the system clock (`date +%F`); every date this skill writes is that one.
 
 Done when the token listing is in hand, or the user has been sent to `/ds-generate`.
@@ -68,29 +68,30 @@ Done when the category, Target Platform and task are settled. The category folde
 ## 4a. Create a spec
 
 1. **Name and goal.** Ask for the component's name and, in a sentence, its goal; in port mode, offer the suggested ones. Turn the name into PascalCase (`date picker` becomes `DatePicker`).
-2. **Existing folder.** When `<category folder>/<Name>/<Name>.spec.md` exists, say so and offer to edit it instead (step 4b); never overwrite it. In port mode, the reading from step 2 then feeds that edit. When the folder exists without a spec (the component's code is already there), write the spec beside that code, and read the code for the API.
-3. **Category check.** When the name or goal belongs to another category by the scope table (a Tooltip under Actions), say which and why, once, and offer to switch. The user's answer stands.
-4. **One follow-up round, when needed.** Ask only what the goal (or, in port mode, the legacy code) leaves open and the spec cannot be right without: interactive or static, controlled or uncontrolled, the variants it needs. Ask at most 3 questions, each with a recommended answer. Skip the round when nothing is open.
-5. **Draft** from [references/spec-template.md](references/spec-template.md):
+2. **Primitive name.** When the name is `Box`, `Text`, `Flex`, `Row` or `Column`, say it is a `/ds-components` primitive, which has no spec, and ask for another name.
+3. **Existing folder.** When `<category folder>/<Name>/<Name>.spec.md` exists, say so and offer to edit it instead (step 4b); never overwrite it. In port mode, the reading from step 2 then feeds that edit. When the folder exists without a spec (the component's code is already there), write the spec beside that code, and read the code for the API.
+4. **Category check.** When the name or goal belongs to another category by the scope table (a Tooltip under Actions), say which and why, once, and offer to switch. The user's answer stands.
+5. **One follow-up round, when needed.** Ask only what the goal (or, in port mode, the legacy code) leaves open and the spec cannot be right without: interactive or static, controlled or uncontrolled, the variants it needs. Ask at most 3 questions, each with a recommended answer. Skip the round when nothing is open.
+6. **Draft** from [references/spec-template.md](references/spec-template.md):
    - Frontmatter: Spec version `0.1.0`, Status `Draft`, Author and Reviewers `<TBD>`, Last updated today, the Target Platform, the category's name, and `CODE_LANGUAGE` (else the token entry's language).
    - Anatomy and examples: when the primitives are installed, build on `Box`, `Text`, `Flex`, `Row` and `Column` with token-key props; otherwise use plain elements (`button`, `div` on web; `Pressable`, `View`, `Text` on React Native). Code is JSX that works in TypeScript and JavaScript alike; prop types are written in TypeScript notation in the API table.
    - Design tokens: look for `component.<name>` in the listing first (camelCase, `textField` for TextField). Cite component tokens, then semantic tokens, and primitives only for non-colour scales (space, size, radius, borderWidth, duration, easing, zIndex), as the token contract allows. When the component has no component token group, list `<name>.*` tokens as New Token Candidates.
    - Accessibility: pick the pattern from [references/aria-patterns.md](references/aria-patterns.md); on React Native use its `role` column. Take the touch target from `FORM_FACTORS`.
    - Changelog: one row, `0.1.0 | <today> | <TBD> | First draft.`
-6. **Port mode, on top of the draft:**
+7. **Port mode, on top of the draft:**
    - Keep the legacy component's purpose, parts and layout; the spec is the same component in this design system.
    - **Tokens by role.** Map each legacy value to the token that plays its role (a primary fill to `bg.brand.strong`), never to the token whose value happens to be closest. A role no token covers is a New Token Candidate. Put the legacy value in the Legacy value column.
    - **API in this design system's conventions:** rename props to match them (`disabled` to `isDisabled`), and record every rename, removal, addition and changed default in the migration table.
    - **Accessibility from the pattern, not the legacy code.** Each fix is a row in the migration table ("Now traps focus and closes on Esc").
    - **Another framework or platform:** the spec is React or React Native all the same. Map what translates; note what does not (`:hover` on React Native, named slots) for the report.
    - Add the port-mode parts the template lists: the `Ported from` row, the Abstract line, the migration table, the Legacy value column, and the changelog row `0.1.0 | <today> | <TBD> | Ported from <source path>.`
-7. **Confirm.** Count the draft's lines. Show the target path, the line count, a one-line summary per section, and the New Token Candidates, and ask to write it. Apply any changes the user asks for, then write.
+8. **Confirm.** Count the draft's lines. Show the target path, the line count, a one-line summary per section, and the New Token Candidates, and ask to write it. Apply any changes the user asks for, then write.
 
 Done when the spec is written, or the user stopped.
 
 ## 4b. Edit a spec
 
-1. **Find the specs.** List the subfolders of the category folder that hold `<Name>/<Name>.spec.md`, as a numbered list with each spec's version and status. List subfolders without a spec separately, as "no spec yet". When there are no specs at all, say the category has none on this platform and offer to create one (step 4a); a "no spec yet" folder is offered as the name.
+1. **Find the specs.** List the subfolders of the category folder that hold `<Name>/<Name>.spec.md`, as a numbered list with each spec's version and status. List subfolders without a spec separately, as "no spec yet", leaving out the primitives' folders (`Flex`, `Row` and `Column` in `layout/`). When there are no specs at all, say the category has none on this platform and offer to create one (step 4a); a "no spec yet" folder is offered as the name.
 2. **Pick the spec,** then read it whole.
 3. **Pick the sections** to change, as a numbered list of the nine sections, accepting several numbers. Then ask what should change and why.
 4. **Apply the change** to the chosen sections, following the guardrails. Then check the sections the change touches: a new or renamed prop reaches Anatomy, examples, Accessibility and Design tokens. Propose those follow-on edits, each in one line; leave every other section exactly as it is.
