@@ -24,7 +24,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, extname, join } from "node:path";
 import { isMain } from "./cli.mjs";
-import { contrastRatio, parseColor, toHex } from "./color.mjs";
+import { contrastRatio, deltaEOK, oklchToRgb, parseColor, rgbToOklch, toHex } from "./color.mjs";
 import { cssVariableName, emitCss } from "./emit-css.mjs";
 import { logoVersion, NOT_PRESENT, parseIdentity, pixels } from "./identity.mjs";
 import { escapeHtml as esc, markedSection, renderMarkdown } from "./markdown.mjs";
@@ -441,6 +441,51 @@ function documentSection(id, title, markdown) {
   return section(id, title, `<div class="prose">${renderMarkdown(body, { headingOffset: 1 })}</div>`);
 }
 
+// --- Chrome -------------------------------------------------------------------
+
+// Below this OKLab distance from the page, the sidebar blends into
+// it, as it does for an app whose surfaces are all one colour.
+const CHROME_DISTINCT = 0.04;
+
+function semanticColor(set, path, mode) {
+  const reference = path.split(".").reduce((node, key) => node?.[key], set.semantic);
+  return typeof reference === "string" || typeof reference?.ref === "string" ? resolvedColor(set, reference, mode) : null;
+}
+
+/**
+ * The sidebar colour for a mode: the app's secondary surface when
+ * it stands out from the page, else its weak brand fill, else a tint of the
+ * brand hue made for the catalogue. Primary and secondary text must stay
+ * readable on it. Null when nothing qualifies: the chrome keeps the page colour.
+ */
+export function chromeColor(set, mode) {
+  const page = semanticColor(set, "bg.neutral.default", mode);
+  if (!page) return null;
+  const inks = ["text.primary", "text.secondary"].map((path) => semanticColor(set, path, mode)).filter(Boolean);
+  const fits = (hex) => hex && parseColor(hex).a === 1 && deltaEOK(hex, page) >= CHROME_DISTINCT && inks.every((ink) => contrastRatio(ink, hex) >= 4.5);
+  const found = ["bg.neutral.subtle", "bg.brand.weak"].map((path) => semanticColor(set, path, mode)).find(fits);
+  if (found) return found;
+  const brand = semanticColor(set, "bg.brand.strong", mode);
+  if (!brand) return null;
+  const { c, h } = rgbToOklch(parseColor(brand));
+  const { l } = rgbToOklch(parseColor(page));
+  const direction = l > 0.5 ? -1 : 1;
+  for (const step of [0.04, 0.06, 0.08, 0.1]) {
+    const tint = toHex(oklchToRgb({ l: l + direction * step, c: Math.min(c, 0.03), h }));
+    if (fits(tint)) return tint;
+  }
+  return null;
+}
+
+// --catalogue-chrome per mode, in the same selectors emitCss uses.
+function chromeCss(set, modes) {
+  const rule = (mode) => `--catalogue-chrome: ${chromeColor(set, mode) ?? "var(--bg-neutral-default)"};`;
+  if (modes.length === 1) return `:root { ${rule(modes[0])} }`;
+  return `:root { ${rule(modes[0])} }
+:root[data-theme="dark"] { ${rule("dark")} }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { ${rule("dark")} } }`;
+}
+
 // --- Page ---------------------------------------------------------------------
 
 const STYLES = `
@@ -449,17 +494,20 @@ html{color-scheme:light dark}
 body{margin:0;font-family:var(--text-variant-body-md-font-family,system-ui,sans-serif);font-size:15px;line-height:1.5;background:var(--bg-neutral-default,#fff);color:var(--text-primary,#1b1b1f)}
 a{color:var(--interaction-link-default,inherit)}
 code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.85em}
-header.top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:16px;padding:12px 24px;background:var(--bg-raised-default,var(--bg-neutral-default,#fff));border-bottom:1px solid var(--border-neutral-default,#ddd)}
-header.top img{height:32px;width:auto}
-header.top h1{font-size:18px;margin:0;flex:1}
+.layout{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}
+.sidebar{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;background:var(--catalogue-chrome,var(--bg-neutral-default,#fff));border-right:1px solid var(--border-neutral-default,#ddd)}
+.masthead{padding:20px 24px 16px;border-bottom:1px solid var(--border-neutral-default,#ddd)}
+.masthead h1{font-size:20px;line-height:1.2;margin:0}
+.masthead img{display:block;max-width:100%;width:auto}
+.tagline{margin:6px 0 0;font-size:13px;color:var(--text-secondary,#555)}
+nav.toc{flex:1;overflow:auto;padding:16px;font-size:14px}
+nav.toc a{display:block;padding:4px 8px;border-radius:6px;text-decoration:none;color:var(--text-secondary,#555)}
+nav.toc a:hover{background:color-mix(in srgb,currentColor 10%,transparent)}
+header.top{position:sticky;top:0;z-index:10;display:flex;justify-content:flex-end;align-items:center;gap:16px;min-height:57px;padding:12px 32px;background:var(--bg-raised-default,var(--bg-neutral-default,#fff));border-bottom:1px solid var(--border-neutral-default,#ddd)}
 .modes{display:flex;gap:4px;border:1px solid var(--border-neutral-default,#ccc);border-radius:999px;padding:2px}
 .modes button{border:0;background:transparent;color:inherit;font:inherit;font-size:13px;padding:4px 12px;border-radius:999px;cursor:pointer}
 .modes button[aria-pressed=true]{background:var(--bg-neutral-strong,#e5e5e5)}
-.layout{display:grid;grid-template-columns:200px 1fr;max-width:1280px;margin:0 auto}
-nav.toc{position:sticky;top:57px;align-self:start;max-height:calc(100vh - 57px);overflow:auto;padding:24px 16px;font-size:14px}
-nav.toc a{display:block;padding:4px 8px;border-radius:6px;text-decoration:none;color:var(--text-secondary,#555)}
-nav.toc a:hover{background:var(--bg-neutral-subtle,#f3f3f3)}
-main{padding:0 32px 96px;min-width:0}
+main{padding:0 32px 96px;max-width:1200px}
 section{padding:64px 0 0}
 section h2{font-size:24px;margin:0 0 8px}
 section h3{font-size:16px;margin:24px 0 8px}
@@ -544,7 +592,7 @@ dialog.editor::backdrop{background:#0006}
 .editor menu{display:flex;justify-content:flex-end;gap:8px;margin:0;padding:0}
 .editor menu button{font:inherit;padding:6px 14px;border-radius:6px;border:1px solid GrayText;background:Canvas;color:CanvasText;cursor:pointer}
 .editor menu button.primary{background:CanvasText;color:Canvas;border-color:CanvasText}
-@media (max-width:800px){.layout{grid-template-columns:1fr}nav.toc{display:none}main{padding:0 16px 16px}header.top{padding:12px 16px}.motion{grid-template-columns:1fr}}
+@media (max-width:800px){.layout{grid-template-columns:1fr}.sidebar{position:static;height:auto;border-right:0}nav.toc{display:none}main{padding:0 16px 16px}header.top{padding:12px 16px}.motion{grid-template-columns:1fr}}
 `;
 
 const SCRIPT = `
@@ -709,7 +757,8 @@ const EDITOR_SCRIPT = `
 export function buildCatalogue(set, { modes = MODES, title, logos = {}, identity, decisions, fonts, build } = {}) {
   const result = validate(set, { modes });
   const name = set.brand?.name ?? "Design system";
-  const pageTitle = title ?? `${name.replace(/(^|-)(\w)/g, (_, dash, letter) => (dash ? " " : "") + letter.toUpperCase())} Design Tokens`;
+  const brandName = name.replace(/(^|-)(\w)/g, (_, dash, letter) => (dash ? " " : "") + letter.toUpperCase());
+  const pageTitle = title ?? `${brandName} Design Tokens`;
   const voice = identity ? markedSection(identity, "ds-skills:voice-and-tone") : null;
   const identityInfo = identity ? parseIdentity(identity) : null;
   const rules = logoRules(identityInfo);
@@ -758,17 +807,23 @@ ${build ? `<meta name="ds-skills:options" content="${esc(JSON.stringify(build))}
 ${fonts ? `<link rel="stylesheet" href="${esc(fonts)}">` : ""}
 <style>
 ${emitCss(set, { modes, source: "the token set" })}
+${chromeCss(set, modes)}
 ${STYLES}
 </style>
 </head>
 <body>
-<header class="top">${headerLogo}<h1>${esc(pageTitle)}</h1>${modeButtons}${EDIT_CONTROLS}</header>
 <div class="layout">
+<aside class="sidebar">
+<div class="masthead"><h1>${headerLogo || esc(title ?? brandName)}</h1><p class="tagline">Design Tokens Catalogue</p></div>
 <nav class="toc" aria-label="Sections">${toc}</nav>
+</aside>
+<div class="page">
+<header class="top">${modeButtons}${EDIT_CONTROLS}</header>
 <main>
 ${body}
 <footer>${footerLogo}<small>Generated by ds-skills /ds-catalogue. Run it again after changing tokens.</small></footer>
 </main>
+</div>
 </div>
 <script>${SCRIPT}</script>
 <script>${EDITOR_SCRIPT}</script>
