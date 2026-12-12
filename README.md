@@ -7,7 +7,7 @@ The kit covers both starting points:
 - **Existing codebase.** Audit the values already in use, read the brand, then formalise everything into tokens.
 - **Greenfield.** Read the brand (or describe it), answer a short design interview, then generate tokens from scratch.
 
-![Flowchart: an existing codebase runs /ds-audit then /ds-branding; greenfield runs /ds-branding then /ds-research. Both lead to /ds-generate, which feeds /ds-catalogue and /ds-components. /ds-voice optionally follows /ds-branding. Edits made in the catalogue's Edit Mode are committed by /ds-sync.](docs/assets/ds_skills_flowchart.png)
+![Flowchart: an existing codebase runs /ds-audit then /ds-branding; greenfield runs /ds-branding then /ds-research. Both lead to /ds-generate, which feeds /ds-catalogue and /ds-components. /ds-voice optionally follows /ds-branding. /ds-generate also feeds /ds-component-spec, one spec per component. /ds-foundations runs everything up to the catalogue and components. Edits made in the catalogue's Edit Mode are committed by /ds-sync.](docs/assets/ds_skills_flowchart.png)
 
 `/ds-foundations` runs the whole sequence with a checkpoint between steps. Every step also works on its own.
 
