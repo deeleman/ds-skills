@@ -1,6 +1,6 @@
 {
   "name": "ds-skills",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Agent skills that turn an existing codebase or a blank slate into an opinionated set of design tokens, a visual catalogue, React primitives and component specs.",
   "author": {
     "name": "Pablo Deeleman",
