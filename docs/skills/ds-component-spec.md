@@ -16,6 +16,18 @@ After `/ds-generate`, whenever you plan a new component (a Button, a Dialog, Tab
 
 It shows the path and a summary before it writes anything.
 
+## Porting a legacy component
+
+`/ds-component-spec port <path>` (or "port our old Button into the design system") turns a component from a legacy design system into a spec for this one. The legacy code can be in this codebase or another one on your machine, and is only read.
+
+1. It asks for the path first, a file or a folder, and reads the component, its style files, and any stories, tests or docs beside it.
+2. It suggests the name, goal, category and Target Platform from the code, and asks the usual questions with those as the recommended answers.
+3. The spec keeps the component's purpose and layout, but:
+   - **tokens are chosen by role:** the legacy primary fill becomes your primary fill token, whatever its old value. A role you have no token for becomes a New Token Candidate;
+   - **props follow your conventions**, and a migration table lists every rename, removal and behaviour change, so callers can be moved over;
+   - **accessibility follows the WAI-ARIA pattern**, fixing what the legacy component missed;
+   - a `Ported from` row and a Legacy value column record where it came from.
+
 ## What you get
 
 `<design system>/src/components/<web|native>/<category>/<Name>/<Name>.spec.md`, beside the `/ds-components` primitives:

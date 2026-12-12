@@ -106,6 +106,10 @@ _Avoid_: Component doc, RFC, design doc
 One of nine fixed groups a component belongs to, which also names its folder: Actions, Forms, Navigation, Feedback, Overlays, Content Display, Media, Layout, Data Visualization. Projects cannot add their own.
 _Avoid_: Component type, family, group
 
+**Port**:
+Turning a legacy component, from another design system in this or another codebase, into a Component Spec under this design system's tokens and conventions, with a migration table for its callers. `/ds-component-spec port` does it; the legacy code is only read.
+_Avoid_: Migrate (when meaning the spec), copy, import
+
 **New Token Candidate**:
 A design need a Component Spec has that no existing token meets, recorded in the spec with the nearest existing token instead of a made-up token name.
 _Avoid_: Missing token, proposed token (when it is not yet in a spec)

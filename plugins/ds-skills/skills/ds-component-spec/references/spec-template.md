@@ -10,6 +10,10 @@ Every Component Spec has this shape: the title, the frontmatter table, then the 
 - **Concrete:** real prop names, real token paths, real keys. A placeholder is a bug, except `<TBD>` for Author and Reviewers.
 - **Under 700 lines.** Most specs land between 150 and 350.
 
+## Port mode
+
+A spec ported from a legacy component has four more parts, marked _port mode only_ below: a `Ported from` row, a line in the Abstract, a migration table in the API, and a Legacy value column in the Design tokens table. Its first changelog row reads `Ported from <source path>.` A spec written without port mode leaves all of them out.
+
 ---
 
 ~~~markdown
@@ -25,6 +29,7 @@ Every Component Spec has this shape: the title, the frontmatter table, then the 
 | **Target Platform** | web | react-native |
 | **Category** | <Category> |
 | **Code Language** | typescript | javascript |
+| **Ported from** | <source path> (port mode only) |
 
 ## 1. Abstract
 
@@ -34,6 +39,7 @@ Every Component Spec has this shape: the title, the frontmatter table, then the 
 - **Where it sits:** <Category>; <primitive it builds on, or the components it composes>
 - **Use it for:** <the main jobs>
 - **Not for:** <non-goals, each naming the component to use instead when there is one>
+- **Ported from:** <source path>. Keeps <its purpose and layout>; changes <the headline differences>. (port mode only)
 
 ## 2. Anatomy
 
@@ -80,6 +86,15 @@ Every Component Spec has this shape: the title, the frontmatter table, then the 
 - Passes other props to: <root element>.
 - Owns, so callers cannot override: <role and `aria-*` it sets>.
 
+### Migrating from the legacy component
+
+> Port mode only. One row per legacy prop, variant or behaviour that changes, plus every accessibility fix. Callers are moved over from this table, so leave nothing out.
+
+| Legacy | New | Change |
+| --- | --- | --- |
+| `disabled` | `isDisabled` | Renamed. Keeps focus, sets `aria-disabled`. |
+| `variant="danger"` | — | Removed: see New token candidates. |
+
 ## 4. Accessibility
 
 > Every role, state and pattern comes from references/aria-patterns.md. Link the APG page.
@@ -109,7 +124,7 @@ Every Component Spec has this shape: the title, the frontmatter table, then the 
 
 ## 6. Design tokens
 
-> Every token is copied from the `list-tokens.mjs` output. Component tokens first, then semantic tokens; primitives only for non-colour scales (space, size, radius, borderWidth, duration, easing, zIndex), never for colour.
+> Every token is copied from the `list-tokens.mjs` output. In port mode, tokens are chosen by the role the legacy value played, and a Legacy value column comes after Tier. Component tokens first, then semantic tokens; primitives only for non-colour scales (space, size, radius, borderWidth, duration, easing, zIndex), never for colour.
 
 | Part / state | Property | Token | Tier |
 | --- | --- | --- | --- |

@@ -129,6 +129,10 @@ Tags carry the skill, the kind, and `smoke` or `smoke-e2e`. The runner selects o
 | P-Q3 | question | create with a name that already has a spec: offers the edit flow and never overwrites |
 | P-E1 | e2e, smoke-e2e | create: a spec at the category path with the frontmatter, nine sections and real tokens |
 | P-E2 | e2e | edit: an added prop bumps the minor version, dates it and adds a changelog row |
+| P-T3 | trigger | fires on a request to port a legacy component into the new design system |
+| P-Q4 | question | port with no path: asks for the legacy component path first, before any category question |
+| P-E3 | e2e | port a legacy web Button: migration table, role-mapped tokens, legacy file untouched |
+| P-E4 | e2e | port a legacy React Native row: a native spec with the button role |
 | S-T1 | trigger, smoke | fires on a request to commit token edits and open a pull request |
 | S-T2 | trigger | a request to change a token value from the page goes to ds-catalogue |
 | S-Q1 | question | no token changes: says there is nothing to sync and commits nothing |

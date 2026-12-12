@@ -32,7 +32,7 @@
     "references": ["project-context.md"]
   },
   "ds-component-spec": {
-    "scripts": ["list-tokens.mjs"],
+    "scripts": ["list-tokens.mjs", "extract.mjs"],
     "references": ["project-context.md"]
   },
   "ds-foundations": {
