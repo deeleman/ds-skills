@@ -1,5 +1,17 @@
 # ds-skills
 
+## 0.9.0
+
+### Minor Changes
+
+- [#32](https://github.com/deeleman/ds-skills/pull/32) [`41547f8`](https://github.com/deeleman/ds-skills/commit/41547f8e887bfec2f737769f28037ec4ebc46450) Thanks [@deeleman](https://github.com/deeleman)! - feat: catalogue sidebar with the brand masthead, and chrome that stands out from the page
+  
+  The catalogue's sidebar now runs the full height of the page on the left, with the logo (or brand name) and a "Design Tokens Catalogue" tagline at its top. The header holds only the mode switch and the Edit Mode toggle, leaving more room for the tokens. The header keeps its raised surface colour from the tokens. The sidebar takes the app's secondary surface colour; when that blends into the page, it takes the weak brand fill, or else a soft tint of the brand hue, always keeping text readable.
+
+### Patch Changes
+
+- [#32](https://github.com/deeleman/ds-skills/pull/32) [`e28cda4`](https://github.com/deeleman/ds-skills/commit/e28cda4101b7f14bb95800d93a9b1e9a979c4c86) Thanks [@deeleman](https://github.com/deeleman)! - fix: catalogue section titles no longer hide under the sticky header when you jump to them from the table of contents
+
 ## 0.8.0
 
 ### Minor Changes
