@@ -1,5 +1,13 @@
 # ds-skills
 
+## 0.10.0
+
+### Minor Changes
+
+- [#36](https://github.com/deeleman/ds-skills/pull/36) [`9cc0afd`](https://github.com/deeleman/ds-skills/commit/9cc0afd9d4606f092cd71773007ee9fe6e8d9280) Thanks [@deeleman](https://github.com/deeleman)! - feat: primitive components live in `foundations/` and `layout/` folders
+  
+  `/ds-components` now installs `Box` and `Text` in `components/<web|native>/foundations/` and `Flex`, `Row` and `Column` in `components/<web|native>/layout/`, one folder per component, with `Row` and `Column` split out of `Flex` into their own files. Imports from the `./components` entry are unchanged. `/ds-component-spec` finds the primitives in their new place, and never lists them or writes a spec for them.
+
 ## 0.9.0
 
 ### Minor Changes
