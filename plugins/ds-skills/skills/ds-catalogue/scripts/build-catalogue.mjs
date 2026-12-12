@@ -460,8 +460,8 @@ header.top h1{font-size:18px;margin:0;flex:1}
 nav.toc{position:sticky;top:57px;align-self:start;max-height:calc(100vh - 57px);overflow:auto;padding:24px 16px;font-size:14px}
 nav.toc a{display:block;padding:4px 8px;border-radius:6px;text-decoration:none;color:var(--text-secondary,#555)}
 nav.toc a:hover{background:var(--bg-neutral-subtle,#f3f3f3)}
-main{padding:24px 32px 96px;min-width:0}
-section{margin:0 0 56px}
+main{padding:0 32px 96px;min-width:0}
+section{padding:64px 0 0}
 section h2{font-size:24px;margin:0 0 8px}
 section h3{font-size:16px;margin:24px 0 8px}
 .intro{color:var(--text-secondary,#555);max-width:70ch}
@@ -545,7 +545,7 @@ dialog.editor::backdrop{background:#0006}
 .editor menu{display:flex;justify-content:flex-end;gap:8px;margin:0;padding:0}
 .editor menu button{font:inherit;padding:6px 14px;border-radius:6px;border:1px solid GrayText;background:Canvas;color:CanvasText;cursor:pointer}
 .editor menu button.primary{background:CanvasText;color:Canvas;border-color:CanvasText}
-@media (max-width:800px){.layout{grid-template-columns:1fr}nav.toc{display:none}main{padding:16px}header.top{padding:12px 16px}.motion{grid-template-columns:1fr}}
+@media (max-width:800px){.layout{grid-template-columns:1fr}nav.toc{display:none}main{padding:0 16px 16px}header.top{padding:12px 16px}.motion{grid-template-columns:1fr}}
 `;
 
 const SCRIPT = `
