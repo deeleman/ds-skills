@@ -1,5 +1,19 @@
 # ds-skills
 
+## 0.7.0
+
+### Minor Changes
+
+- [#30](https://github.com/deeleman/ds-skills/pull/30) [`cbc5a99`](https://github.com/deeleman/ds-skills/commit/cbc5a9996a7b5e9a400f91ce293ca968236cda15) Thanks [@deeleman](https://github.com/deeleman)! - feat: port legacy components into Component Specs with /ds-component-spec port
+  
+  `/ds-component-spec port <path>` reads a component from a legacy design system, in this codebase or another one, and specs it for this design system. It suggests the name, goal, category and Target Platform from the code. Legacy values map to tokens by role, or become New Token Candidates. Props follow this design system's conventions, and accessibility follows the WAI-ARIA pattern. A migration table records every change for the component's callers. The legacy code is only read.
+
+- [#30](https://github.com/deeleman/ds-skills/pull/30) [`796a1ff`](https://github.com/deeleman/ds-skills/commit/796a1ff2bae9ee79e2b25a399d3c62baa1de4855) Thanks [@deeleman](https://github.com/deeleman)! - feat: spec components before building them, with /ds-component-spec
+  
+  The new `/ds-component-spec` skill writes a Component Spec: one Markdown contract per component, at `src/components/<web|native>/<category>/<Name>/<Name>.spec.md`. It asks for one of nine fixed Component Categories, the Target Platform, and whether to create or edit a spec. A spec has a frontmatter table and nine sections: abstract, anatomy, API, accessibility, more examples, design tokens, quick FAQ, do's and don'ts, and changelog.
+  
+  Every token a spec names comes from the project's token set, through the new `list-tokens.mjs` script. A need no token meets is listed as a New Token Candidate. Roles come from the WAI-ARIA Authoring Practices, mapped to React Native's `role` values where they exist. Editing a spec bumps its version by the size of the change and adds a changelog row. A spec over 700 lines is flagged as too broad. The skill never writes component code.
+
 ## 0.6.0
 
 ### Minor Changes
