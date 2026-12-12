@@ -96,6 +96,24 @@ _Avoid_: Storybook, token docs, style guide
 The catalogue served by a local server, where any token can be changed from the page, its Dependent Tokens and contrast pairs previewed, and applied edits written to the token files for `/ds-sync` to commit.
 _Avoid_: Token editor, admin mode, live mode
 
+## Components
+
+**Component Spec**:
+A Markdown contract for one component (its purpose, anatomy, API, accessibility, design tokens and changelog), written by `/ds-component-spec` for an agent to build from and a person to review. It holds no implementation.
+_Avoid_: Component doc, RFC, design doc
+
+**Component Category**:
+One of nine fixed groups a component belongs to, which also names its folder: Actions, Forms, Navigation, Feedback, Overlays, Content Display, Media, Layout, Data Visualization. Projects cannot add their own.
+_Avoid_: Component type, family, group
+
+**Port**:
+Turning a legacy component, from another design system in this or another codebase, into a Component Spec under this design system's tokens and conventions, with a migration table for its callers. `/ds-component-spec port` does it; the legacy code is only read.
+_Avoid_: Migrate (when meaning the spec), copy, import
+
+**New Token Candidate**:
+A design need a Component Spec has that no existing token meets, recorded in the spec with the nearest existing token instead of a made-up token name.
+_Avoid_: Missing token, proposed token (when it is not yet in a spec)
+
 ## Audits
 
 **Code Audit**:

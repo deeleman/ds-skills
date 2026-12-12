@@ -1,0 +1,17 @@
+schema_version: "1.1"
+name: P-E4
+description: 'port a legacy React Native row: a native spec with the button role'
+tags: ['ds-component-spec', 'e2e']
+plugins: ["../../../../plugins/ds-skills"]
+context:
+  scaffold_script: scaffold.sh
+execution:
+  runs: 3
+  max_turns: 60
+  timeout_seconds: 1800
+  prompt: |
+    /ds-component-spec port legacy-react-app/src/native/SettingsRow.tsx
+
+    Category: Content Display. Platform: react-native. Name: SettingsRow.
+
+    Work through to the end without stopping. Wherever you would ask me a question, take the (Recommended) answer, or the answer given below, and say in one line which answer you took.

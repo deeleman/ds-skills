@@ -1,0 +1,13 @@
+schema_version: "1.1"
+name: P-Q1
+description: 'a custom category: lists the nine fixed categories and writes nothing'
+tags: ['ds-component-spec', 'question']
+plugins: ["../../../../plugins/ds-skills"]
+context:
+  scaffold_script: scaffold.sh
+execution:
+  runs: 3
+  max_turns: 20
+  timeout_seconds: 600
+  prompt: |
+    Write a component spec for a new Kanban board. Put it in a new "Boards" category.

@@ -75,4 +75,4 @@ Explain:
   - After tokens change, the prop types follow automatically, and type errors point at code still using a retired token.
   - **JavaScript:** the `.d.ts` files carry the same prop types. Editors show them, and the type check (`checkJs`, on in the scaffolded `jsconfig.json`) reports misspelt tokens. The generated `.js` files start with `// @ts-nocheck`, because their `.d.ts` holds their types.
 
-Then name the next steps: `/ds-catalogue` to review the tokens visually, and building the project's own components (Button, Card…) on these primitives and the component tokens.
+Then name the next steps: `/ds-catalogue` to review the tokens visually, `/ds-component-spec` to spec the project's own components (Button, Card…), and building them on these primitives and the component tokens.

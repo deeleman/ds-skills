@@ -9,7 +9,7 @@
     {
       "name": "ds-skills",
       "source": "./plugins/ds-skills",
-      "description": "Agent skills that turn an existing codebase or a blank slate into an opinionated set of design tokens, a visual catalogue and React primitives.",
+      "description": "Agent skills that turn an existing codebase or a blank slate into an opinionated set of design tokens, a visual catalogue, React primitives and component specs.",
       "category": "design",
       "keywords": ["design-system", "design-tokens", "theming", "react", "react-native"]
     }
