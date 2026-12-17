@@ -7,7 +7,7 @@ import { author } from '../data/author';
 import { inline } from '../lib/skills';
 ---
 
-<Base title="Author" description={`${author.name}, ${author.role}. The author of ds-skills.`} current="author">
+<Base title="Meet the Author" description={`Hi, I'm ${author.name}, ${author.role}, and I made ds-skills.`} current="author">
   <div class="container author">
     <header class="intro">
       <div class="intro-glow" aria-hidden="true"></div>
@@ -15,10 +15,10 @@ import { inline } from '../lib/skills';
         <Image src={portrait} alt={`Portrait of ${author.name}`} widths={[240, 480]} sizes="240px" loading="eager" />
       </div>
       <div class="intro-copy">
-        <span class="eyebrow">The author</span>
+        <span class="eyebrow">Hello! I'm</span>
         <h1>{author.name}</h1>
         <p class="role">{author.role}</p>
-        <p class="location"><Icon name="map" /> Based in {author.location}</p>
+        <p class="location"><Icon name="map" /> Currently based in {author.location}</p>
         <div class="intro-links">
           {
             author.contact.map((c) => (
@@ -37,7 +37,7 @@ import { inline } from '../lib/skills';
     </section>
 
     <section class="block" aria-labelledby="experience">
-      <h2 id="experience">The last ten years</h2>
+      <h2 id="experience">My last ten years</h2>
       <ol class="timeline">
         {
           author.experience.map((job) => (
@@ -57,12 +57,13 @@ import { inline } from '../lib/skills';
     <section class="block" aria-labelledby="teaching">
       <h2 id="teaching">Teaching &amp; writing</h2>
       <div class="pair">
-        <div class="card" data-stage="capture">
+        <a class="card card-link" data-stage="capture" href={author.teaching.url} rel="noopener">
           <span class="card-icon"><Icon name="school" /></span>
           <h3>{author.teaching.title}</h3>
           <p class="card-meta">{author.teaching.place}</p>
           <p>{author.teaching.summary}</p>
-        </div>
+          <span class="card-cta">About the course <Icon name="arrow" /></span>
+        </a>
         <a class="card card-link" data-stage="evolve" href={author.book.url} rel="noopener">
           <span class="card-icon"><Icon name="book" /></span>
           <h3>{author.book.title}</h3>
@@ -74,7 +75,7 @@ import { inline } from '../lib/skills';
     </section>
 
     <section class="block" aria-labelledby="expertise">
-      <h2 id="expertise">Areas of expertise</h2>
+      <h2 id="expertise">What I know best</h2>
       <ul class="expertise">
         {
           author.expertise.map((e, i) => (
@@ -88,7 +89,7 @@ import { inline } from '../lib/skills';
     </section>
 
     <section class="block" aria-labelledby="contact">
-      <h2 id="contact">Get in touch</h2>
+      <h2 id="contact">Get in touch!</h2>
       <div class="contact">
         {
           author.contact.map((c) => (
