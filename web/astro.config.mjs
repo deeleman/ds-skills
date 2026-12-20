@@ -4,7 +4,7 @@ import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import { remarkSkillLinks } from './src/lib/remark-skill-links.mjs';
 
-const base = '/ds-skills';
+const base = '/';
 const plugin = JSON.parse(readFileSync(new URL('../plugins/ds-skills/.claude-plugin/plugin.json', import.meta.url), 'utf8'));
 const skills = plugin.skills.map((/** @type {string} */ path) => path.split('/').pop());
 
