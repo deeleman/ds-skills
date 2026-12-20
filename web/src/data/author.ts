@@ -38,7 +38,7 @@ export const author = {
     { name: 'Web accessibility', detail: 'WAI-ARIA, keyboard and screen-reader QA' },
   ],
   contact: [
-    { label: 'Email', value: 'hello@uiux.es', href: 'mailto:hello@uiux.es', icon: 'mail' },
+    { label: '', value: 'hello@uiux.es', href: 'mailto:hello@uiux.es', icon: 'mail' },
     { label: 'LinkedIn', value: 'in/pablodeeleman', href: 'https://www.linkedin.com/in/pablodeeleman/', icon: 'linkedin' },
     { label: 'GitHub', value: '@deeleman', href: 'https://github.com/deeleman', icon: 'github' },
     { label: 'Website', value: 'uiux.es', href: 'https://www.uiux.es/', icon: 'globe' },
