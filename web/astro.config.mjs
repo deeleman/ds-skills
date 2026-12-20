@@ -9,7 +9,7 @@ const plugin = JSON.parse(readFileSync(new URL('../plugins/ds-skills/.claude-plu
 const skills = plugin.skills.map((/** @type {string} */ path) => path.split('/').pop());
 
 export default defineConfig({
-  site: 'https://deeleman.github.io',
+  site: 'https://ds-skills.uiux.es',
   base,
   trailingSlash: 'always',
   integrations: [sitemap()],
