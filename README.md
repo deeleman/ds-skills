@@ -1,4 +1,6 @@
-# ds-skills
+# `ds-skills` | Design System skills for Claude, Codex et al
+
+https://github.com/user-attachments/assets/e4c0ac06-aa1c-4249-a257-e1096140dd81
 
 Agent skills that take a product from scattered visual decisions, or none at all, to an opinionated set of design tokens, a visual catalogue, React primitives and component specs. They target Claude Code first and work in any agent that reads `SKILL.md`.
 
