@@ -1,5 +1,13 @@
 # ds-skills
 
+## 1.2.0
+
+### Minor Changes
+
+- [#58](https://github.com/deeleman/ds-skills/pull/58) [`300226e`](https://github.com/deeleman/ds-skills/commit/300226e428a0a721073ef96fa43a984ec8edbdd9) Thanks [@deeleman](https://github.com/deeleman)! - feat: text that changes colour and underline by state
+  
+  The web `Text` now takes `states`, so a label can change colour or underline when its button or link is hovered, open, selected, focused, pressed or disabled: `<Text states={{ hover: { color: "onBrand" } }}>`. `Box`, `Flex`, `Row` and `Column` gain a `selected` state. On both platforms, `Text` gains an `underline` prop and the `link` and `linkPressed` colours. Run `/ds-components` again to get them, `states.css` included.
+
 ## 1.1.0
 
 ### Minor Changes
