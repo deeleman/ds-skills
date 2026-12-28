@@ -71,15 +71,16 @@ On the web, `as="textarea"` brings the attributes of a text area:
 
 ## Good to know
 
-- **It needs [`states.css`](/components/#set-up)** for the placeholder colour and the states.
+- **It needs [`states.css`](/components/#set-up)** for the placeholder colour, the states and `animation`.
 - **A placeholder isn't a label.** It disappears as people type, so always give the field a label.
 - **Set a border or a background.** Without either, nobody can see the field.
 - **Check the placeholder's contrast** when you change `placeholderColor` or `bg`.
+- **Its size, spacing and `variant` can change** with [the screen](/components/flex/#change-with-the-screen) or [a container](/components/flex/#change-with-the-container), on the web. It can't be a container itself.
 - **`focusVisible` also applies after a click.** Browsers treat a text field that way.
 
 ## On React Native
 
-`TextInput` renders React Native's own. It has no `as` or `states`: set `multiline` for more lines, and choose the border from your own state.
+`TextInput` renders React Native's own. It has no `as`, `states`, `transition`, `animation`, `hide` or responsive values: set `multiline` for more lines, and choose the border from your own state.
 
 ```tsx native
 import { useState } from "react";

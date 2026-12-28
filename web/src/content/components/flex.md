@@ -2,7 +2,7 @@
 title: Flex, Row & Column
 order: 4
 tagline: Layout with token spacing, and no CSS to write.
-description: Arrange children in rows and columns with token gaps, alignment and wrapping.
+description: Arrange children in rows and columns with token gaps, alignment and wrapping, and change them with the screen or a container.
 props: [flex, rowColumn, surface, size, spacing, position, container, box]
 ---
 
@@ -90,7 +90,7 @@ On the web, give a prop one value per breakpoint instead of writing a media quer
 ```
 
 - **The names are your `breakpoint` tokens,** such as `tablet` and `desktop`.
-- **It works for** spacing, sizes, `position` and its offsets, `direction`, `align`, `justify`, `hide`, and `variant` on `Text` and `TextInput`. The tables below mark each one.
+- **It works for** spacing, sizes, `position` and its offsets, `direction`, `align`, `justify`, `hide`, and `variant` on `Text` and `TextInput`. The tables below mark each one as responsive.
 - **`base` is required.** Leave out a breakpoint and the narrower value carries on.
 - **There's no flash on load.** It's plain CSS, so it also works when you render on a server.
 - **If only the `base` value ever shows,** your `tokens.css` is from an older version. Run `/ds-components` again to update it.
@@ -112,6 +112,7 @@ A card in a sidebar has less room than the same card in the main column, on the 
 - **It works for** the same props as breakpoints, and you can mix the two. Container widths win.
 - **Only what's inside responds.** The container can't react to its own width.
 - **The nearest container counts** when one sits inside another.
+- **If only the `base` value ever shows,** your `tokens.css` has no container widths yet. Run `/ds-generate`, then `/ds-components`.
 - **In a `Row`, give the container `grow` or a `width`.** It no longer takes its width from its content, so it would collapse.
 
 ## Keep lists as lists

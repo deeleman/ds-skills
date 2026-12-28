@@ -11,7 +11,9 @@ You don't write CSS for your product: no stylesheets, no class names. The primit
 
 | You're styling | Use |
 |---|---|
-| A surface, layout or text, with its [states](/components/box/#states), [position](/components/box/#position) and [breakpoints](/components/flex/#change-with-the-screen) | [The primitives](/components/) |
+| A surface, layout or text, with its [states](/components/box/#states), [position](/components/box/#position), [breakpoints](/components/flex/#change-with-the-screen) and [container widths](/components/flex/#change-with-the-container) | [The primitives](/components/) |
+| An entrance, a spinner or a loading placeholder | [`animation`](/components/box/#animate) on a primitive |
+| The page behind a dialog | [`backdrop`](/components/box/#dialogs) on a `Box` |
 | A text field | [`TextInput`](/components/text-input/) |
 | A CSS property with no prop, on the web | An inline style with `cssVar()`, on your own element |
 | Something drawn by JavaScript on the web, such as a chart | `useTheme()` |

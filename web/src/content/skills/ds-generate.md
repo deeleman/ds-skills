@@ -21,6 +21,7 @@ examples:
     note: Re-runs with your existing decisions and shows a diff before writing anything.
 can:
   - Propose every dimension in turn (colour, spacing, sizing, radius, borders, type, elevation, motion, opacity, component tokens), showing how your current values map onto the new tokens.
+  - For the web, include breakpoints and container widths, so [components can respond](/components/flex/#change-with-the-container) to the screen or to the space they're given.
   - Write light and dark themes, or a single mode if you prefer.
   - Write TypeScript, or JavaScript typed with JSDoc and `.d.ts` files when your project has no TypeScript.
   - Validate tier rules, references in every mode, and WCAG contrast for every text, icon, border and focus pair.

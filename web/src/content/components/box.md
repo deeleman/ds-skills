@@ -2,7 +2,7 @@
 title: Box
 order: 2
 tagline: One element, styled only with tokens.
-description: Use Box for surfaces, dividers and interactive elements, with token styles for hover, focus and other states.
+description: Use Box for surfaces, dividers and interactive elements, with token styles for hover, focus and other states, animations and dialog backdrops.
 props: [box, surface, size, spacing, position, container]
 ---
 

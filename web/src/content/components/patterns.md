@@ -35,6 +35,24 @@ The card is the `Column` itself. There's no extra `Box` for the background. If y
 </Column>
 ```
 
+## Card that fits its space
+
+The same card can sit in a wide column or a narrow sidebar. `container` on the outside lets the layout inside follow the card's own width, whatever the screen:
+
+```tsx
+<Box as="article" container bg="raised" radius="md" elevation="raised">
+  <Flex direction={{ base: "column", containerMd: "row" }} align={{ base: "stretch", containerMd: "center" }} gap="md" padding={{ base: "md", containerMd: "xl" }}>
+    <Column grow gap="xs">
+      <Text as="h3" variant={{ base: "titleSm", containerMd: "titleLg" }}>Ethiopia Guji</Text>
+      <Text as="p" color="secondary">Peach, jasmine and a honey finish.</Text>
+    </Column>
+    <Text variant="labelLg">€14</Text>
+  </Flex>
+</Box>
+```
+
+The outer `Box` holds the surface, and the `Flex` inside does the changing, because a container can't respond to its own width. [Change with the container](/components/flex/#change-with-the-container) has the rules.
+
 ## List row
 
 The middle column grows and the outer items keep their size, so prices line up whatever the name:
@@ -78,6 +96,19 @@ export function Field({ label, inputId, error, children }: FieldProps) {
 ```
 
 Point the input's `aria-describedby` at the message's `id`, so screen readers announce the error.
+
+## Loading placeholder
+
+Shapes the size of the content pulse until it arrives. Screen readers hear one message instead of the shapes:
+
+```tsx
+<Row role="status" aria-label="Loading orders" align="center" gap="md" paddingY="md">
+  <Box animation="pulse" width="avatarMd" height="avatarMd" radius="full" bg="neutralStrong" shrink={false} />
+  <Box animation="pulse" grow height="iconSm" radius="sm" bg="neutralStrong" />
+</Row>
+```
+
+For a spinner, see [Animate](/components/box/#animate).
 
 ## Empty state
 
@@ -172,7 +203,7 @@ export function CardGrid({ children }: { children: ReactNode }) {
 
 `cssVar` takes the token's full path, such as `space.lg`, and doesn't check it. Don't reach for a stylesheet: states, transitions, animations, breakpoints and container widths are props on the primitives, so put a primitive inside your element when you need one.
 
-Libraries that place or animate an element, such as Floating UI, Framer Motion or Radix with `asChild`, often do it through `style` or `className`. The primitives drop both, so give the library its own element and put the primitives inside:
+Entrances and spinners are [a prop](/components/box/#animate), and need no library. Libraries that place or animate an element, such as Floating UI, Framer Motion or Radix with `asChild`, often do it through `style` or `className`. The primitives drop both, so give the library its own element and put the primitives inside:
 
 ```tsx
 import type { CSSProperties, ReactNode, Ref } from "react";
