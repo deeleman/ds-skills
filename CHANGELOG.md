@@ -1,5 +1,13 @@
 # ds-skills
 
+## 1.0.0
+
+### Major Changes
+
+- [#48](https://github.com/deeleman/ds-skills/pull/48) [`c9af452`](https://github.com/deeleman/ds-skills/commit/c9af452a09f9b16072567e50290849371f63bd4c) Thanks [@deeleman](https://github.com/deeleman)! - feat!: the primitive components no longer accept `style` or `className`
+  
+  `Box`, `Text`, `Flex`, `Row` and `Column` are now styled through token props only, on the web and React Native. `style` and `className` are type errors, and are dropped at runtime for untyped code. Run `/ds-components` again to get it: it lists the uses it finds in your project first. Replace a missing value with a new token (`/ds-generate`), and a property the props do not cover with a design system component that renders its own element.
+
 ## 0.11.0
 
 ### Minor Changes
