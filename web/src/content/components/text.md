@@ -2,7 +2,7 @@
 title: Text
 order: 3
 tagline: Every word, in one of your Text Variants.
-description: Set type with variants and text colours from your tokens, while keeping headings and labels semantic.
+description: Set type with variants and text colours from your tokens, restyle it on hover and other states, and keep headings, labels and links semantic.
 props: [text, spacing]
 ---
 
@@ -31,7 +31,7 @@ Screen readers announce a level 2 heading, and it still looks like a small label
 
 ## Colour
 
-`color` takes text colour tokens. Match it to the background: the `on` colours are made to sit on strong fills, and `inverse` ones on inverse backgrounds.
+`color` takes text colour tokens. Match it to the background: the `on` colours are made to sit on strong fills, and `inverse` ones on inverse backgrounds. `link` and `linkPressed` are for [links](#links).
 
 ```tsx
 <Box bg="brandStrong" padding="lg">
@@ -47,6 +47,52 @@ Screen readers announce a level 2 heading, and it still looks like a small label
 <Text as="label" htmlFor="email" variant="labelMd">Email</Text>
 ```
 
+## States
+
+On the web, `states` changes a `Text`'s `color` and `underline`. It follows the control the text sits in, so hovering anywhere on this button changes its label:
+
+```tsx
+<Box
+  as="button"
+  type="button"
+  bg="neutral"
+  borderColor="brand"
+  radius="sm"
+  paddingX="lg"
+  paddingY="sm"
+  states={{ hover: { bg: "brandStrong" }, disabled: { borderColor: "disabled" } }}
+>
+  <Text variant="labelLg" color="brand" states={{ hover: { color: "onBrand" }, disabled: { color: "disabled" } }}>
+    Add to basket
+  </Text>
+</Box>
+```
+
+- **Whose state counts:** the nearest `a`, `button`, `summary` or `Box` with `states` (`Row`, `Column` and `Flex` count too). Outside all of them, nothing happens.
+- **To make any `Box` count** without styling it, give it `states={{}}`.
+- **The states and their order** are [the same as on `Box`](/components/box/#states).
+- **Check the contrast of each state.** The `pairs` in your tokens don't cover every text and background you can combine here.
+
+It needs [`states.css`](/components/#set-up), like `Box`.
+
+## Links
+
+A `Text` that is a link follows its own state, so it needs no `Box` around it. This one is underlined on hover only:
+
+```tsx
+<Text
+  as="a"
+  href="/shop"
+  color="link"
+  underline={false}
+  states={{ hover: { underline: true }, pressed: { color: "linkPressed" } }}
+>
+  Shop all coffee
+</Text>
+```
+
+Leave `underline` out and the link keeps whatever underline your app's CSS gives it. Inside a paragraph, keep links underlined, so they don't rely on colour alone.
+
 ## Truncate and align
 
 `truncate` cuts the text to one line with an ellipsis. `align` takes `start`, `center` or `end`.
@@ -61,12 +107,11 @@ On the web, both need the text to be a block. Use `as="p"` or another block elem
 
 - **Margins start at zero.** Headings and paragraphs lose the browser's margins. Put them in a `Column` and use `gap`.
 - **Spacing is the only box styling it takes.** For a background, border or size, put the `Text` in a `Box`.
-- **There is no `states` prop.** A label usually follows its parent's state. Style the parent instead.
 - **Truncating inside a nested `Column`:** in `Row` > `Column` > `Text`, the `Column` won't get narrower than the full text. Give it `minWidth` with your smallest size token to let it shrink.
 
 ## On React Native
 
-`Text` renders React Native's own `Text`. It has no `as`, so mark headings with `accessibilityRole="header"`. `truncate` sets `numberOfLines={1}`.
+`Text` renders React Native's own `Text`. It has no `as` or `states`, so mark headings with `accessibilityRole="header"`. `truncate` sets `numberOfLines={1}`, and `underline` works as on the web. For pressed text, choose the colour from `Pressable`'s `pressed` value, as in the [`Box` example](/components/box/#on-react-native).
 
 ```tsx native
 <Text variant="titleMd" accessibilityRole="header">Ethiopia Guji</Text>
