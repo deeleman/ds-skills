@@ -10,6 +10,7 @@ export const valid = (
     </Row>
     <Box borderSide="top" borderColor="neutralSubtle" width="full" grow />
     <Text paddingX="md" color="secondary">Padded</Text>
+    <Text color="link" underline>Shop</Text>
   </Column>
 );
 
@@ -17,6 +18,8 @@ export const valid = (
 export const badSpace = <Box margin="medium" />;
 // @ts-expect-error: an unknown text colour
 export const badColor = <Text color="pink" />;
+// @ts-expect-error: states are web only
+export const badStates = <Text states={{ hover: { color: "brand" } }} />;
 // @ts-expect-error: no free-form style
 export const badStyle = <Box style={{ flex: 1 }} />;
 // @ts-expect-error: Text takes no style either

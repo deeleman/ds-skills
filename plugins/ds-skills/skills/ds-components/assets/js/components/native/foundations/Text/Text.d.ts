@@ -9,5 +9,6 @@ export type TextProps = SpacingProps & NoFreeFormStyle & {
     align?: "start" | "center" | "end";
     /** Cut to one line with an ellipsis. */
     truncate?: boolean;
+    underline?: boolean;
 } & Omit<NativeTextProps, keyof NoFreeFormStyle>;
-export declare function Text({ variant, color, align, truncate, ...props }: TextProps): import("react").JSX.Element;
+export declare function Text({ variant, color, align, truncate, underline, ...props }: TextProps): import("react").JSX.Element;

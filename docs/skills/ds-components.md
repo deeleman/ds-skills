@@ -41,7 +41,7 @@ src/components/
   - On the web, the components render DOM elements (choose one with `as`) and read the CSS variables in `tokens.css`, so switching between light and dark needs no re-render.
   - On React Native, they render `View` and `Text` with values from `useTheme()`, including native shadows and font handling.
 - **`Flex` covers layout:** `direction` (a row by default on both platforms), `align`, `justify` and `wrap`. `Row` and `Column` fix the direction.
-- **States on the web:** `Box`, `Flex`, `Row` and `Column` take a `states` prop with token styles for `hover`, `open`, `focusVisible`, `pressed` and `disabled`. Import `components/states.css` once for it to work. See [ADR 0014](../adr/0014-box-states-use-a-static-stylesheet.md).
+- **States on the web:** `Box`, `Flex`, `Row` and `Column` take a `states` prop with token styles for `hover`, `open`, `selected`, `focusVisible`, `pressed` and `disabled`. Import `components/states.css` once for it to work. See [ADR 0014](../adr/0014-box-states-use-a-static-stylesheet.md).
 
   ```tsx
   <Box
@@ -51,7 +51,7 @@ src/components/
   />
   ```
 
-  Each state takes `bg`, `borderColor` and `elevation`, and `focusVisible` can draw the token focus ring. React Native has no `states` prop: use `Pressable` with `useTheme()`.
+  Each state takes `bg`, `borderColor` and `elevation`, and `focusVisible` can draw the token focus ring. `Text` takes `states` too, with `color` and `underline`, and follows the nearest `a`, `button`, `summary` or `Box` with `states`, or itself when it is a link: `<Text states={{ hover: { color: "onBrand" } }}>`. See [ADR 0016](../adr/0016-text-states-follow-the-nearest-state-scope.md). React Native has no `states` prop: use `Pressable` with `useTheme()`.
 - **No escape hatches:** the components take no `style` or `className`. Both are type errors, and are dropped at runtime for untyped code, so nothing built on them can drift from your tokens. See [ADR 0015](../adr/0015-primitives-take-no-style-or-classname.md). When the props are not enough:
   - **A value is missing:** add the token with `/ds-generate`, and the props accept it.
   - **A CSS property is missing** (`position`, `overflow`, a grid, a transition): write a component in your design system that renders its own element, styled with the variables in `tokens.css` or with `useTheme()`, and put the primitives inside it.

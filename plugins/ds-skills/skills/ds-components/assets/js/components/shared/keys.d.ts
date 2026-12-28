@@ -25,7 +25,10 @@ export type RadiusKey = TokenKey<typeof tokens.primitive.radius>;
 export type BorderWidthKey = TokenKey<typeof tokens.primitive.borderWidth>;
 export type BgKey = TokenKey<typeof tokens.semantic.bg>;
 export type BorderColorKey = TokenKey<typeof tokens.semantic.border>;
-export type TextColorKey = TokenKey<typeof tokens.semantic.text>;
+/** The text colours, and the link colours as "link" and "linkPressed". */
+export type TextColorKey = TokenKey<typeof tokens.semantic.text> | TokenKey<{
+    link: typeof tokens.semantic.interaction.link;
+}>;
 export type ElevationKey = TokenKey<typeof tokens.semantic.elevation>;
 export type TextVariantKey = VariantKey<typeof tokens.semantic.textVariant>;
 declare const groups: {
@@ -35,7 +38,9 @@ declare const groups: {
     borderWidth: Record<string, string>;
     bg: Record<string, string>;
     borderColor: Record<string, string>;
-    textColor: Record<string, string>;
+    textColor: {
+        [x: string]: string;
+    };
     elevation: Record<string, string>;
     textVariant: Record<string, string>;
 };

@@ -16,6 +16,7 @@ export const valid = (
     <Text as="p" paddingY="sm" color="secondary">Padded text</Text>
     <Row as="ul" gap="sm"><li>One</li></Row>
     <Box as="button" type="button" bg="brandStrong" states={{ hover: { bg: "brandPressed", elevation: "raised" }, open: { borderColor: "neutralStrong" }, focusVisible: { ring: true }, pressed: {}, disabled: { bg: "disabled" } }} />
+    <Text as="a" href="/shop" color="link" underline={false} states={{ hover: { underline: true }, selected: { color: "primary" }, pressed: { color: "linkPressed" } }}>Shop</Text>
     <Row states={{ hover: { bg: "neutralSubtle" } }} />
   </Column>
 );
@@ -40,8 +41,10 @@ export const badStateToken = <Box states={{ hover: { bg: "brandHover" } }} />;
 export const badStateProp = <Box states={{ hover: { padding: "lg" } }} />;
 // @ts-expect-error: only focusVisible draws the ring
 export const badStateRing = <Box states={{ hover: { ring: true } }} />;
-// @ts-expect-error: Text has no states
-export const badTextStates = <Text states={{ hover: { bg: "brandPressed" } }} />;
+// @ts-expect-error: a Text state changes colour and underline only
+export const badTextStateBg = <Text states={{ hover: { bg: "brandPressed" } }} />;
+// @ts-expect-error: text colour goes on Text, not on Box states
+export const badBoxStateColor = <Box states={{ hover: { color: "onBrand" } }} />;
 // @ts-expect-error: no free-form style
 export const badStyle = <Box style={{ padding: 13 }} />;
 // @ts-expect-error: no className

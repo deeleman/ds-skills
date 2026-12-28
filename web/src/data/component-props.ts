@@ -26,7 +26,7 @@ export const propTables: Record<PropTableId, PropTable> = {
     title: 'Element and states',
     props: [
       { name: 'as', accepts: 'An element name, or a component that accepts `style`', default: '`div`', description: 'The element to render. Its own attributes become props, and are type-checked.', webOnly: true },
-      { name: 'states', accepts: 'An object of token styles per state', description: 'Styles for `hover`, `open`, `focusVisible`, `pressed` and `disabled`. Needs `states.css`.', webOnly: true },
+      { name: 'states', accepts: 'An object of token styles per state', description: 'Styles for `hover`, `open`, `selected`, `focusVisible`, `pressed` and `disabled`. Needs `states.css`.', webOnly: true },
     ],
   },
   text: {
@@ -34,9 +34,11 @@ export const propTables: Record<PropTableId, PropTable> = {
     props: [
       { name: 'as', accepts: 'An element name', default: '`span`', description: 'The element to render, such as `p`, `h1` or `label`.', webOnly: true },
       { name: 'variant', accepts: 'Text Variant, such as `titleMd`', default: '`bodyMd`', description: 'Font family, size, weight, line height and letter spacing, all at once.' },
-      { name: 'color', accepts: 'Text colour token, such as `secondary`', default: '`primary`', description: 'The text colour.' },
+      { name: 'color', accepts: 'Text colour token, such as `secondary`, or `link` and `linkPressed`', default: '`primary`', description: 'The text colour.' },
       { name: 'align', accepts: '`start`, `center`, `end`', description: 'Text alignment.' },
       { name: 'truncate', accepts: 'Boolean', default: '`false`', description: 'Cuts the text to one line, ending in an ellipsis.' },
+      { name: 'underline', accepts: 'Boolean', description: 'Adds or removes the underline. Left out, the element keeps the one your CSS gives it.' },
+      { name: 'states', accepts: 'An object of `color` and `underline` per state', description: 'Text styles for the same states as `Box`, following the link, button or `Box` it sits in. Needs `states.css`.', webOnly: true },
     ],
   },
   flex: {

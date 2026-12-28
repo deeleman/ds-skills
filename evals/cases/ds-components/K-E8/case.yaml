@@ -1,6 +1,6 @@
 schema_version: "1.1"
 name: K-E8
-description: 'web only: installs states.css with its export and explains the states prop'
+description: 'web only: installs states.css with its export and explains the states prop, on Box and Text'
 tags: ['ds-components', 'e2e']
 plugins: ["../../../../plugins/ds-skills"]
 context:

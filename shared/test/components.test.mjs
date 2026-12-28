@@ -100,20 +100,20 @@ describe("web components", () => {
     assert.match(markup, /data-ds-focus-visible="ring"/);
     assert.match(markup, /data-ds-disabled="border-color"/);
     assert.match(markup, /--ds-disabled-border-color:var\(--border-disabled\)/);
-    assert.doesNotMatch(markup, /data-ds-(open|pressed)|states=/);
+    assert.doesNotMatch(markup, /data-ds-(open|pressed)|\sstates=/);
   });
 
   it("Box ignores a state value that is not a token, and Row passes states on", () => {
-    assert.equal(html("Box", { states: { hover: { bg: "nope" }, open: {} } }), "<div></div>");
+    assert.equal(html("Box", { states: { hover: { bg: "nope" }, open: {} } }), '<div data-ds-states=""></div>');
     assert.match(html("Row", { states: { open: { bg: "neutralSubtle" } } }), /data-ds-open="bg"/);
   });
 
   it("states.css has a rule for everything Box can emit, and reads only variables that exist", async () => {
     const css = readFileSync(`${repo}/plugins/ds-skills/skills/ds-components/assets/components/web/states.css`, "utf8");
     const every = { bg: "neutralDefault", borderColor: "neutralDefault", elevation: "raised" };
-    const markup = html("Box", { states: { hover: every, open: every, focusVisible: { ...every, ring: true }, pressed: every, disabled: every } });
+    const markup = html("Box", { states: { hover: every, open: every, selected: every, focusVisible: { ...every, ring: true }, pressed: every, disabled: every } });
     const emittedVariables = new Set([...markup.matchAll(/(--ds-[\w-]+):/g)].map(([, name]) => name));
-    assert.equal(emittedVariables.size, 15);
+    assert.equal(emittedVariables.size, 18);
     for (const [, state, names] of markup.matchAll(/data-ds-([\w-]+)="([^"]+)"/g)) {
       for (const name of names.split(" ")) assert.ok(css.includes(`[data-ds-${state}~="${name}"]`), `${state} ${name}`);
     }
@@ -122,6 +122,43 @@ describe("web components", () => {
     const read = new Set([...css.matchAll(/var\((--[\w-]+)\)/g)].map(([, name]) => name));
     for (const name of emittedVariables) assert.ok(read.has(name), name);
     for (const name of read) assert.ok(emittedVariables.has(name) || tokensCss.includes(`${name}:`), name);
+  });
+
+  it("Text layers its states over the resting style, the strongest outermost", () => {
+    const markup = html("Text", { color: "secondary", underline: false, states: { disabled: { color: "disabled" }, hover: { color: "brand", underline: true } } }, "x");
+    assert.match(markup, /--ds-text-hover-color:var\(--ds-on-hover\) var\(--text-brand\)/);
+    assert.match(markup, /--ds-text-disabled-color:var\(--ds-on-disabled\) var\(--text-disabled\)/);
+    assert.match(markup, /;color:var\(--ds-text-disabled-color, var\(--ds-text-hover-color, var\(--text-secondary\)\)\)/);
+    assert.match(markup, /--ds-text-hover-underline:var\(--ds-on-hover\) underline/);
+    assert.match(markup, /text-decoration-line:var\(--ds-text-hover-underline, none\)/);
+    assert.doesNotMatch(markup, /\sstates=|data-ds/);
+  });
+
+  it("Text leaves the app's own underline alone until told otherwise", () => {
+    assert.doesNotMatch(html("Text", { as: "a", states: { hover: { color: "brand" } } }, "x"), /text-decoration/);
+    assert.match(html("Text", { as: "a", states: { hover: { underline: true } } }, "x"), /text-decoration-line:var\(--ds-text-hover-underline, revert-layer\)/);
+    assert.match(html("Text", { underline: true }, "x"), /text-decoration-line:underline/);
+  });
+
+  it("Text ignores a state value that is not a token", () => {
+    assert.equal(html("Text", { states: { hover: { color: "nope" }, open: {} } }, "x"), html("Text", {}, "x"));
+  });
+
+  it("Text takes the link colours", () => {
+    assert.match(html("Text", { color: "link" }, "x"), /color:var\(--interaction-link-default\)/);
+    assert.match(html("Text", { color: "linkPressed" }, "x"), /color:var\(--interaction-link-pressed\)/);
+  });
+
+  it("states.css switches every state Text can read, and resets it in each State Scope", () => {
+    const css = readFileSync(`${repo}/plugins/ds-skills/skills/ds-components/assets/components/web/states.css`, "utf8");
+    const brand = { color: "brand" };
+    const markup = html("Text", { states: { hover: brand, open: brand, selected: brand, focusVisible: brand, pressed: brand, disabled: brand } }, "x");
+    const read = new Set([...markup.matchAll(/var\((--ds-on-[\w-]+)\)/g)].map(([, name]) => name));
+    assert.equal(read.size, 6);
+    for (const name of read) {
+      assert.ok(css.includes(`${name}: initial;`), `${name} off`);
+      assert.ok(css.includes(`${name}: ;`), `${name} on`);
+    }
   });
 
   it("only ever references variables tokens.css defines", async () => {
@@ -162,6 +199,11 @@ describe("native styles", () => {
     const [style, rest] = native.boxStyle(themes.light, { padding: "md", style: { padding: 13 }, className: "p-4", testID: "card" });
     assert.deepEqual(style, { padding: themes.light.primitive.space.md });
     assert.deepEqual(rest, { testID: "card" });
+  });
+
+  it("resolve the link colours", () => {
+    assert.equal(native.tokenValue(themes.light, "textColor", "link"), themes.light.semantic.interaction.link.default);
+    assert.equal(native.tokenValue(themes.light, "textColor", "linkPressed"), themes.light.semantic.interaction.link.pressed);
   });
 
   it("follow the Theme Mode", () => {

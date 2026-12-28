@@ -33,7 +33,8 @@ const groups = {
     borderWidth: pathsOf(tokens.primitive.borderWidth, "borderWidth"),
     bg: pathsOf(tokens.semantic.bg, "bg"),
     borderColor: pathsOf(tokens.semantic.border, "border"),
-    textColor: pathsOf(tokens.semantic.text, "text"),
+    // Text tokens last, so a project's own text.link wins over interaction.link.
+    textColor: { ...pathsOf({ link: tokens.semantic.interaction.link }, "interaction"), ...pathsOf(tokens.semantic.text, "text") },
     elevation: pathsOf(tokens.semantic.elevation, "elevation"),
     textVariant: pathsOf(tokens.semantic.textVariant, "textVariant", 2),
 };
