@@ -44,12 +44,14 @@ const SIDES = {
     y: ["Top", "Bottom"],
 };
 const BORDER_PROPS = new Set(["borderColor", "borderWidth", "borderSide"]);
+// Types reject these; they are also dropped here, for untyped callers.
+const FREE_FORM = new Set(["style", "className"]);
 /** A var() for a token prop value, or undefined for a value with no token. */
 export function tokenVar(group, key) {
     const path = key === undefined ? undefined : tokenPath(group, key);
     return path ? cssVar(path) : undefined;
 }
-/** Splits token props from the rest, returning the style they make and the remaining props. */
+/** Splits token props from the rest, returning the style they make and the remaining props, without `style` and `className`. */
 export function boxStyle(props) {
     const style = {};
     const rest = {};
@@ -79,7 +81,7 @@ export function boxStyle(props) {
             if (value === false)
                 style.flexShrink = 0;
         }
-        else if (!BORDER_PROPS.has(name)) {
+        else if (!BORDER_PROPS.has(name) && !FREE_FORM.has(name)) {
             rest[name] = value;
         }
     }
@@ -117,4 +119,11 @@ export function stateStyle(states) {
             attributes[`data-ds-${name}`] = set.join(" ");
     }
     return [style, attributes];
+}
+/** The element props a Box renders with. `layout` is how Flex adds its flexbox styles. */
+export function boxProps(props, layout) {
+    const { states, ...others } = props;
+    const [tokenStyle, rest] = boxStyle(others);
+    const [stateVars, stateAttributes] = stateStyle(states);
+    return { ...rest, ...stateAttributes, style: { ...tokenStyle, ...stateVars, ...layout } };
 }

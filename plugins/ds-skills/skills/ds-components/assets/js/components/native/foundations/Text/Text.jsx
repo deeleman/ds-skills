@@ -22,7 +22,7 @@ function variantStyle(values) {
     };
 }
 const ALIGN = { start: "left", center: "center", end: "right" };
-export function Text({ variant = "bodyMd", color = "primary", align, truncate, style, ...props }) {
+export function Text({ variant = "bodyMd", color = "primary", align, truncate, ...props }) {
     const theme = useTheme();
     const [spacing, rest] = boxStyle(theme, props);
     const textStyle = {
@@ -30,5 +30,5 @@ export function Text({ variant = "bodyMd", color = "primary", align, truncate, s
         color: tokenValue(theme, "textColor", color),
         ...(align && { textAlign: ALIGN[align] }),
     };
-    return <NativeText {...rest} {...(truncate && { numberOfLines: 1, ellipsizeMode: "tail" })} style={[spacing, textStyle, style]}/>;
+    return <NativeText {...rest} {...(truncate && { numberOfLines: 1, ellipsizeMode: "tail" })} style={[spacing, textStyle]}/>;
 }
