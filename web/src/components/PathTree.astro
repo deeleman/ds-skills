@@ -1,0 +1,29 @@
+---
+/** A file path drawn as a tree, one folder per level, so a long path never sets its container's width. */
+interface Props {
+  segments: string[];
+}
+
+const [name, ...rest] = Astro.props.segments;
+---
+
+<ul class="path-tree">
+  <li>
+    <code class:list={{ file: !rest.length }}>{rest.length ? `${name}/` : name}</code>
+    {rest.length > 0 && <Astro.self segments={rest} />}
+  </li>
+</ul>
+
+<style>
+  .path-tree { list-style: none; margin: 0; padding: 0; color: var(--text-2); font-size: 14px; line-height: 1.75; }
+  .path-tree .path-tree { padding-left: 18px; }
+  .path-tree li { position: relative; }
+  /* The elbow joining an entry to its parent folder. */
+  .path-tree .path-tree > li::before {
+    content: ''; position: absolute; left: -13px; top: 0; width: 9px; height: 0.875em;
+    border: solid color-mix(in srgb, var(--tone-line) 60%, transparent); border-width: 0 0 1px 1px;
+    border-bottom-left-radius: 4px;
+  }
+  .path-tree code { background: none; border: 0; padding: 0; overflow-wrap: anywhere; }
+  .path-tree .file { color: var(--text); font-weight: 650; }
+</style>

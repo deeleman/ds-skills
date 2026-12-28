@@ -48,3 +48,9 @@ export function inline(text: string): string {
     })
     .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
 }
+
+/** The segments of an item that is nothing but a file path in a code span, or undefined for any other text. */
+export function pathSegments(text: string): string[] | undefined {
+  const path = /^`([^`/][^`]*\/[^`]+)`$/.exec(text)?.[1];
+  return path?.split('/').filter(Boolean);
+}
