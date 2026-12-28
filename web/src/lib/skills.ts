@@ -35,7 +35,7 @@ const escape = (text: string) =>
   text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 /**
- * Renders the small inline Markdown used in frontmatter: `code` and **bold**.
+ * Renders the small inline Markdown used in frontmatter: `code`, **bold** and [links](/to/this/site/).
  * A code span naming a skill, such as `/ds-audit`, links to its page.
  */
 export function inline(text: string): string {
@@ -46,7 +46,8 @@ export function inline(text: string): string {
         ? `<a class="skill-ref" href="${skillUrl(skill)}"><code>${code}</code></a>`
         : `<code>${code}</code>`;
     })
-    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+    .replace(/\[([^\]]+)\]\((\/[^)\s]+)\)/g, (_, label: string, path: string) => `<a href="${url(path)}">${label}</a>`);
 }
 
 /** The segments of an item that is nothing but a file path in a code span, or undefined for any other text. */

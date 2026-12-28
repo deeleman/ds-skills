@@ -109,7 +109,7 @@ The components accept neither. Both are type errors, and both are ignored if unt
 When the props don't cover what you need:
 
 - **You need a value that isn't there.** That's a missing token. Add it with `/ds-generate` and the props accept it.
-- **You need a CSS property that isn't there,** such as `position` or a grid. Write a component in your design system that renders its own element, and put the primitives inside it.
+- **You need a CSS property that isn't there,** such as `position` or a grid. Write a component in your design system that renders its own element, and put the primitives inside it. [Patterns](/components/patterns/#when-the-props-fall-short) shows how.
 
 ## Web and React Native
 

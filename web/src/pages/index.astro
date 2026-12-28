@@ -200,7 +200,10 @@ const stats = [
               <span class="stage-num">{stage.step}</span>
               <div>
                 <h3 class="stage-name">{stage.name}</h3>
-                <p class="stage-blurb">{stage.blurb}</p>
+                <p class="stage-blurb">
+                  {stage.blurb}
+                  {stage.id === 'build' && <a href={url('components/')}>See how to use the components.</a>}
+                </p>
               </div>
             </div>
             <div class="cards">

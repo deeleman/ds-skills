@@ -97,6 +97,8 @@ On the web, `states` restyles the element as people interact with it. It works w
 - **Focus ring:** `focusVisible: { ring: true }` draws the ring from your tokens. Leave it out and the browser's own ring stays.
 - **It needs `states.css`.** If nothing happens on hover, check that [it's loaded](/components/#set-up).
 
+To turn this into a reusable button, see [Build your own component](/components/patterns/#build-your-own-component).
+
 ## Good to know
 
 - **`gap` does nothing on a `Box`.** It isn't a flex container. Use `Row` or `Column`.
