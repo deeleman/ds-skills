@@ -29,6 +29,8 @@ After `/ds-branding` and either `/ds-audit` (existing codebase) or `/ds-research
 
 On the web, the theme follows the system setting by default (falling back to light), switches with `data-theme` on `<html>`, and remembers the user's choice. On React Native, it follows `Appearance`, uses hairline borders and Android's 48dp touch targets.
 
+The values `useTheme()` returns are typed by token: a colour is a string, a space or size a number, so they go straight into a style without casts.
+
 ## Requirements
 
 Node 22.18 or later.

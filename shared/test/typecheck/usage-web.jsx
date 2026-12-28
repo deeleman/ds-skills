@@ -1,6 +1,7 @@
 // Type-level checks for the web components: valid token props compile,
 // invalid ones are rejected.
 import { Box, Column, Flex, Row, Text } from "./components/web/index.js";
+import { useTheme } from "./theme/index.js";
 
 export const valid = (
   <Column as="main" padding="lg" gap="md" bg="neutralDefault">
@@ -56,3 +57,15 @@ export const badColumnClassName = <Column className="stack" />;
 const passedOn = { id: "card", className: "card" };
 // @ts-expect-error: spreading props that hold a className is caught too
 export const badSpread = <Box {...passedOn} />;
+
+// Theme values have the type their token resolves to, so they need no cast.
+export function ThemedElement() {
+  const { semantic, component } = useTheme();
+  const { fontSize, lineHeight, fontWeight } = semantic.textVariant.body.md;
+  return <p style={{ color: semantic.text.primary, padding: component.card.paddingX, boxShadow: semantic.elevation.raised.web, fontSize, fontWeight, lineHeight: `${lineHeight}px` }} />;
+}
+export function BadThemedElement() {
+  const { semantic } = useTheme();
+  // @ts-expect-error: elevation holds a value per platform, not a string
+  return <p style={{ boxShadow: semantic.elevation.raised }} />;
+}
