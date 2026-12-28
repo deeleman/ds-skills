@@ -1,0 +1,72 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { render } from 'astro:content';
+import DocLayout from '../../layouts/DocLayout.astro';
+import PropsTable from '../../components/PropsTable.astro';
+import { componentUrl, getComponentPages, type ComponentPage } from '../../lib/components';
+import { skillUrl, url } from '../../lib/skills';
+
+export const getStaticPaths = (async () => {
+  const pages = await getComponentPages();
+  return pages.map((page, i) => ({
+    params: { id: page.id === 'overview' ? undefined : page.id },
+    props: { page, prev: pages[i - 1], next: pages[i + 1] },
+  }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  page: ComponentPage;
+  prev?: ComponentPage;
+  next?: ComponentPage;
+}
+
+const { page, prev, next } = Astro.props;
+const { data } = page;
+const { Content, headings } = await render(page);
+const link = (kicker: string, target: ComponentPage) => ({ href: componentUrl(target.id), kicker, label: target.data.title });
+
+const toc = [
+  ...headings.filter((h) => h.depth === 2).map((h) => ({ slug: h.slug, text: h.text })),
+  ...(data.props.length ? [{ slug: 'props', text: 'Props' }] : []),
+];
+---
+
+<DocLayout
+  title={data.title}
+  description={data.description}
+  current={`components/${page.id}`}
+  stage="build"
+  tagline={data.tagline}
+  toc={toc}
+  prev={prev ? link('Previous', prev) : { href: skillUrl('ds-components'), kicker: 'The skill', label: '/ds-components' }}
+  next={next ? link('Next', next) : { href: skillUrl('ds-component-spec'), kicker: 'Next', label: '/ds-component-spec' }}
+>
+  <Fragment slot="crumbs">
+    <a href={url('components/')}>Components</a>
+    <span aria-hidden="true">/</span>
+    <span class="pill">{data.title}</span>
+  </Fragment>
+
+  <div class="prose">
+    <Content />
+  </div>
+
+  {
+    data.props.length > 0 && (
+      <section class="block" id="props" aria-labelledby="props-title">
+        <h2 id="props-title" class="block-title">Props</h2>
+        <p class="props-lead">
+          Any other prop goes to the element itself, except <code>style</code> and <code>className</code>. Token names
+          come from your own token set, so yours may differ from the examples.
+        </p>
+        {data.props.map((id) => (
+          <PropsTable id={id} />
+        ))}
+      </section>
+    )
+  }
+</DocLayout>
+
+<style>
+  .props-lead { color: var(--text-2); }
+</style>

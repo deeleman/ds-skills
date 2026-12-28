@@ -1,4 +1,5 @@
 ---
+import { componentUrl, getComponentPages } from '../lib/components';
 import { getSkills, skillUrl, url } from '../lib/skills';
 import { stages } from '../data/stages';
 import { site } from '../data/site';
@@ -7,12 +8,13 @@ import Icon from './Icon.astro';
 import ThemeToggle from './ThemeToggle.astro';
 
 interface Props {
-  /** 'home', 'author' or a skill id. */
+  /** 'home', 'author', a skill id, or 'components/<id>'. */
   current: string;
 }
 
 const { current } = Astro.props;
 const skills = await getSkills();
+const componentPages = await getComponentPages();
 const home = url();
 const onHome = current === 'home';
 // On the home page these are in-page anchors, which the scroll spy marks as current.
@@ -69,6 +71,22 @@ const guide = [
       </nav>
     ))
   }
+
+  <nav class="nav-group" data-stage="build" aria-label="Components">
+    <span class="nav-label">Components</span>
+    {
+      componentPages.map((page) => (
+        <a
+          class="nav-link"
+          href={componentUrl(page.id)}
+          aria-current={current === `components/${page.id}` ? 'page' : undefined}
+        >
+          <span class="nav-dot" />
+          {page.data.title}
+        </a>
+      ))
+    }
+  </nav>
 
   <nav class="nav-group" aria-label="About">
     <span class="nav-label">About</span>

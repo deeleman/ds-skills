@@ -1,6 +1,7 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { propTableIds } from './data/component-props';
 import { stageIds } from './data/stages';
 
 const skills = defineCollection({
@@ -23,4 +24,18 @@ const skills = defineCollection({
   }),
 });
 
-export const collections = { skills };
+/** How to use the Primitive Components `/ds-components` installs. */
+const components = defineCollection({
+  loader: glob({ pattern: '*.md', base: './src/content/components' }),
+  schema: z.object({
+    title: z.string(),
+    /** Position in the sidebar and for prev/next links. */
+    order: z.number(),
+    tagline: z.string(),
+    description: z.string(),
+    /** Prop tables to show, from data/component-props.ts. */
+    props: z.array(z.enum(propTableIds)).default([]),
+  }),
+});
+
+export const collections = { skills, components };

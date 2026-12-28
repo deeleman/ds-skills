@@ -35,6 +35,12 @@ declare module "react-native" {
     children?: ReactNode;
     testID?: string;
     accessibilityLabel?: string;
+    accessibilityRole?: "button" | "header" | "link";
+  }
+  export interface PressableProps extends Omit<ViewProps, "children" | "style"> {
+    children?: ReactNode | ((state: { pressed: boolean }) => ReactNode);
+    disabled?: boolean;
+    onPress?: () => void;
   }
   export interface TextProps {
     style?: StyleProp<TextStyle>;
@@ -42,7 +48,9 @@ declare module "react-native" {
     numberOfLines?: number;
     ellipsizeMode?: "head" | "middle" | "tail" | "clip";
     testID?: string;
+    accessibilityRole?: "button" | "header" | "link";
   }
+  export const Pressable: ComponentType<PressableProps>;
   export const View: ComponentType<ViewProps>;
   export const Text: ComponentType<TextProps>;
 }
