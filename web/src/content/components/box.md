@@ -127,3 +127,5 @@ export function AddButton({ onPress }: { onPress: () => void }) {
   );
 }
 ```
+
+For lists, inputs and other React Native elements, see [Styling with tokens](/components/styling/#on-react-native).

@@ -190,6 +190,8 @@ export function PopoverPanel({ floatingRef, floatingStyles, children }: PopoverP
 }
 ```
 
+For inputs, sticky headers, lists and React Native, see [Styling with tokens](/components/styling/).
+
 ## Do and don't
 
 | Do | Don't |

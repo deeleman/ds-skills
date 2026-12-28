@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { describe, it } from "node:test";
+import { fileURLToPath } from "node:url";
 import { propTables } from "../../web/src/data/component-props.ts";
+import { cssVariableName, emitCss } from "../scripts/emit-css.mjs";
+import { loadTokenSet } from "../scripts/tokens.mjs";
 
 // The prop tables on the site's Components pages, against the components' own types.
 const components = new URL("../../plugins/ds-skills/skills/ds-components/assets/components/", import.meta.url);
@@ -41,6 +44,25 @@ describe("documented props match the components", () => {
     it(`${platform}: Row and Column`, () => {
       assert.match(source(`${platform}/layout/Row/Row.tsx`), /reverse\?: boolean/);
       assert.deepEqual(documented("rowColumn"), ["reverse"]);
+    });
+  }
+});
+
+// Nothing else catches a misspelt variable: CSS ignores it, and cssVar takes any string.
+describe("documented CSS variables exist in tokens.css", async () => {
+  const system = (path) => fileURLToPath(new URL(`../../fixtures/design-system/src/${path}`, import.meta.url));
+  const css = emitCss(await loadTokenSet(system("tokens/index.ts"), system("brands/fernwood/index.ts")));
+  const known = new Set([...css.matchAll(/^\s*(--[\w-]+):/gm)].map((match) => match[1]));
+  const pages = new URL("../../web/src/content/components/", import.meta.url);
+
+  for (const page of readdirSync(pages)) {
+    it(page, () => {
+      const text = readFileSync(new URL(page, pages), "utf8");
+      const used = [
+        ...[...text.matchAll(/var\((--[\w-]+)\)/g)].map((match) => match[1]),
+        ...[...text.matchAll(/cssVar\("([^"]+)"\)/g)].map((match) => cssVariableName(match[1])),
+      ];
+      assert.deepEqual(used.filter((name) => !known.has(name)), []);
     });
   }
 });

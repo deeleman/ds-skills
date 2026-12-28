@@ -58,7 +58,7 @@ This is where your audits become a design system. `/ds-generate`:
 5. Validates the result and builds `tokens.css` and the DTCG files.
 6. Writes a decisions record explaining every choice.
 
-The result is a three-tier set: **Primitive Tokens** hold raw values, **Semantic Tokens** name the job (`bg.brand.strong`), and **Component Tokens** scope decisions to one component.
+The result is a three-tier set: **Primitive Tokens** hold raw values, **Semantic Tokens** name the job (`bg.brand.strong`), and **Component Tokens** scope decisions to one component. [Styling with tokens](/components/styling/) shows how to use them in your code.
 
 ## When to use it
 
