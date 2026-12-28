@@ -70,3 +70,4 @@ After `/ds-generate`. Run it again to refresh the components when your tokens ch
 - [Overview](/components/): set-up, and how token props work.
 - [Box](/components/box/), [Text](/components/text/) and [Flex, Row & Column](/components/flex/): examples and props for each.
 - [Patterns](/components/patterns/): common layouts, and building your own components.
+- [Styling with tokens](/components/styling/): CSS variables and `useTheme()`, for your own elements.
