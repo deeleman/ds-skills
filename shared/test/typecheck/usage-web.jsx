@@ -41,3 +41,18 @@ export const badStateProp = <Box states={{ hover: { padding: "lg" } }} />;
 export const badStateRing = <Box states={{ hover: { ring: true } }} />;
 // @ts-expect-error: Text has no states
 export const badTextStates = <Text states={{ hover: { bg: "brandPressed" } }} />;
+// @ts-expect-error: no free-form style
+export const badStyle = <Box style={{ padding: 13 }} />;
+// @ts-expect-error: no className
+export const badClassName = <Box as="section" className="card" />;
+// @ts-expect-error: Text takes no style either
+export const badTextStyle = <Text as="p" style={{ color: "red" }} />;
+// @ts-expect-error: nor a className
+export const badTextClassName = <Text className="lead" />;
+// @ts-expect-error: nor do the layout components
+export const badRowStyle = <Row as="ul" style={{ gap: 5 }} />;
+// @ts-expect-error: nor a className
+export const badColumnClassName = <Column className="stack" />;
+const passedOn = { id: "card", className: "card" };
+// @ts-expect-error: spreading props that hold a className is caught too
+export const badSpread = <Box {...passedOn} />;

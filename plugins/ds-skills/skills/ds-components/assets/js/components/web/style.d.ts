@@ -42,6 +42,11 @@ export interface BoxStyleProps extends SpacingProps {
     /** Set false to keep this size when a Flex parent runs out of space. */
     shrink?: boolean;
 }
+/** Not accepted: the components are styled through token props only. */
+export interface NoFreeFormStyle {
+    style?: never;
+    className?: never;
+}
 /** What a state may change: nothing that shifts the layout. */
 export interface StateStyle {
     bg?: BgKey;
@@ -64,10 +69,14 @@ export interface BoxStates {
 }
 /** A var() for a token prop value, or undefined for a value with no token. */
 export declare function tokenVar(group: TokenGroup, key: string | undefined): string | undefined;
-/** Splits token props from the rest, returning the style they make and the remaining props. */
+/** Splits token props from the rest, returning the style they make and the remaining props, without `style` and `className`. */
 export declare function boxStyle<P extends BoxStyleProps>(props: P): [CSSProperties, Omit<P, keyof BoxStyleProps>];
 /**
  * The custom properties holding each state's values, and the data-ds-<state>
  * attributes naming the ones set, which states.css matches on.
  */
 export declare function stateStyle(states: BoxStates | undefined): [CSSProperties, Record<string, string>];
+/** The element props a Box renders with. `layout` is how Flex adds its flexbox styles. */
+export declare function boxProps(props: BoxStyleProps & {
+    states?: BoxStates;
+}, layout?: CSSProperties): Record<string, unknown>;

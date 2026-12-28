@@ -5,7 +5,7 @@ description: Generate token-driven primitive and layout React components (Box, T
 
 # Primitive components
 
-Install the **primitive components** into the Design System Folder: `Box` (any element or view, styled only through tokens), `Text` (a Text Variant in a semantic text colour), and the layout components `Flex`, `Row` and `Column`. They are the base of the project's own UI kit. Their props accept token keys only, camelCased (`bg="neutralDefault"`, `padding="lg"`, `variant="titleMd"`), typed from the project's own token files, so a misspelt or retired token is a type error.
+Install the **primitive components** into the Design System Folder: `Box` (any element or view, styled only through tokens), `Text` (a Text Variant in a semantic text colour), and the layout components `Flex`, `Row` and `Column`. They are the base of the project's own UI kit. Their props accept token keys only, camelCased (`bg="neutralDefault"`, `padding="lg"`, `variant="titleMd"`), typed from the project's own token files, so a misspelt or retired token is a type error. They take no `style` or `className`: types reject both, and untyped callers have them dropped.
 
 There is one set per Target Platform, with the same API: **web** renders DOM elements styled with the CSS variables in `tokens.css` (an `as` prop picks the element), and **React Native** renders `View` and `Text` with values from `useTheme()`. The sources are in [assets/components/](assets/components/) for TypeScript and [assets/js/components/](assets/js/components/) for JavaScript (`.js` and `.jsx`, each with a `.d.ts` that types its props). The project context format is in [references/project-context.md](references/project-context.md). Read both before step 1.
 
@@ -31,7 +31,9 @@ The components go in `<DESIGN_SYSTEM_FOLDER>/src/components/`, one folder per co
 
 When the folder holds generated components in the other Code Language, install the new set, list the old generated files to delete, and confirm before deleting them.
 
-Done when the platforms and the files to write are settled.
+When refreshing, also search the project for `style` or `className` on `Box`, `Text`, `Flex`, `Row` or `Column` imported from the design system. Earlier versions accepted both; the new ones drop them, so those styles disappear. List each use with its file, line and closest replacement (see **No free-form styles** in step 5) before installing, and confirm. Leave the callers for the user to change.
+
+Done when the platforms and the files to write are settled, and on a refresh any `style` or `className` uses are listed.
 
 ## 3. Install
 
@@ -73,11 +75,15 @@ Explain:
   ```
 
   - Each state takes `bg`, `borderColor` and `elevation`; `focusVisible` also takes `ring`, the `interaction.focusRing` outline. `borderColor` recolours a border the element already has.
-  - An active state beats the same property in `style`. Any other property that changes by state goes in the project's own CSS, base value included: token props are inline styles, which a plain `.btn:hover` rule cannot override.
+  - A property outside those three that changes by state needs the component to render its own element (see **No free-form styles**).
   - `Text` has no `states`, because a label usually follows its parent's state, not its own.
 - **React Native:** render inside `<ThemeProvider>`. There is no `states` prop: use `Pressable` with values from `useTheme()`.
 - **Props:**
-  - Token props take token keys only, camelCased from the token paths; a group's `default` token also answers to the group's name (`bg="raised"`). `style` (and `className` on web) remain for the rare value no token covers.
+  - Token props take token keys only, camelCased from the token paths; a group's `default` token also answers to the group's name (`bg="raised"`).
+  - **No free-form styles:** no `style` or `className`, on either platform, so nothing drifts from the token set. When the props fall short:
+    - a missing value is a missing token: add it with `/ds-generate`, and the props accept it;
+    - a property the props do not cover (`position`, `overflow`, a grid, a transition) belongs to a component in the design system that renders its own element, styled with the variables in `tokens.css` on web or `useTheme()` on React Native, with the primitives inside it.
+  - `as` takes an element, or a component that accepts `style`, which is how the token styles reach it. Another primitive (`as={Text}`) drops them.
   - Layout: `width`, `height` and their `min`/`max` forms take size tokens or `"full"`; `grow` and `shrink={false}` control a child in a `Flex`; `borderSide` limits borders to some sides (a divider is `<Box borderSide="bottom" borderWidth="hairline" />`).
   - `Flex` defaults to a row on both platforms; `Text` has no default margins.
   - `tokenKeys(group)` from `components/shared/keys.<ext>` lists the keys a prop accepts, for tools such as Storybook controls.

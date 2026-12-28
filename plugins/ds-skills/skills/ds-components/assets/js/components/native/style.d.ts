@@ -41,6 +41,11 @@ export interface BoxStyleProps extends SpacingProps {
     /** Set false to keep this size when a Flex parent runs out of space. */
     shrink?: boolean;
 }
+/** Not accepted: the components are styled through token props only. */
+export interface NoFreeFormStyle {
+    style?: never;
+    className?: never;
+}
 /** The slice of a resolved theme the components read. */
 export interface ThemeValues {
     readonly primitive: unknown;
@@ -48,5 +53,5 @@ export interface ThemeValues {
 }
 /** The resolved value of a token prop in a theme, or undefined. */
 export declare function tokenValue(theme: ThemeValues, group: TokenGroup, key: string | undefined): unknown;
-/** Splits token props from the rest, returning the style they make and the remaining props. */
+/** Splits token props from the rest, returning the style they make and the remaining props, without `style` and `className`. */
 export declare function boxStyle<P extends BoxStyleProps>(theme: ThemeValues, props: P): [ViewStyle, Omit<P, keyof BoxStyleProps>];

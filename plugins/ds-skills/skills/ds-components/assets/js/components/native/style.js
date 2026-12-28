@@ -43,7 +43,9 @@ const SIDES = {
     y: ["Top", "Bottom"],
 };
 const BORDER_PROPS = new Set(["borderColor", "borderWidth", "borderSide"]);
-/** Splits token props from the rest, returning the style they make and the remaining props. */
+// Types reject these; they are also dropped here, for untyped callers.
+const FREE_FORM = new Set(["style", "className"]);
+/** Splits token props from the rest, returning the style they make and the remaining props, without `style` and `className`. */
 export function boxStyle(theme, props) {
     const style = {};
     const rest = {};
@@ -79,7 +81,7 @@ export function boxStyle(theme, props) {
             if (value === false)
                 style.flexShrink = 0;
         }
-        else if (!BORDER_PROPS.has(name)) {
+        else if (!BORDER_PROPS.has(name) && !FREE_FORM.has(name)) {
             rest[name] = value;
         }
     }

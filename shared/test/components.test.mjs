@@ -44,9 +44,16 @@ describe("web components", () => {
     assert.match(markup, /border-style:solid;border-width:var\(--border-width-thin\);border-color:var\(--border-neutral-strong\)/);
   });
 
-  it("Box renders the element asked for, passes other props through, and lets style win", () => {
-    const markup = html("Box", { as: "section", id: "main", "aria-label": "Shop", padding: "lg", style: { padding: 0 } });
-    assert.match(markup, /^<section id="main" aria-label="Shop" style="padding:0"/);
+  it("Box renders the element asked for, and passes other props through", () => {
+    const markup = html("Box", { as: "section", id: "main", "aria-label": "Shop", padding: "lg" });
+    assert.match(markup, /^<section id="main" aria-label="Shop" style="padding:var\(--space-lg\)"/);
+  });
+
+  it("drop style and className from untyped callers", () => {
+    for (const name of ["Box", "Text", "Flex", "Row", "Column"]) {
+      const props = { id: "x", padding: "lg" };
+      assert.equal(html(name, { ...props, style: { padding: 13, color: "red" }, className: "card" }), html(name, props), name);
+    }
   });
 
   it("Box ignores a value that is not a token", () => {
@@ -148,6 +155,12 @@ describe("native styles", () => {
     assert.equal(style.backgroundColor, themes.light.semantic.bg.neutral.default);
     assert.equal(style.paddingHorizontal, themes.light.primitive.space.md);
     assert.equal(style.borderRadius, themes.light.primitive.radius.lg);
+    assert.deepEqual(rest, { testID: "card" });
+  });
+
+  it("drop style and className from untyped callers", () => {
+    const [style, rest] = native.boxStyle(themes.light, { padding: "md", style: { padding: 13 }, className: "p-4", testID: "card" });
+    assert.deepEqual(style, { padding: themes.light.primitive.space.md });
     assert.deepEqual(rest, { testID: "card" });
   });
 

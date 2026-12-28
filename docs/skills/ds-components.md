@@ -52,7 +52,11 @@ src/components/
   ```
 
   Each state takes `bg`, `borderColor` and `elevation`, and `focusVisible` can draw the token focus ring. React Native has no `states` prop: use `Pressable` with `useTheme()`.
-- **Escape hatches remain:** `style` and `className` are still there for the rare value no token covers. On the web, token props are inline styles, so a plain `.btn:hover` rule cannot override them: use `states`, or keep that property in your CSS altogether.
+- **No escape hatches:** the components take no `style` or `className`. Both are type errors, and are dropped at runtime for untyped code, so nothing built on them can drift from your tokens. See [ADR 0015](../adr/0015-primitives-take-no-style-or-classname.md). When the props are not enough:
+  - **A value is missing:** add the token with `/ds-generate`, and the props accept it.
+  - **A CSS property is missing** (`position`, `overflow`, a grid, a transition): write a component in your design system that renders its own element, styled with the variables in `tokens.css` or with `useTheme()`, and put the primitives inside it.
+
+Upgrading from a version that accepted `style` and `className`? Run `/ds-components` again: it lists every use it finds before replacing the components, and leaves those edits to you.
 
 ## Requirements
 

@@ -48,6 +48,12 @@ export interface BoxStyleProps extends SpacingProps {
   shrink?: boolean;
 }
 
+/** Not accepted: the components are styled through token props only. */
+export interface NoFreeFormStyle {
+  style?: never;
+  className?: never;
+}
+
 /** What a state may change: nothing that shifts the layout. */
 export interface StateStyle {
   bg?: BgKey;
@@ -115,13 +121,16 @@ const SIDES: Record<BorderSide, string[]> = {
 
 const BORDER_PROPS = new Set(["borderColor", "borderWidth", "borderSide"]);
 
+// Types reject these; they are also dropped here, for untyped callers.
+const FREE_FORM = new Set(["style", "className"]);
+
 /** A var() for a token prop value, or undefined for a value with no token. */
 export function tokenVar(group: TokenGroup, key: string | undefined): string | undefined {
   const path = key === undefined ? undefined : tokenPath(group, key);
   return path ? cssVar(path) : undefined;
 }
 
-/** Splits token props from the rest, returning the style they make and the remaining props. */
+/** Splits token props from the rest, returning the style they make and the remaining props, without `style` and `className`. */
 export function boxStyle<P extends BoxStyleProps>(props: P): [CSSProperties, Omit<P, keyof BoxStyleProps>] {
   const style: Record<string, string | number> = {};
   const rest: Record<string, unknown> = {};
@@ -140,7 +149,7 @@ export function boxStyle<P extends BoxStyleProps>(props: P): [CSSProperties, Omi
       if (value) style.flexGrow = 1;
     } else if (name === "shrink") {
       if (value === false) style.flexShrink = 0;
-    } else if (!BORDER_PROPS.has(name)) {
+    } else if (!BORDER_PROPS.has(name) && !FREE_FORM.has(name)) {
       rest[name] = value;
     }
   }
@@ -176,4 +185,12 @@ export function stateStyle(states: BoxStates | undefined): [CSSProperties, Recor
     if (set.length > 0) attributes[`data-ds-${name}`] = set.join(" ");
   }
   return [style as CSSProperties, attributes];
+}
+
+/** The element props a Box renders with. `layout` is how Flex adds its flexbox styles. */
+export function boxProps(props: BoxStyleProps & { states?: BoxStates }, layout?: CSSProperties): Record<string, unknown> {
+  const { states, ...others } = props;
+  const [tokenStyle, rest] = boxStyle(others);
+  const [stateVars, stateAttributes] = stateStyle(states);
+  return { ...rest, ...stateAttributes, style: { ...tokenStyle, ...stateVars, ...layout } };
 }

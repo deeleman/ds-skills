@@ -3,11 +3,11 @@
 
 import { View, type ViewProps } from "react-native";
 import { useTheme } from "../../{{THEME_DIR}}/index.native.ts";
-import { boxStyle, type BoxStyleProps } from "../../style.ts";
+import { boxStyle, type BoxStyleProps, type NoFreeFormStyle } from "../../style.ts";
 
-export type BoxProps = BoxStyleProps & ViewProps;
+export type BoxProps = BoxStyleProps & NoFreeFormStyle & Omit<ViewProps, keyof NoFreeFormStyle>;
 
-export function Box({ style, ...props }: BoxProps) {
+export function Box(props: BoxProps) {
   const [tokenStyle, rest] = boxStyle(useTheme(), props);
-  return <View {...rest} style={[tokenStyle, style]} />;
+  return <View {...rest} style={tokenStyle} />;
 }

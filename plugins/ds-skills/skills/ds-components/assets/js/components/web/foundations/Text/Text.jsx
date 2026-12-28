@@ -6,7 +6,7 @@ import { tokenPath } from "../../../shared/keys.js";
 import { cssVar } from "../../{{THEME_DIR}}/css.js";
 const FIELDS = ["fontFamily", "fontWeight", "fontSize", "lineHeight", "letterSpacing"];
 export function Text({ as, variant = "bodyMd", color = "primary", align, truncate, ...props }) {
-    const [spacing, { style, ...rest }] = boxStyle(props);
+    const [spacing, rest] = boxStyle(props);
     const variantPath = tokenPath("textVariant", variant);
     const textStyle = {
         // Headings and paragraphs lose the browser's margins; spacing comes from tokens.
@@ -17,5 +17,5 @@ export function Text({ as, variant = "bodyMd", color = "primary", align, truncat
         ...(truncate && { overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }),
     };
     const Element = as ?? "span";
-    return <Element {...rest} style={{ ...textStyle, ...spacing, ...style }}/>;
+    return <Element {...rest} style={{ ...textStyle, ...spacing }}/>;
 }

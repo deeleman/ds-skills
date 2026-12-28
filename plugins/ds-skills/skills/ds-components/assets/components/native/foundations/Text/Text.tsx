@@ -4,15 +4,15 @@
 import { Text as NativeText, type TextProps as NativeTextProps, type TextStyle } from "react-native";
 import { useTheme } from "../../{{THEME_DIR}}/index.native.ts";
 import type { TextColorKey, TextVariantKey } from "../../../shared/keys.ts";
-import { boxStyle, tokenValue, type SpacingProps } from "../../style.ts";
+import { boxStyle, tokenValue, type NoFreeFormStyle, type SpacingProps } from "../../style.ts";
 
-export type TextProps = SpacingProps & {
+export type TextProps = SpacingProps & NoFreeFormStyle & {
   variant?: TextVariantKey;
   color?: TextColorKey;
   align?: "start" | "center" | "end";
   /** Cut to one line with an ellipsis. */
   truncate?: boolean;
-} & NativeTextProps;
+} & Omit<NativeTextProps, keyof NoFreeFormStyle>;
 
 interface VariantValues {
   fontFamily?: string | readonly string[];
@@ -41,7 +41,7 @@ function variantStyle(values: VariantValues | undefined): TextStyle {
 
 const ALIGN = { start: "left", center: "center", end: "right" } as const;
 
-export function Text({ variant = "bodyMd" as TextVariantKey, color = "primary" as TextColorKey, align, truncate, style, ...props }: TextProps) {
+export function Text({ variant = "bodyMd" as TextVariantKey, color = "primary" as TextColorKey, align, truncate, ...props }: TextProps) {
   const theme = useTheme();
   const [spacing, rest] = boxStyle(theme, props);
   const textStyle: TextStyle = {
@@ -49,5 +49,5 @@ export function Text({ variant = "bodyMd" as TextVariantKey, color = "primary" a
     color: tokenValue(theme, "textColor", color) as string | undefined,
     ...(align && { textAlign: ALIGN[align] }),
   };
-  return <NativeText {...rest} {...(truncate && { numberOfLines: 1, ellipsizeMode: "tail" as const })} style={[spacing, textStyle, style]} />;
+  return <NativeText {...rest} {...(truncate && { numberOfLines: 1, ellipsizeMode: "tail" as const })} style={[spacing, textStyle]} />;
 }

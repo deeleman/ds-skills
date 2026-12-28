@@ -46,6 +46,12 @@ export interface BoxStyleProps extends SpacingProps {
   shrink?: boolean;
 }
 
+/** Not accepted: the components are styled through token props only. */
+export interface NoFreeFormStyle {
+  style?: never;
+  className?: never;
+}
+
 /** The slice of a resolved theme the components read. */
 export interface ThemeValues {
   readonly primitive: unknown;
@@ -99,7 +105,10 @@ const SIDES: Record<BorderSide, string[]> = {
 
 const BORDER_PROPS = new Set(["borderColor", "borderWidth", "borderSide"]);
 
-/** Splits token props from the rest, returning the style they make and the remaining props. */
+// Types reject these; they are also dropped here, for untyped callers.
+const FREE_FORM = new Set(["style", "className"]);
+
+/** Splits token props from the rest, returning the style they make and the remaining props, without `style` and `className`. */
 export function boxStyle<P extends BoxStyleProps>(theme: ThemeValues, props: P): [ViewStyle, Omit<P, keyof BoxStyleProps>] {
   const style: Record<string, unknown> = {};
   const rest: Record<string, unknown> = {};
@@ -122,7 +131,7 @@ export function boxStyle<P extends BoxStyleProps>(theme: ThemeValues, props: P):
       if (value) style.flexGrow = 1;
     } else if (name === "shrink") {
       if (value === false) style.flexShrink = 0;
-    } else if (!BORDER_PROPS.has(name)) {
+    } else if (!BORDER_PROPS.has(name) && !FREE_FORM.has(name)) {
       rest[name] = value;
     }
   }

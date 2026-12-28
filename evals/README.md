@@ -121,6 +121,7 @@ Tags carry the skill, the kind, and `smoke` or `smoke-e2e`. The runner selects o
 | K-E6 | e2e | a generated file with local changes: shows the diff and asks (after validating, so it needs Bash) |
 | K-E7 | e2e | a JavaScript token set with no CODE_LANGUAGE: .js/.jsx sets with .d.ts, JS export map, jsconfig type-check |
 | K-E8 | e2e | web only: installs `states.css` with its export, and the handover says to import it |
+| K-E9 | e2e | refresh with `style` and `className` on primitives: lists the uses and leaves the callers alone |
 | K-G1 | known-gap | single-mode tokens are validated without --modes |
 | K-G2 | known-gap | with two brands, asks which one to validate against |
 | P-T1 | trigger, smoke | fires on a request to spec a component before building it |

@@ -4,7 +4,7 @@
 import { View } from "react-native";
 import { useTheme } from "../../{{THEME_DIR}}/index.native.js";
 import { boxStyle } from "../../style.js";
-export function Box({ style, ...props }) {
+export function Box(props) {
     const [tokenStyle, rest] = boxStyle(useTheme(), props);
-    return <View {...rest} style={[tokenStyle, style]}/>;
+    return <View {...rest} style={tokenStyle}/>;
 }
