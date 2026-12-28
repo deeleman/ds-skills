@@ -2,12 +2,12 @@
 stage: build
 order: 7
 tagline: Primitives whose props only accept your design tokens.
-description: Install token-driven Box, Text, Flex, Row and Column components for React DOM and React Native, typed to your tokens.
-produces: Box, Text, Flex, Row, Column
+description: Install token-driven Box, Text, TextInput, Flex, Row and Column components for React DOM and React Native, typed to your tokens.
+produces: Box, Text, TextInput, Flex, Row, Column
 reads:
   - Your token set and theme runtime from `/ds-generate`
 writes:
-  - "`Box`, `Text`, `Flex`, `Row` and `Column` for React DOM, React Native or both"
+  - "`Box`, `Text`, `TextInput`, `Flex`, `Row` and `Column` for React DOM, React Native or both"
 examples:
   - prompt: /ds-components
     note: Installs the primitives for your Target Platforms.
@@ -15,8 +15,10 @@ examples:
     note: Replaces only the files it generated, and asks before touching ones you edited.
 can:
   - Type every prop to your tokens, so a misspelt or retired token is a compile-time error.
-  - Give one API on two platforms. DOM elements reading CSS variables on the web, `View` and `Text` with `useTheme()` on React Native.
+  - Give one API on two platforms. DOM elements reading CSS variables on the web, `View`, `Text` and `TextInput` with `useTheme()` on React Native.
   - Style hover, open, selected, focus, pressed and disabled states with tokens on the web, text colour and underline included, through the `states` prop.
+  - Position, layer, fade and change with the screen through props, so you never write a stylesheet or a media query. Breakpoints and fades are web only.
+  - Forward `ref` to the element, on React 18 and 19.
   - Ship `.js` and `.jsx` with `.d.ts` types for JavaScript projects, so your editor still catches mistakes.
   - Accept a group's name for its default token, so `bg="raised"` works as well as `bg="raisedDefault"`.
 cannot:
@@ -28,7 +30,7 @@ faq:
   - q: What if I need a value no token covers?
     a: "Add the token with `/ds-generate`, and the props accept it. There is no `style` or `className` to fall back on, so nothing drifts from your token set."
   - q: What if I need a CSS property the props don't cover?
-    a: "Write a component in your design system that renders its own element, styled with your CSS variables or `useTheme()`, and put the primitives inside it. See [an example](/components/patterns/#when-the-props-fall-short)."
+    a: "Write a component in your design system that renders its own element, with an inline style from `cssVar()` or `useTheme()`, and put the primitives inside it. See [an example](/components/patterns/#when-the-props-fall-short)."
   - q: Does switching to dark mode re-render everything?
     a: Not on the web. The components read CSS variables, so the switch is pure CSS.
   - q: How do I style hover and focus?
@@ -42,7 +44,7 @@ next:
 
 ## What it does
 
-`/ds-components` installs five small components that are the base of your UI kit:
+`/ds-components` installs six small components that are the base of your UI kit:
 
 ```tsx
 <Column as="main" padding="lg" gap="md" bg="neutralDefault">
@@ -54,7 +56,7 @@ next:
 ```
 
 - **Props take design tokens only:** spacing, sizes, `bg`, borders, `radius`, `elevation`, plus `variant` and `color` on `Text`.
-- **No free-form styles:** there is no `style` or `className`, so components can't drift from your tokens.
+- **No CSS to write:** states, transitions, position, breakpoints and placeholders are props. There is no `style` or `className`, so components can't drift from your tokens.
 - **Typos are caught at compile time,** because the prop types come from your token files.
 - **One API, two platforms:** React DOM and React Native share the same token props. The web adds `states` for hover, open, selected, focus, pressed and disabled styles.
 - **`Flex` covers layout,** and `Row` and `Column` fix the direction.
@@ -68,6 +70,6 @@ After `/ds-generate`. Run it again to refresh the components when your tokens ch
 ## Use the components
 
 - [Overview](/components/): set-up, and how token props work.
-- [Box](/components/box/), [Text](/components/text/) and [Flex, Row & Column](/components/flex/): examples and props for each.
+- [Box](/components/box/), [Text](/components/text/), [TextInput](/components/text-input/) and [Flex, Row & Column](/components/flex/): examples and props for each.
 - [Patterns](/components/patterns/): common layouts, and building your own components.
-- [Styling with tokens](/components/styling/): CSS variables and `useTheme()`, for your own elements.
+- [Styling with tokens](/components/styling/): `cssVar()` and `useTheme()`, for your own elements.

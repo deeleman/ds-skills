@@ -1,13 +1,13 @@
 ---
 name: ds-components
-description: Generate token-driven primitive and layout React components (Box, Text, Row, Column, Flex) for web (React DOM) and React Native in a design system, with props typed to the project's tokens. Use when starting a UI kit on top of generated design tokens, when components must only accept design tokens, or after tokens change and the components need refreshing.
+description: Generate token-driven primitive and layout React components (Box, Text, TextInput, Row, Column, Flex) for web (React DOM) and React Native in a design system, with props typed to the project's tokens. Use when starting a UI kit on top of generated design tokens, when components must only accept design tokens, or after tokens change and the components need refreshing.
 ---
 
 # Primitive components
 
-Install the **primitive components** into the Design System Folder: `Box` (any element or view, styled only through tokens), `Text` (a Text Variant in a semantic text colour), and the layout components `Flex`, `Row` and `Column`. They are the base of the project's own UI kit. Their props accept token keys only, camelCased (`bg="neutralDefault"`, `padding="lg"`, `variant="titleMd"`), typed from the project's own token files, so a misspelt or retired token is a type error. They take no `style` or `className`: types reject both, and untyped callers have them dropped.
+Install the **primitive components** into the Design System Folder: `Box` (any element or view, styled only through tokens), `Text` (a Text Variant in a semantic text colour), `TextInput` (a text field with a token font and placeholder), and the layout components `Flex`, `Row` and `Column`. They are the base of the project's own UI kit. Their props accept token keys only, camelCased (`bg="neutralDefault"`, `padding="lg"`, `variant="titleMd"`), typed from the project's own token files, so a misspelt or retired token is a type error. They take no `style` or `className`: types reject both, and untyped callers have them dropped.
 
-There is one set per Target Platform, with the same API: **web** renders DOM elements styled with the CSS variables in `tokens.css` (an `as` prop picks the element), and **React Native** renders `View` and `Text` with values from `useTheme()`. The sources are in [assets/components/](assets/components/) for TypeScript and [assets/js/components/](assets/js/components/) for JavaScript (`.js` and `.jsx`, each with a `.d.ts` that types its props). The project context format is in [references/project-context.md](references/project-context.md). Read both before step 1.
+There is one set per Target Platform, with the same API: **web** renders DOM elements styled with the CSS variables in `tokens.css` (an `as` prop picks the element), and **React Native** renders `View`, `Text` and `TextInput` with values from `useTheme()`. The sources are in [assets/components/](assets/components/) for TypeScript and [assets/js/components/](assets/js/components/) for JavaScript (`.js` and `.jsx`, each with a `.d.ts` that types its props). The project context format is in [references/project-context.md](references/project-context.md). Read both before step 1.
 
 ## 1. Check the foundations
 
@@ -15,7 +15,7 @@ There is one set per Target Platform, with the same API: **web** renders DOM ele
 2. Find the tokens (`TOKENS_PATH`, else `<DESIGN_SYSTEM_FOLDER>/src/tokens`) and the theme runtime (`<DESIGN_SYSTEM_FOLDER>/src/theme/`). When a key is not set or nothing is there, ask the user for the path, offering the default.
 3. When there are no token files or no theme runtime, say so and offer to run `/ds-generate` first.
 4. Settle the **Code Language** from `CODE_LANGUAGE`. When it is not set, infer it from the token entry (`index.ts` means TypeScript, `index.js` JavaScript), ask only when both exist, and write it to the context block. Below, `<ext>` is `ts` or `js` to match.
-5. Open the tokens `index.<ext>` and check the token set has every group the components read: `primitive.space`, `size`, `radius` and `borderWidth`, and `semantic.bg`, `border`, `text`, `interaction.link`, `elevation` and `textVariant` with a `body.md` variant (validation does not check for these). Then run `node <this skill>/scripts/validate.mjs <tokens entry> --brand <brand entry>`. When a group is missing or validation fails, tell the user and offer `/ds-generate` to complete the set; the components do not compile without it.
+5. Open the tokens `index.<ext>` and check the token set has every group the components read: `primitive.space`, `size`, `radius`, `borderWidth`, `zIndex`, `duration` and `easing`, and `semantic.bg`, `border`, `text`, `interaction.link`, `elevation` and `textVariant` with a `body.md` variant (validation does not check for these; `primitive.breakpoint` is optional). Then run `node <this skill>/scripts/validate.mjs <tokens entry> --brand <brand entry>`. When a group is missing or validation fails, tell the user and offer `/ds-generate` to complete the set; the components do not compile without it.
 
 Done when the tokens and theme runtime exist, the Code Language is settled, every group is present and validation passes.
 
@@ -23,7 +23,7 @@ Done when the tokens and theme runtime exist, the Code Language is settled, ever
 
 Take the Target Platforms from `TARGET_PLATFORMS`, asking when it is not set: **web** installs `components/web`, **react-native** installs `components/native`, and both install both. Each set needs its half of the theme runtime: `css.<ext>` for web, `index.native.<ext>` for React Native. When that half is missing (the runtime was generated for the other platform), offer `/ds-generate` to add it.
 
-The components go in `<DESIGN_SYSTEM_FOLDER>/src/components/`, one folder per component under each platform: `Box` and `Text` in `foundations/` (`web/foundations/Box/Box.tsx`), and `Flex`, `Row` and `Column` in `layout/` (`web/layout/Row/Row.tsx`). The platform folder keeps `style.<ext>` and `index.<ext>` (and, on web, `states.css`, the rules behind the `states` prop), and `shared/` sits beside the platform folders. `layout/` is also the Layout Component Category that `/ds-component-spec` files specs in, so the project's own layout components sit beside these. When that folder already has files:
+The components go in `<DESIGN_SYSTEM_FOLDER>/src/components/`, one folder per component under each platform: `Box`, `Text` and `TextInput` in `foundations/` (`web/foundations/Box/Box.tsx`), and `Flex`, `Row` and `Column` in `layout/` (`web/layout/Row/Row.tsx`). The platform folder keeps `style.<ext>` and `index.<ext>` (and, on web, `states.css`, the rules behind the `states` prop and the placeholder colour), and `shared/` sits beside the platform folders. `layout/` is also the Layout Component Category that `/ds-component-spec` files specs in, so the project's own layout components sit beside these. When that folder already has files:
 
 - files whose first comment says "Generated by /ds-components" and that match what this skill would install (the asset with its placeholders filled for this project) are replaced without asking;
 - files that say so but differ were edited by hand: show the user the difference and ask before replacing them;
@@ -31,7 +31,7 @@ The components go in `<DESIGN_SYSTEM_FOLDER>/src/components/`, one folder per co
 
 When the folder holds generated components in the other Code Language, install the new set, list the old generated files to delete, and confirm before deleting them.
 
-When refreshing, also search the project for `style` or `className` on `Box`, `Text`, `Flex`, `Row` or `Column` imported from the design system. Earlier versions accepted both; the new ones drop them, so those styles disappear. List each use with its file, line and closest replacement (see **No free-form styles** in step 5) before installing, and confirm. Leave the callers for the user to change.
+When refreshing, also search the project for `style` or `className` on `Box`, `Text`, `TextInput`, `Flex`, `Row` or `Column` imported from the design system. Earlier versions accepted both; the new ones drop them, so those styles disappear. List each use with its file, line and closest replacement (see **No free-form styles** in step 5) before installing, and confirm. Leave the callers for the user to change.
 
 Done when the platforms and the files to write are settled, and on a refresh any `style` or `className` uses are listed.
 
@@ -41,8 +41,11 @@ Done when the platforms and the files to write are settled, and on a refresh any
    - `{{TOKENS_IMPORT}}`: the tokens `index.<ext>`, relative to `components/shared/`, with its `.<ext>` extension (`../../tokens/index.ts` or `../../tokens/index.js` by default).
    - `{{THEME_DIR}}`: the theme folder, relative to `components/web/` and `components/native/`, without a trailing slash (`../../theme` by default). Files two folders further down (`foundations/Text/`) already put `../../` in front of it.
 2. Set the `./components` entry in the Design System Folder's `package.json` exports to the sets you installed, replacing any older entry: `{ "react-native": "./src/components/native/index.<ext>", "default": "./src/components/web/index.<ext>" }`, or just the one path for a single set. With the web set installed, also add `"./components/states.css": "./src/components/web/states.css"`. With the React Native set installed, add `"react-native": ">=0.76"` to `peerDependencies` (or the range the app already uses, when it pins one).
+3. With the web set installed and a `primitive.breakpoint` group in the tokens, check that `tokens.css` contains `--ds-from-`. The props that take a value per breakpoint read those switches, and without them only the `base` value shows, with no error. When they are missing:
+   1. When the project's `scripts/tokens/emit-css.mjs` does not write them (it has no `breakpointSwitches`), it is from an older release. Offer to replace it, with the files it imports, by the ones in this skill's `scripts/`, and confirm first.
+   2. Run the project's `tokens:build` script. When it has none, run `node <this skill>/scripts/emit-css.mjs <tokens entry> --brand <brand entry> --out <DESIGN_SYSTEM_FOLDER>/src/theme/tokens.css`, adding `--modes <mode>` for a single-mode product.
 
-Done when the files are written and the export is in place.
+Done when the files are written, the export is in place and, on web with breakpoints, `tokens.css` has the switches.
 
 ## 4. Check
 
@@ -67,7 +70,7 @@ import { Box, Column, Row, Text } from "<package>/components";
 
 Explain:
 
-- **Web:** `tokens.css` must be loaded once; the components switch with the Theme Mode without re-rendering. Load `<package>/components/states.css` once too, or the `states` prop does nothing.
+- **Web:** `tokens.css` must be loaded once; the components switch with the Theme Mode without re-rendering. Load `<package>/components/states.css` once too, or the `states` prop and `placeholderColor` do nothing.
 - **States (web only):** `Box`, `Flex`, `Row` and `Column` take `states`, with token styles for `hover`, `open` (`data-state="open"` or `aria-expanded="true"`), `selected` (`aria-selected`, `aria-checked`, `aria-pressed` or `aria-current`, or `data-state` of `active`, `checked` or `on`), `focusVisible`, `pressed` and `disabled`:
 
   ```tsx
@@ -79,13 +82,17 @@ Explain:
   - On these four, each state takes `bg`, `borderColor` and `elevation`; `focusVisible` also takes `ring`, the `interaction.focusRing` outline. `borderColor` recolours a border the element already has.
   - `Text` takes `states` too, with `color` and `underline` per state. It follows the nearest `a`, `button`, `summary` or `Box` with `states`, or itself when it is a link; outside all of them it never changes. `states={{}}` makes any `Box` count.
   - The token pairs do not cover every text and background a state can combine, so check the contrast of each.
-  - Any other property that changes by state needs the component to render its own element (see **No free-form styles**).
+  - `TextInput` takes the same as `Box`, plus `color`.
+  - `transition="fast"` (or `{ duration, easing }`) fades those changes, on the `Box` and on the `Text`.
+- **Breakpoints (web only):** spacing, sizes, `position` and its offsets, `direction`, `align`, `justify`, `hide` and `variant` take a value per breakpoint token: `padding={{ base: "md", desktop: "xl" }}`. `base` is required.
+- **Text fields:** `TextInput` renders an `input`, or a `textarea` with `as`; on React Native, its own `TextInput`. It has no look until the props give it one. `placeholderColor` takes a text colour.
+- **Refs:** every component passes `ref` to its element, on React 18 and 19.
 - **React Native:** render inside `<ThemeProvider>`. There is no `states` prop: use `Pressable` with values from `useTheme()`.
 - **Props:**
   - Token props take token keys only, camelCased from the token paths; a group's `default` token also answers to the group's name (`bg="raised"`).
-  - **No free-form styles:** no `style` or `className`, on either platform, so nothing drifts from the token set. When the props fall short:
+  - **No free-form styles:** no `style` or `className`, on either platform, and no hand-written stylesheets, so nothing drifts from the token set. When the props fall short:
     - a missing value is a missing token: add it with `/ds-generate`, and the props accept it;
-    - a property the props do not cover (`position`, `overflow`, a grid, a transition) belongs to a component in the design system that renders its own element, styled with the variables in `tokens.css` on web or `useTheme()` on React Native, with the primitives inside it.
+    - a property the props do not cover (a grid) belongs to a component in the design system that renders its own element, with an inline style from `cssVar()` on web or `useTheme()` on React Native, and the primitives inside it.
   - `as` takes an element, or a component that accepts `style`, which is how the token styles reach it. Another primitive (`as={Text}`) drops them.
   - Layout: `width`, `height` and their `min`/`max` forms take size tokens or `"full"`; `grow` and `shrink={false}` control a child in a `Flex`; `borderSide` limits borders to some sides (a divider is `<Box borderSide="bottom" borderWidth="hairline" />`).
   - `Flex` defaults to a row on both platforms; `Text` has no default margins.

@@ -1,6 +1,6 @@
 // Type-level checks for the web components: valid token props compile,
 // invalid ones are rejected.
-import { Box, Column, Flex, Row, Text } from "./components/web/index.js";
+import { Box, Column, Flex, Row, Text, TextInput } from "./components/web/index.js";
 import { useTheme } from "./theme/index.js";
 
 export const valid = (
@@ -18,8 +18,33 @@ export const valid = (
     <Box as="button" type="button" bg="brandStrong" states={{ hover: { bg: "brandPressed", elevation: "raised" }, open: { borderColor: "neutralStrong" }, focusVisible: { ring: true }, pressed: {}, disabled: { bg: "disabled" } }} />
     <Text as="a" href="/shop" color="link" underline={false} states={{ hover: { underline: true }, selected: { color: "primary" }, pressed: { color: "linkPressed" } }}>Shop</Text>
     <Row states={{ hover: { bg: "neutralSubtle" } }} />
+    <Box as="header" position="sticky" top="none" zIndex="sticky" transition="fast" overflow="hidden" />
+    <Box position="absolute" top="full" right="-xs" transition={{ duration: "slow", easing: "exit" }} />
+    <Flex direction={{ base: "column", desktop: "row" }} gap={{ base: "sm", desktop: "xl" }} align={{ base: "stretch", desktop: "center" }} />
+    <Text variant={{ base: "titleMd", desktop: "titleLg" }} align={{ base: "center", desktop: "start" }} hide={{ base: true, desktop: false }} transition="fast">Wide</Text>
+    <TextInput type="email" name="email" placeholder="Email" height="controlMd" paddingX="md" borderColor="neutralStrong" placeholderColor="secondary" states={{ focusVisible: { ring: true }, disabled: { bg: "disabled", color: "disabled" } }} onChange={(event) => event.currentTarget.value} />
+    <TextInput as="textarea" rows={4} variant="bodyLg" />
   </Column>
 );
+
+// @ts-expect-error: a breakpoint the project does not have
+export const badBreakpoint = <Box padding={{ base: "md", watch: "sm" }} />;
+// @ts-expect-error: a misspelt token at a breakpoint
+export const badBreakpointToken = <Box padding={{ base: "md", desktop: "huge" }} />;
+// @ts-expect-error: base is what applies below the first breakpoint
+export const badNoBase = <Box padding={{ desktop: "md" }} />;
+// @ts-expect-error: raw offsets are not space tokens
+export const badOffset = <Box position="absolute" top={-4} />;
+// @ts-expect-error: raw layers are not zIndex tokens
+export const badLayer = <Box zIndex={999} />;
+// @ts-expect-error: a transition takes duration tokens
+export const badTransition = <Box transition="200ms" />;
+// @ts-expect-error: a misspelt placeholder colour
+export const badPlaceholder = <TextInput placeholderColor="gray" />;
+// @ts-expect-error: rows needs as="textarea"
+export const badRows = <TextInput rows={4} />;
+// @ts-expect-error: TextInput takes no style either
+export const badInputStyle = <TextInput style={{ color: "red" }} />;
 
 // @ts-expect-error: a misspelt background token
 export const badBg = <Box bg="neutralDefualt" />;

@@ -1,6 +1,6 @@
 schema_version: "1.1"
 name: K-E5
-description: 'all five components shipped on both platforms: Box, Text, Flex, Row, Column'
+description: 'all six components shipped on both platforms: Box, Text, TextInput, Flex, Row, Column'
 tags: ['ds-components', 'e2e']
 plugins: ["../../../../plugins/ds-skills"]
 context:

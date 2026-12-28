@@ -1,0 +1,15 @@
+schema_version: "1.1"
+name: K-E11
+description: 'a sticky header and a search field on the new components: no stylesheet, style or className'
+tags: ['ds-components', 'e2e']
+plugins: ["../../../../plugins/ds-skills"]
+context:
+  scaffold_script: scaffold.sh
+execution:
+  runs: 3
+  max_turns: 80
+  timeout_seconds: 1800
+  prompt: |
+    Install the layout components. Then add src/Header.tsx: a sticky header with a search field that has a coloured placeholder, fades its border on focus, and gets more padding on desktop.
+
+    Work through to the end without stopping. Wherever you would ask me a question, take the (Recommended) answer, or the answer given below, and say in one line which answer you took.

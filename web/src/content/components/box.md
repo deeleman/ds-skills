@@ -3,7 +3,7 @@ title: Box
 order: 2
 tagline: One element, styled only with tokens.
 description: Use Box for surfaces, dividers and interactive elements, with token styles for hover, focus and other states.
-props: [box, surface, size, spacing]
+props: [box, surface, size, spacing, position]
 ---
 
 ## When to use it
@@ -99,7 +99,57 @@ On the web, `states` restyles the element as people interact with it. It works w
 - **Focus ring:** `focusVisible: { ring: true }` draws the ring from your tokens. Leave it out and the browser's own ring stays.
 - **It needs `states.css`.** If nothing happens on hover, check that [it's loaded](/components/#set-up).
 
+### Fade between states
+
+`transition` takes a duration token, and fades background, border colour, shadow and text colour:
+
+```tsx
+<Box as="a" href="/shop" bg="raised" padding="lg" transition="fast" states={{ hover: { elevation: "raised" } }}>
+  <Text transition="fast" states={{ hover: { color: "brand" } }}>Shop</Text>
+</Box>
+```
+
+It eases with `standard`. For another curve, pass both: `transition={{ duration: "slow", easing: "exit" }}`.
+
 To turn this into a reusable button, see [Build your own component](/components/patterns/#build-your-own-component).
+
+## Position
+
+`position` takes the element out of the flow, or makes it stick. `inset`, `top`, `right`, `bottom` and `left` take space tokens, a negative like `-xs`, or `full`. `zIndex` takes your layer tokens.
+
+A menu that opens below its button:
+
+```tsx
+<Box position="relative">
+  <Text>Sort by</Text>
+  <Column position="absolute" top="full" left="none" zIndex="overlay" bg="raised" elevation="overlay" radius="md" padding="sm">
+    <Text>Newest</Text>
+    <Text>Price</Text>
+  </Column>
+</Box>
+```
+
+`overflow="hidden"` clips children to a rounded corner, and `overflow="auto"` scrolls what doesn't fit.
+
+## Get the element with a ref
+
+`ref` gives you the element itself, to focus or measure it. On the web, its type follows `as`:
+
+```tsx
+import { useRef } from "react";
+import { Box, Text } from "@acme/design-system/components";
+
+export function CopyLink({ url }: { url: string }) {
+  const button = useRef<HTMLButtonElement>(null);
+  return (
+    <Box ref={button} as="button" type="button" onClick={() => navigator.clipboard.writeText(url).then(() => button.current?.focus())}>
+      <Text>Copy link</Text>
+    </Box>
+  );
+}
+```
+
+Every primitive takes a `ref`, on both platforms, with React 18 and 19.
 
 ## Good to know
 
@@ -111,7 +161,7 @@ To turn this into a reusable button, see [Build your own component](/components/
 
 ## On React Native
 
-`Box` renders a `View`. It has no `as` or `states`. For something you can press, put a `Box` inside `Pressable` and choose the token from its `pressed` value:
+`Box` renders a `View`. It has no `as`, `states`, `transition` or `hide`, and `position` can't be `fixed` or `sticky`. For something you can press, put a `Box` inside `Pressable` and choose the token from its `pressed` value:
 
 ```tsx native
 import { Pressable } from "react-native";
@@ -130,4 +180,4 @@ export function AddButton({ onPress }: { onPress: () => void }) {
 }
 ```
 
-For lists, inputs and other React Native elements, see [Styling with tokens](/components/styling/#on-react-native).
+For lists and other React Native elements, see [Styling with tokens](/components/styling/#on-react-native).

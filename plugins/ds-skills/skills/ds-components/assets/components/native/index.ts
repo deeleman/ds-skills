@@ -3,8 +3,9 @@
 
 export { Box, type BoxProps } from "./foundations/Box/Box.tsx";
 export { Text, type TextProps } from "./foundations/Text/Text.tsx";
+export { TextInput, type TextInputProps } from "./foundations/TextInput/TextInput.tsx";
 export { Column, type ColumnProps } from "./layout/Column/Column.tsx";
 export { Flex, type FlexProps } from "./layout/Flex/Flex.tsx";
 export { Row, type RowProps } from "./layout/Row/Row.tsx";
-export type { BorderSide, BoxStyleProps, Dimension, SpacingProps } from "./style.ts";
-export type { BgKey, BorderColorKey, BorderWidthKey, ElevationKey, RadiusKey, SizeKey, SpaceKey, TextColorKey, TextVariantKey } from "../shared/keys.ts";
+export type { BorderSide, BoxStyleProps, Dimension, Offset, Overflow, Position, SpacingProps } from "./style.ts";
+export type { BgKey, BorderColorKey, BorderWidthKey, ElevationKey, RadiusKey, SizeKey, SpaceKey, TextColorKey, TextVariantKey, ZIndexKey } from "../shared/keys.ts";

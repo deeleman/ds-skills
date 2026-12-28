@@ -1,7 +1,7 @@
 // The slice of react-native's API the theme runtime and components use, so
 // they can be type-checked here without installing React Native.
 declare module "react-native" {
-  import type { ComponentType, ReactNode } from "react";
+  import type { Component, ComponentType, ReactNode } from "react";
 
   export const Appearance: {
     getColorScheme(): "light" | "dark" | null | undefined;
@@ -78,6 +78,10 @@ declare module "react-native" {
     placeholder?: string;
     placeholderTextColor?: string;
     accessibilityLabel?: string;
+    editable?: boolean;
+    onFocus?: () => void;
+    onBlur?: () => void;
+    multiline?: boolean;
   }
   export interface ScrollViewProps extends ViewProps {
     contentContainerStyle?: StyleProp<ViewStyle>;
@@ -87,10 +91,10 @@ declare module "react-native" {
     keyExtractor?: (item: Item) => string;
     renderItem: (info: { item: Item }) => ReactNode;
   }
-  export const TextInput: ComponentType<TextInputProps>;
+  export class TextInput extends Component<TextInputProps> { focus(): void; blur(): void; clear(): void }
   export const ScrollView: ComponentType<ScrollViewProps>;
   export function FlatList<Item>(props: FlatListProps<Item>): ReactNode;
   export const Pressable: ComponentType<PressableProps>;
-  export const View: ComponentType<ViewProps>;
-  export const Text: ComponentType<TextProps>;
+  export class View extends Component<ViewProps> { focus(): void; measure(callback: (x: number, y: number, width: number, height: number) => void): void }
+  export class Text extends Component<TextProps> { focus(): void }
 }

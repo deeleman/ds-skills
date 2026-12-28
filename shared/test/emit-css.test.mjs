@@ -37,6 +37,16 @@ describe("emitCss", () => {
     assert.match(css, /@media \(prefers-color-scheme: dark\) \{\n {2}:root:not\(\[data-theme="light"\]\) \{/);
   });
 
+  it("adds a switch per breakpoint, narrowest first, off until its min-width", () => {
+    const wide = emitCss({ ...set, primitive: { ...set.primitive, breakpoint: { desktop: 1024, tablet: 768 } } });
+    for (const sheet of [wide, emitCss({ ...set, primitive: { ...set.primitive, breakpoint: { desktop: 1024, tablet: 768 } } }, { modes: ["light"] })]) {
+      assert.match(sheet, /:root \{\n {2}--ds-from-tablet: initial;\n {2}--ds-below-tablet: ;\n {2}--ds-from-desktop: initial;\n {2}--ds-below-desktop: ;\n\}/);
+      assert.match(sheet, /@media \(min-width: 768px\) \{\n {2}:root \{\n {4}--ds-from-tablet: ;\n {4}--ds-below-tablet: initial;\n {2}\}\n\}\n@media \(min-width: 1024px\) \{\n {2}:root \{\n {4}--ds-from-desktop: ;/);
+    }
+    const { breakpoint, ...primitive } = set.primitive;
+    assert.doesNotMatch(emitCss({ ...set, primitive }), /--ds-from/);
+  });
+
   it("writes a single :root for a single-mode product", () => {
     const darkOnly = emitCss(set, { modes: ["dark"] });
     assert.doesNotMatch(darkOnly, /data-theme/);

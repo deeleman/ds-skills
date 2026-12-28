@@ -28,14 +28,18 @@ describe("documented props match the components", () => {
     it(`${platform}: spacing, surface and size`, () => {
       assert.deepEqual(documented("spacing"), propsIn(style, "export interface SpacingProps").sort());
       // `gap` is typed on every component, but documented where it works: on Flex, Row and Column.
-      assert.deepEqual([...documented("surface", "size"), "gap"].sort(), propsIn(style, "export interface BoxStyleProps").sort());
+      assert.deepEqual([...documented("surface", "size", "position"), "gap"].sort(), propsIn(style, "export interface BoxStyleProps").sort());
     });
     it(`${platform}: Box`, () => {
       const declared = platform === "web" ? propsIn("web/foundations/Box/Box.tsx", "export type BoxProps") : [];
       assert.deepEqual(documented("box"), declared.sort());
     });
     it(`${platform}: Text`, () => {
-      assert.deepEqual(documented("text"), propsIn(`${platform}/foundations/Text/Text.tsx`, "export type TextProps").sort());
+      assert.deepEqual(documented("text"), propsIn(`${platform}/foundations/Text/Text.tsx`, platform === "web" ? "interface TextOwnProps" : "export type TextProps").concat(platform === "web" ? ["as"] : []).sort());
+    });
+    it(`${platform}: TextInput`, () => {
+      const declared = propsIn(`${platform}/foundations/TextInput/TextInput.tsx`, platform === "web" ? "interface TextInputOwnProps" : "export type TextInputProps");
+      assert.deepEqual(documented("textInput"), [...declared, ...(platform === "web" ? ["as"] : [])].sort());
     });
     it(`${platform}: Flex`, () => {
       const declared = propsIn(`${platform}/layout/Flex/Flex.tsx`, "export interface FlexLayoutProps");

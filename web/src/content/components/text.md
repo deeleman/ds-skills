@@ -106,12 +106,13 @@ On the web, both need the text to be a block. Use `as="p"` or another block elem
 ## Good to know
 
 - **Margins start at zero.** Headings and paragraphs lose the browser's margins. Put them in a `Column` and use `gap`.
+- **`variant` and `align` can change with the screen,** on the web: `variant={{ base: "titleMd", desktop: "displaySm" }}`. See [Change with the screen](/components/flex/#change-with-the-screen).
 - **Spacing is the only box styling it takes.** For a background, border or size, put the `Text` in a `Box`.
 - **Truncating inside a nested `Column`:** in `Row` > `Column` > `Text`, the `Column` won't get narrower than the full text. Give it `minWidth` with your smallest size token to let it shrink.
 
 ## On React Native
 
-`Text` renders React Native's own `Text`. It has no `as` or `states`, so mark headings with `accessibilityRole="header"`. `truncate` sets `numberOfLines={1}`, and `underline` works as on the web. For pressed text, choose the colour from `Pressable`'s `pressed` value, as in the [`Box` example](/components/box/#on-react-native).
+`Text` renders React Native's own `Text`. It has no `as`, `states`, `transition` or `hide`, so mark headings with `accessibilityRole="header"`. `truncate` sets `numberOfLines={1}`, and `underline` works as on the web. For pressed text, choose the colour from `Pressable`'s `pressed` value, as in the [`Box` example](/components/box/#on-react-native).
 
 ```tsx native
 <Text variant="titleMd" accessibilityRole="header">Ethiopia Guji</Text>

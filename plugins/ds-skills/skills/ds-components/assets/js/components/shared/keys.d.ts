@@ -31,6 +31,13 @@ export type TextColorKey = TokenKey<typeof tokens.semantic.text> | TokenKey<{
 }>;
 export type ElevationKey = TokenKey<typeof tokens.semantic.elevation>;
 export type TextVariantKey = VariantKey<typeof tokens.semantic.textVariant>;
+export type ZIndexKey = TokenKey<typeof tokens.primitive.zIndex>;
+export type DurationKey = TokenKey<typeof tokens.primitive.duration>;
+export type EasingKey = TokenKey<typeof tokens.primitive.easing>;
+/** The project's breakpoints; none on a React Native-only product. */
+export type BreakpointKey = typeof tokens.primitive extends {
+    readonly breakpoint: infer B;
+} ? keyof B & string : never;
 declare const groups: {
     space: Record<string, string>;
     size: Record<string, string>;
@@ -43,7 +50,12 @@ declare const groups: {
     };
     elevation: Record<string, string>;
     textVariant: Record<string, string>;
+    zIndex: Record<string, string>;
+    duration: Record<string, string>;
+    easing: Record<string, string>;
 };
+/** The breakpoint names, narrowest first. */
+export declare const breakpoints: string[];
 export type TokenGroup = keyof typeof groups;
 /** Every key a group accepts, such as the options for a Storybook control. */
 export declare function tokenKeys(group: TokenGroup): string[];
