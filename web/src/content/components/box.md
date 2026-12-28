@@ -80,7 +80,7 @@ On the web, `states` restyles the element as people interact with it. It works w
     disabled: { bg: "disabled", borderColor: "disabled" },
   }}
 >
-  <Text variant="labelLg" color="onBrand">Add to basket</Text>
+  <Text variant="labelLg" color="onBrand" states={{ disabled: { color: "disabled" } }}>Add to basket</Text>
 </Box>
 ```
 
@@ -88,11 +88,13 @@ On the web, `states` restyles the element as people interact with it. It works w
 |---|---|
 | `hover` | The pointer is over it, on devices that can hover |
 | `open` | It has `data-state="open"` or `aria-expanded="true"` |
+| `selected` | It's the chosen one: `aria-selected`, `aria-checked` or `aria-pressed` is `true`, `aria-current` is set, or `data-state` is `active`, `checked` or `on` |
 | `focusVisible` | It has keyboard focus |
 | `pressed` | It's being pressed |
 | `disabled` | It has `disabled` or `aria-disabled="true"` |
 
 - **What a state can change:** `bg`, `borderColor` and `elevation`. Spacing and size are left out because they would shift the layout.
+- **To change the text too,** give the `Text` inside its own [`states`](/components/text/#states), for `color` and `underline`. It follows this element's state, as the disabled label does here.
 - **When several apply,** the one lower in the table wins. `hover` and `pressed` never apply to a disabled element.
 - **Focus ring:** `focusVisible: { ring: true }` draws the ring from your tokens. Leave it out and the browser's own ring stays.
 - **It needs `states.css`.** If nothing happens on hover, check that [it's loaded](/components/#set-up).
