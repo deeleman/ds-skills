@@ -4,7 +4,7 @@ import { render } from 'astro:content';
 import DocLayout from '../../layouts/DocLayout.astro';
 import PropsTable from '../../components/PropsTable.astro';
 import { componentUrl, getComponentPages, type ComponentPage } from '../../lib/components';
-import { skillUrl, url } from '../../lib/skills';
+import { getSkills, skillUrl, url } from '../../lib/skills';
 
 export const getStaticPaths = (async () => {
   const pages = await getComponentPages();
@@ -22,6 +22,8 @@ interface Props {
 
 const { page, prev, next } = Astro.props;
 const { data } = page;
+// The section follows the last skill page, and leads to the author's.
+const lastSkill = (await getSkills()).at(-1)!;
 const { Content, headings } = await render(page);
 const link = (kicker: string, target: ComponentPage) => ({ href: componentUrl(target.id), kicker, label: target.data.title });
 
@@ -38,11 +40,11 @@ const toc = [
   stage="build"
   tagline={data.tagline}
   toc={toc}
-  prev={prev ? link('Previous', prev) : { href: skillUrl('ds-components'), kicker: 'The skill', label: '/ds-components' }}
-  next={next ? link('Next', next) : { href: skillUrl('ds-component-spec'), kicker: 'Next', label: '/ds-component-spec' }}
+  prev={prev ? link('Previous', prev) : { href: skillUrl(lastSkill.id), kicker: 'Previous', label: `/${lastSkill.id}` }}
+  next={next ? link('Next', next) : { href: url('author/'), kicker: 'Next', label: 'About the author' }}
 >
   <Fragment slot="crumbs">
-    <a href={url('components/')}>Components</a>
+    <a href={url('components/')}>Components SDK</a>
     <span aria-hidden="true">/</span>
     <span class="pill">{data.title}</span>
   </Fragment>

@@ -12,7 +12,7 @@ props: [flex, rowColumn, surface, size, spacing, box]
 - **`Column`** stacks them.
 - **`Flex`** takes the direction as a prop, for when it changes.
 
-Start with `Row` or `Column`: the name tells the next reader what the layout does. All three also take everything [`Box`](/components/box/) does, including `bg`, `as` and `states`.
+Start with `Row` or `Column`: the name tells the next reader what the layout does. All three also take everything [`Box`](/components/box/) does, including `bg`, `as` and [`states`](/components/box/#states).
 
 ```tsx
 <Column gap="lg" padding="xl">

@@ -40,7 +40,7 @@ import "@acme/design-system/components/states.css";
 ```
 
 - `tokens.css` holds the token values, for light and dark. Without it, no token styles show.
-- `states.css` makes the `states` prop work. Without it, hover and focus styles do nothing, and you get no error.
+- `states.css` makes the `states` prop work. Without it, hover, focus and the other states change nothing, and you get no error.
 
 **On React Native,** wrap your app in the `ThemeProvider`:
 
@@ -84,7 +84,7 @@ When a name ends in `default`, you can leave that part out.
 | `radius` | `radius` | `sm`, `md`, `full` |
 | `elevation` | `elevation` | `raised`, `overlay`, `modal` |
 | `variant` on `Text` | `textVariant` | `displayLg`, `titleMd`, `labelSm` |
-| `color` on `Text` | `text` | `primary`, `secondary`, `onBrand` |
+| `color` on `Text` | `text`, and `interaction.link` | `primary`, `secondary`, `onBrand`, `link` |
 
 These names come from a sample token set. Yours may have more, fewer or different ones.
 
@@ -119,7 +119,7 @@ Token props are the same on both. These are the differences:
 |---|---|---|
 | Renders | DOM elements | `View` and `Text` |
 | Choose the element with `as` | Yes | No |
-| `states` prop | Yes | No, use [`Pressable`](/components/box/#on-react-native) |
+| `states` prop, for hover, focus and more | Yes | No, use [`Pressable`](/components/box/#on-react-native) |
 | `inline` on layout components | Yes | No |
 | Light and dark | CSS variables, no re-render | `useTheme()`, re-renders |
 | Other props | The element's attributes | `View` or `Text` props |

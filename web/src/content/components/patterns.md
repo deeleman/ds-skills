@@ -25,7 +25,7 @@ One `Column` sets the spacing between sections, so no section needs its own marg
 
 ## Card
 
-The card is the `Column` itself. There's no extra `Box` for the background:
+The card is the `Column` itself. There's no extra `Box` for the background. If your token set has `card` tokens you want it to follow, see [A component with its own tokens](/components/styling/#a-component-with-its-own-tokens).
 
 ```tsx
 <Column as="article" bg="raised" radius="md" elevation="raised" padding="lg" gap="sm">
@@ -99,8 +99,8 @@ import type { ComponentProps } from "react";
 import { Row, Text } from "@acme/design-system/components";
 
 const TONES = {
-  primary: { bg: "brandStrong", border: "brand", text: "onBrand", hover: "brandPressed" },
-  quiet: { bg: "neutral", border: "neutralStrong", text: "primary", hover: "neutralSubtle" },
+  primary: { bg: "brandStrong", border: "brand", text: "onBrand", hover: { bg: "brandPressed", text: "onBrand" } },
+  quiet: { bg: "neutral", border: "neutralStrong", text: "primary", hover: { bg: "neutralSubtle", text: "brand" } },
 } as const;
 
 interface ButtonProps extends Omit<ComponentProps<"button">, "children" | "color" | "style" | "className"> {
@@ -108,14 +108,13 @@ interface ButtonProps extends Omit<ComponentProps<"button">, "children" | "color
   tone?: keyof typeof TONES;
 }
 
-export function Button({ label, tone = "primary", type = "button", disabled, ...props }: ButtonProps) {
+export function Button({ label, tone = "primary", type = "button", ...props }: ButtonProps) {
   const { bg, border, text, hover } = TONES[tone];
   return (
     <Row
       as="button"
       {...props}
       type={type}
-      disabled={disabled}
       align="center"
       justify="center"
       height="controlMd"
@@ -124,18 +123,22 @@ export function Button({ label, tone = "primary", type = "button", disabled, ...
       bg={bg}
       borderColor={border}
       states={{
-        hover: { bg: hover },
+        hover: { bg: hover.bg },
         focusVisible: { ring: true },
         disabled: { bg: "disabled", borderColor: "disabled" },
       }}
     >
-      <Text variant="labelLg" color={disabled ? "disabled" : text}>{label}</Text>
+      <Text variant="labelLg" color={text} states={{ hover: { color: hover.text }, disabled: { color: "disabled" } }}>
+        {label}
+      </Text>
     </Row>
   );
 }
 ```
 
 - **Expose choices, not tokens.** Callers pick `tone="quiet"`, never a `bg`. You can restyle every button from one file.
+- **The label has its own `states`.** Its colour follows the button's hover and disabled states.
+- **Match your `button` tokens.** Props don't take component tokens, so use the values yours point to, such as `radius="sm"` for `radius.sm`. To follow them automatically, [style your own element](/components/styling/#a-component-with-its-own-tokens).
 - **Leave out `style` and `className`,** as the primitives do.
 - **Let the element do its job.** A real `button` brings keyboard support, `disabled` and form behaviour with it.
 
@@ -143,9 +146,9 @@ To agree on the API before writing code, plan the component with `/ds-component-
 
 ## When the props fall short
 
-Some CSS has no prop: `position`, a grid, a transition, an input's font. Write a component that renders its own element, take every value from your tokens with `cssVar`, and use the primitives inside or around it.
+Some CSS has no prop: `position`, a grid, a transition, an input's font. Write a component that renders its own element, take its colours, spacing and other design values from your tokens, and use the primitives inside or around it.
 
-A responsive grid:
+A responsive grid, with `cssVar` for an inline style:
 
 ```tsx
 import type { ReactNode } from "react";
@@ -166,7 +169,7 @@ export function CardGrid({ children }: { children: ReactNode }) {
 }
 ```
 
-`cssVar` takes the token's full path, such as `space.lg`, and doesn't check it. In a stylesheet, use the variable itself: `var(--space-lg)`.
+`cssVar` takes the token's full path, such as `space.lg`, and doesn't check it. In a stylesheet, use the variable itself: `var(--space-lg)`. Prefer a stylesheet when you need a media query, or a state or transition on your own element.
 
 Libraries that place or animate an element, such as Floating UI, Framer Motion or Radix with `asChild`, often do it through `style` or `className`. The primitives drop both, so give the library its own element and put the primitives inside:
 
@@ -200,4 +203,5 @@ For inputs, sticky headers, lists and React Native, see [Styling with tokens](/c
 | Make the `Column` the card | Wrap a `Column` in a `Box` only for a background |
 | Pick the heading level with `as` and the look with `variant` | Choose `h3` because it's the right size |
 | Add a missing value as a token | Copy the value into a component |
+| Change a label's colour with `states` on the `Text` | Track hover in React state |
 | Wrap repeated combinations in a component | Repeat the same six props across screens |

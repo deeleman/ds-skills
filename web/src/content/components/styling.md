@@ -11,13 +11,13 @@ The primitives cover most layouts. For the rest, such as a sticky header, a text
 
 | You're styling | Use |
 |---|---|
-| Anything the primitives' props cover | [The primitives](/components/) |
+| Anything the primitives' props cover, including [hover and other states](/components/box/#states) | [The primitives](/components/) |
 | Your own element on the web | CSS variables from `tokens.css` |
 | An inline style on the web | `cssVar()` |
 | Your own element on React Native | `useTheme()` |
 | Something drawn by JavaScript on the web, such as a chart | `useTheme()` |
 
-On the web, reach for CSS variables first. They switch between light and dark without a re-render, and work without a provider.
+For your own elements on the web, reach for CSS variables first. They switch between light and dark without a re-render, and work without a provider.
 
 ## Find the token you need
 
@@ -34,9 +34,9 @@ In CSS, dots become dashes, and so do capitals: `zIndex.sticky` is `var(--z-inde
 
 The theme has three parts:
 
-- **`semantic`** is named by job: `bg`, `text`, `border`, `elevation`, `textVariant`. Use it for every colour.
+- **`semantic`** is named by job: `bg`, `text`, `border`, `elevation`, `textVariant`. Use it for every colour, shadow and text style.
 - **`component`** is named by component: `card`, `button`, `textField`. Use it when you're building that component.
-- **`primitive`** holds the scales: `space`, `size`, `radius`, `duration`, `zIndex`. Use it for everything that isn't a colour.
+- **`primitive`** holds the scales: `space`, `size`, `radius`, `duration`, `zIndex`. Use it for everything else.
 
 `primitive` also has the raw colours. Leave those alone: they don't change in dark mode.
 
@@ -105,7 +105,7 @@ It fits the `Field` from [Patterns](/components/patterns/#form-field).
 
 ### A component with its own tokens
 
-When your token set has tokens for the component you're building, use those. Change `card.radius` later and every card follows:
+The [card in Patterns](/components/patterns/#card) is a `Column`, which is all most cards need. But props take only primitive and semantic tokens, not component ones like `card.radius`. When you want a component to follow its own tokens, style your own element with them. Change `card.radius` later and every card follows:
 
 ```css
 .card {
@@ -120,7 +120,7 @@ When your token set has tokens for the component you're building, use those. Cha
 
 ### An inline style
 
-`cssVar` turns a path into a `var()`, for values you work out in React:
+`cssVar` turns a path into a `var()`. Use it when part of the style comes from React, such as the number of columns here:
 
 ```tsx
 import type { ReactNode } from "react";
@@ -311,9 +311,9 @@ export function ThemeSwitcher() {
           paddingX="md"
           paddingY="xs"
           radius="sm"
-          bg={preference === value ? "brandWeak" : "neutral"}
-          borderColor={preference === value ? "brand" : "neutral"}
-          states={{ focusVisible: { ring: true } }}
+          bg="neutral"
+          borderColor="neutral"
+          states={{ selected: { bg: "brandWeak", borderColor: "brand" }, focusVisible: { ring: true } }}
         >
           <Text variant="labelMd">{label}</Text>
         </Box>
@@ -322,6 +322,8 @@ export function ThemeSwitcher() {
   );
 }
 ```
+
+`aria-pressed` tells screen readers which one is chosen, and turns on the `selected` state.
 
 `preference` can be `system`. `mode` is always `light` or `dark`, whichever is showing.
 

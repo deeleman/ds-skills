@@ -6,6 +6,7 @@ import CodeBlock from '../../components/CodeBlock.astro';
 import Icon from '../../components/Icon.astro';
 import PathTree from '../../components/PathTree.astro';
 import { getSkills, inline, pathSegments, skillUrl, url, type Skill } from '../../lib/skills';
+import { componentUrl, getComponentPages } from '../../lib/components';
 import { stageById } from '../../data/stages';
 
 export const getStaticPaths = (async () => {
@@ -25,6 +26,8 @@ interface Props {
 
 const { skill, prev, next, all } = Astro.props;
 const { data } = skill;
+// The Components SDK pages follow the last skill.
+const [firstComponentPage] = await getComponentPages();
 const stage = stageById[data.stage];
 const { Content, headings } = await render(skill);
 const byId = (id: string) => all.find((s) => s.id === id);
@@ -47,7 +50,7 @@ const toc = [
   tagline={data.tagline}
   toc={toc}
   prev={prev ? { href: skillUrl(prev.id), kicker: 'Previous', label: `/${prev.id}` } : { href: url(), kicker: 'Back', label: 'Home' }}
-  next={next ? { href: skillUrl(next.id), kicker: 'Next', label: `/${next.id}` } : { href: url('author/'), kicker: 'Next', label: 'About the author' }}
+  next={next ? { href: skillUrl(next.id), kicker: 'Next', label: `/${next.id}` } : { href: componentUrl(firstComponentPage!.id), kicker: 'Next', label: `Components ${firstComponentPage!.data.title.toLowerCase()}` }}
 >
   <Fragment slot="crumbs">
     <a href={url('#skills')}>Skills</a>
