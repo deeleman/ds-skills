@@ -1,5 +1,7 @@
 // Type-level checks for the React Native components.
+import { Text as NativeText, View } from "react-native";
 import { Box, Column, Row, Text } from "./components/native/index.js";
+import { useTheme } from "./theme/index.native.js";
 
 export const valid = (
   <Column padding="lg" gap="md" bg="neutralDefault" testID="screen">
@@ -23,3 +25,28 @@ export const badTextStyle = <Text style={{ color: "red" }} />;
 export const badRowStyle = <Row style={{ gap: 5 }} />;
 // @ts-expect-error: no className, which NativeWind adds to View
 export const badClassName = <Column className="p-4" />;
+
+// Theme values have the type their token resolves to, so they need no cast.
+export function ThemedView() {
+  const { primitive, semantic, component } = useTheme();
+  return (
+    <View
+      style={{
+        backgroundColor: semantic.bg.raised.default,
+        borderColor: semantic.border.neutral.default,
+        borderRadius: component.card.radius,
+        padding: component.card.paddingX,
+        gap: semantic.layout.stackGap,
+        height: primitive.size.control.md,
+        ...semantic.elevation.raised.native,
+      }}
+    >
+      <NativeText style={{ color: semantic.text.primary, fontSize: component.card.text.title.fontSize }}>Fresh beans</NativeText>
+    </View>
+  );
+}
+export function BadThemedView() {
+  const { semantic } = useTheme();
+  // @ts-expect-error: a colour is not a length
+  return <View style={{ borderRadius: semantic.bg.raised.default }} />;
+}

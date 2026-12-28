@@ -35,13 +35,44 @@ export interface BrandTheme {
   readonly [group: string]: unknown;
 }
 
+/** A Text Variant with its values resolved. */
+export interface ResolvedTextVariant {
+  readonly fontFamily: string | readonly string[];
+  readonly fontWeight: number;
+  readonly fontSize: number;
+  readonly lineHeight: number;
+  /** In em, such as "-0.02em". */
+  readonly letterSpacing: string;
+}
+
+type ColorGroup = "color" | "brand.color" | "bg" | "fg" | "text" | "border" | "interaction" | "overlay";
+type NumberGroup =
+  | "space" | "size" | "radius" | "borderWidth" | "fontSize" | "lineHeight" | "fontWeight"
+  | "duration" | "zIndex" | "breakpoint" | "opacity" | "layout";
+
+/**
+ * The type of the value a reference resolves to, read from the group its path
+ * starts with. A path in a group of your own gets the broad type: add the
+ * group here to narrow it.
+ */
+export type ResolvedReference<Path extends string> =
+  Path extends `${ColorGroup}.${string}` ? string
+  : Path extends `${NumberGroup}.${string}` ? number
+  : Path extends `letterSpacing.${string}` ? string
+  : Path extends `easing.${string}` ? readonly number[]
+  : Path extends `brand.fontFamily.${string}` ? string | readonly string[]
+  : Path extends `${"shadow" | "elevation"}.${string}` ? PlatformComposite<string, NativeShadow>
+  : Path extends `textVariant.${string}.${string}.${string}` ? ResolvedValue
+  : Path extends `textVariant.${string}.${string}` ? ResolvedTextVariant
+  : ResolvedValue | { readonly [field: string]: ResolvedValue };
+
 /**
  * A tier with every reference replaced by its value. A reference to a
  * composite (a component pointing at a Text Variant) becomes an object of
  * values.
  */
 export type Resolved<T> = T extends string
-  ? ResolvedValue | { readonly [field: string]: ResolvedValue }
+  ? ResolvedReference<T>
   : T extends { readonly ref: string }
     ? string
     : { readonly [K in keyof T]: Resolved<T[K]> };

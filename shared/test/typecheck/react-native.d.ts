@@ -8,7 +8,7 @@ declare module "react-native" {
     addChangeListener(listener: () => void): { remove(): void };
   };
   export const Platform: { OS: "ios" | "android" | "web" | "windows" | "macos" };
-  export const StyleSheet: { hairlineWidth: number };
+  export const StyleSheet: { hairlineWidth: number; create<T extends Record<string, ViewStyle | TextStyle>>(styles: T): T };
 
   type Falsy = false | null | undefined;
   export type StyleProp<T> = T | Falsy | readonly StyleProp<T>[];
@@ -20,6 +20,26 @@ declare module "react-native" {
     flexDirection?: "row" | "column" | "row-reverse" | "column-reverse";
     flexWrap?: "wrap" | "nowrap";
     flexGrow?: number;
+    flex?: number;
+    position?: "absolute" | "relative";
+    top?: number;
+    right?: number;
+    zIndex?: number;
+    gap?: number;
+    padding?: number;
+    paddingHorizontal?: number;
+    paddingVertical?: number;
+    margin?: number;
+    height?: number;
+    minWidth?: number;
+    backgroundColor?: string;
+    borderColor?: string;
+    borderWidth?: number;
+    borderRadius?: number;
+    shadowColor?: string;
+    shadowOpacity?: number;
+    shadowRadius?: number;
+    elevation?: number;
   }
   export interface TextStyle extends ViewStyle {
     color?: string;
@@ -50,6 +70,25 @@ declare module "react-native" {
     testID?: string;
     accessibilityRole?: "button" | "header" | "link";
   }
+  export interface TextInputProps {
+    style?: StyleProp<TextStyle>;
+    value?: string;
+    onChangeText?: (text: string) => void;
+    placeholder?: string;
+    placeholderTextColor?: string;
+    accessibilityLabel?: string;
+  }
+  export interface ScrollViewProps extends ViewProps {
+    contentContainerStyle?: StyleProp<ViewStyle>;
+  }
+  export interface FlatListProps<Item> extends ScrollViewProps {
+    data: readonly Item[];
+    keyExtractor?: (item: Item) => string;
+    renderItem: (info: { item: Item }) => ReactNode;
+  }
+  export const TextInput: ComponentType<TextInputProps>;
+  export const ScrollView: ComponentType<ScrollViewProps>;
+  export function FlatList<Item>(props: FlatListProps<Item>): ReactNode;
   export const Pressable: ComponentType<PressableProps>;
   export const View: ComponentType<ViewProps>;
   export const Text: ComponentType<TextProps>;
