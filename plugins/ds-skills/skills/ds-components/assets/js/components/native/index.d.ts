@@ -2,8 +2,9 @@
 // They read the theme through useTheme(), so render them inside <ThemeProvider>.
 export { Box, type BoxProps } from "./foundations/Box/Box.js";
 export { Text, type TextProps } from "./foundations/Text/Text.js";
+export { TextInput, type TextInputProps } from "./foundations/TextInput/TextInput.js";
 export { Column, type ColumnProps } from "./layout/Column/Column.js";
 export { Flex, type FlexProps } from "./layout/Flex/Flex.js";
 export { Row, type RowProps } from "./layout/Row/Row.js";
-export type { BorderSide, BoxStyleProps, Dimension, SpacingProps } from "./style.js";
-export type { BgKey, BorderColorKey, BorderWidthKey, ElevationKey, RadiusKey, SizeKey, SpaceKey, TextColorKey, TextVariantKey } from "../shared/keys.js";
+export type { BorderSide, BoxStyleProps, Dimension, Offset, Overflow, Position, SpacingProps } from "./style.js";
+export type { BgKey, BorderColorKey, BorderWidthKey, ElevationKey, RadiusKey, SizeKey, SpaceKey, TextColorKey, TextVariantKey, ZIndexKey } from "../shared/keys.js";

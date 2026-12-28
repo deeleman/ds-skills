@@ -1,7 +1,7 @@
 ---
 title: Patterns
-order: 5
-tagline: From five primitives to your own components.
+order: 6
+tagline: From six primitives to your own components.
 description: Copy common layouts, build a component on top of the primitives, and handle what their props don't cover.
 ---
 
@@ -52,7 +52,7 @@ The middle column grows and the outer items keep their size, so prices line up w
 
 ## Form field
 
-A small gap ties the label, control and message together. The control comes in as `children`, so the field works with any input:
+A small gap ties the label, control and message together. The control comes in as `children`, so the field works with any input, such as [this one](/components/text-input/#build-your-own-field):
 
 ```tsx
 import type { ReactNode } from "react";
@@ -140,15 +140,16 @@ export function Button({ label, tone = "primary", type = "button", ...props }: B
 - **The label has its own `states`.** Its colour follows the button's hover and disabled states.
 - **Match your `button` tokens.** Props don't take component tokens, so use the values yours point to, such as `radius="sm"` for `radius.sm`. To follow them automatically, [style your own element](/components/styling/#a-component-with-its-own-tokens).
 - **Leave out `style` and `className`,** as the primitives do.
+- **To take a `ref`,** wrap the component in `forwardRef` and pass it on, as the [input](/components/text-input/#build-your-own-field) does. With React 19 only, `ref` is a normal prop and `{...props}` passes it.
 - **Let the element do its job.** A real `button` brings keyboard support, `disabled` and form behaviour with it.
 
 To agree on the API before writing code, plan the component with `/ds-component-spec`.
 
 ## When the props fall short
 
-Some CSS has no prop: `position`, a grid, a transition, an input's font. Write a component that renders its own element, take its colours, spacing and other design values from your tokens, and use the primitives inside or around it.
+Little CSS is left without a prop. A grid is the main one. Write a component that renders its own element with an inline style, take its design values from your tokens with `cssVar`, and use the primitives inside or around it.
 
-A responsive grid, with `cssVar` for an inline style:
+This grid fits as many columns as the screen allows, with no media query:
 
 ```tsx
 import type { ReactNode } from "react";
@@ -169,7 +170,7 @@ export function CardGrid({ children }: { children: ReactNode }) {
 }
 ```
 
-`cssVar` takes the token's full path, such as `space.lg`, and doesn't check it. In a stylesheet, use the variable itself: `var(--space-lg)`. Prefer a stylesheet when you need a media query, or a state or transition on your own element.
+`cssVar` takes the token's full path, such as `space.lg`, and doesn't check it. Don't reach for a stylesheet: states, transitions and breakpoints are props on the primitives, so put a primitive inside your element when you need one.
 
 Libraries that place or animate an element, such as Floating UI, Framer Motion or Radix with `asChild`, often do it through `style` or `className`. The primitives drop both, so give the library its own element and put the primitives inside:
 
@@ -193,7 +194,7 @@ export function PopoverPanel({ floatingRef, floatingStyles, children }: PopoverP
 }
 ```
 
-For inputs, sticky headers, lists and React Native, see [Styling with tokens](/components/styling/).
+For sticky headers, charts, lists and React Native, see [Styling with tokens](/components/styling/).
 
 ## Do and don't
 
@@ -204,4 +205,6 @@ For inputs, sticky headers, lists and React Native, see [Styling with tokens](/c
 | Pick the heading level with `as` and the look with `variant` | Choose `h3` because it's the right size |
 | Add a missing value as a token | Copy the value into a component |
 | Change a label's colour with `states` on the `Text` | Track hover in React state |
+| Give a prop a value per breakpoint | Write a media query |
+| Use props, or `cssVar` in an inline style | Add a stylesheet or a class name |
 | Wrap repeated combinations in a component | Repeat the same six props across screens |

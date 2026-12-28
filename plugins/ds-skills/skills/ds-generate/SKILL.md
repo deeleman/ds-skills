@@ -83,7 +83,7 @@ Done when validation passes with no errors or failing pairs, both builds succeed
 1. Write the decisions record with [references/decisions-template.md](references/decisions-template.md), unless the user skipped it: every dimension's tokens, Overrides and decisions, with what was rejected.
 2. Write `DESIGN_SYSTEM_FOLDER`, `TOKENS_PATH`, `THEME_MODES` and `CODE_LANGUAGE` to the context block, as the project context reference describes.
 3. Summarise: token counts per tier and per dimension, the Overrides, anything deferred, and how to use the theme:
-   - **Web:** import `src/theme/tokens.css` once, create a controller with `createWebThemeController()`, inline `themeScript()` in `<head>` to avoid a flash, wrap the app in `<ThemeProvider controller={…}>`, and style with `var(--…)` or `cssVar("bg.neutral.default")`.
+   - **Web:** import `src/theme/tokens.css` once, create a controller with `createWebThemeController()`, inline `themeScript()` in `<head>` to avoid a flash, wrap the app in `<ThemeProvider controller={…}>`, and style with the `/ds-components` primitives, or `cssVar("bg.neutral.default")` in an inline style. No hand-written stylesheets.
    - **React Native:** create a controller with `createNativeThemeController()`, wrap the app in `<ThemeProvider controller={…}>`, and read values with `useTheme()`.
    - **After editing tokens by hand:** run `tokens:check` and `tokens:build`.
 4. Name the next steps: `/ds-catalogue` for a visual catalogue, `/ds-components` for primitive components.

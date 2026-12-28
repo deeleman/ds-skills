@@ -8,7 +8,7 @@ status: accepted
 
 The primitives now follow the same rules as every other component: one folder per component, inside a category folder.
 
-- **`Box` and `Text` go in `foundations/`** (`components/<web|native>/foundations/Box/Box.tsx`). They are the base every component is built on, and belong to no Component Category. `foundations/` is not a Component Category, and the folder holds only these two, not the whole of the Foundations.
+- **`Box` and `Text` go in `foundations/`** (`components/<web|native>/foundations/Box/Box.tsx`). They are the base every component is built on, and belong to no Component Category. `foundations/` is not a Component Category, and the folder holds only these two, not the whole of the Foundations. [ADR 0018](0018-textinput-is-a-primitive.md) adds `TextInput`.
 - **`Flex`, `Row` and `Column` go in `layout/`**, the Layout category folder, one file each (`layout/Row/Row.tsx`). The project's own layout components sit beside them.
 - **`style.<ext>`, `index.<ext>` and `shared/` stay where they were.** The `./components` export still points at the platform `index`, so imports in apps do not change.
 - **Primitives have no Component Spec.** `/ds-component-spec` leaves their folders out of its listings and refuses their names for a new spec. The two skills still never write the same path.

@@ -37,7 +37,14 @@ const groups = {
     textColor: { ...pathsOf({ link: tokens.semantic.interaction.link }, "interaction"), ...pathsOf(tokens.semantic.text, "text") },
     elevation: pathsOf(tokens.semantic.elevation, "elevation"),
     textVariant: pathsOf(tokens.semantic.textVariant, "textVariant", 2),
+    zIndex: pathsOf(tokens.primitive.zIndex, "zIndex"),
+    duration: pathsOf(tokens.primitive.duration, "duration"),
+    easing: pathsOf(tokens.primitive.easing, "easing"),
 };
+/** The breakpoint names, narrowest first. */
+export const breakpoints = Object.entries(tokens.primitive.breakpoint ?? {})
+    .sort(([, a], [, b]) => a - b)
+    .map(([name]) => name);
 /** Every key a group accepts, such as the options for a Storybook control. */
 export function tokenKeys(group) {
     return Object.keys(groups[group]);

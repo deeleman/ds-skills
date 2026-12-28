@@ -1,36 +1,33 @@
 ---
 title: Styling with tokens
-order: 6
+order: 7
 tagline: Your own elements, still on your tokens.
-description: Use CSS variables, cssVar and useTheme to style what the primitives can't, on the web and React Native.
+description: Style what the primitives can't with cssVar and useTheme, on the web and React Native, without writing CSS.
 ---
 
-The primitives cover most layouts. For the rest, such as a sticky header, a text input or a list, you style your own element. This page shows how to do that with values from your tokens, so it still follows your theme and dark mode.
+You don't write CSS for your product: no stylesheets, no class names. The primitives' props cover position, transitions, states, breakpoints and text inputs. This page is for the few things left, such as a grid or a chart, and shows how to keep those on your tokens too.
 
 ## Pick the right tool
 
 | You're styling | Use |
 |---|---|
-| Anything the primitives' props cover, including [hover and other states](/components/box/#states) | [The primitives](/components/) |
-| Your own element on the web | CSS variables from `tokens.css` |
-| An inline style on the web | `cssVar()` |
-| Your own element on React Native | `useTheme()` |
+| A surface, layout or text, with its [states](/components/box/#states), [position](/components/box/#position) and [breakpoints](/components/flex/#change-with-the-screen) | [The primitives](/components/) |
+| A text field | [`TextInput`](/components/text-input/) |
+| A CSS property with no prop, on the web | An inline style with `cssVar()`, on your own element |
 | Something drawn by JavaScript on the web, such as a chart | `useTheme()` |
+| React Native's own elements, such as a list | `useTheme()` |
 
-For your own elements on the web, reach for CSS variables first. They switch between light and dark without a re-render, and work without a provider.
+`tokens.css` and `states.css` are the only stylesheets. The skills generate both, and you only [load them](/components/#set-up).
 
 ## Find the token you need
 
-Every token has a path. The same path works in all three places:
+Every token has a path. The same path works in both places:
 
 | | Example |
 |---|---|
 | Path | `bg.neutral.default` |
-| CSS variable | `var(--bg-neutral-default)` |
 | `cssVar` | `cssVar("bg.neutral.default")` |
 | `useTheme()` | `semantic.bg.neutral.default` |
-
-In CSS, dots become dashes, and so do capitals: `zIndex.sticky` is `var(--z-index-sticky)`.
 
 The theme has three parts:
 
@@ -44,83 +41,64 @@ The theme has three parts:
 
 ### A sticky header
 
-Position, layering and motion have no props, but they do have tokens:
-
-```css
-.app-header {
-  position: sticky;
-  top: 0;
-  z-index: var(--z-index-sticky);
-  padding: var(--space-md) var(--space-lg);
-  background: var(--bg-neutral-default);
-  border-bottom: var(--border-width-hairline) solid var(--border-neutral-default);
-  transition: box-shadow var(--duration-fast) var(--easing-standard);
-}
-
-.app-header[data-scrolled] {
-  box-shadow: var(--elevation-raised);
-}
-```
-
-Use the primitives inside it as usual:
+This needs no styling of your own. Position, layer and transition are props:
 
 ```tsx
-<header className="app-header">
-  <Row justify="between" align="center">
-    <Text variant="titleMd">Orders</Text>
-    <Text color="secondary">12 open</Text>
-  </Row>
-</header>
-```
+import { Row, Text } from "@acme/design-system/components";
 
-### A text input
-
-An input doesn't inherit the page's font, and `Box` has no font props. Each Text Variant comes with a variable for every part:
-
-```css
-.text-input {
-  height: var(--size-control-md);
-  padding: 0 var(--space-md);
-  color: var(--text-primary);
-  background: var(--bg-raised-default);
-  border: var(--border-width-thin) solid var(--border-neutral-strong);
-  border-radius: var(--radius-sm);
-  font-family: var(--text-variant-body-md-font-family);
-  font-size: var(--text-variant-body-md-font-size);
-  font-weight: var(--text-variant-body-md-font-weight);
-  line-height: var(--text-variant-body-md-line-height);
-}
-
-.text-input::placeholder {
-  color: var(--text-tertiary);
-}
-
-.text-input:focus-visible {
-  outline: var(--border-width-thick) solid var(--interaction-focus-ring);
-  outline-offset: 2px;
+export function AppHeader({ scrolled }: { scrolled: boolean }) {
+  return (
+    <Row
+      as="header"
+      position="sticky"
+      top="none"
+      zIndex="sticky"
+      justify="between"
+      align="center"
+      paddingX="lg"
+      paddingY="md"
+      bg="neutral"
+      borderSide="bottom"
+      borderWidth="hairline"
+      elevation={scrolled ? "raised" : undefined}
+      transition="fast"
+    >
+      <Text variant="titleMd">Orders</Text>
+      <Text color="secondary">12 open</Text>
+    </Row>
+  );
 }
 ```
-
-It fits the `Field` from [Patterns](/components/patterns/#form-field).
 
 ### A component with its own tokens
 
-The [card in Patterns](/components/patterns/#card) is a `Column`, which is all most cards need. But props take only primitive and semantic tokens, not component ones like `card.radius`. When you want a component to follow its own tokens, style your own element with them. Change `card.radius` later and every card follows:
+The [card in Patterns](/components/patterns/#card) is a `Column`, which is all most cards need. But props take only primitive and semantic tokens, not component ones like `card.radius`. When you want a component to follow its own tokens, give your own element an inline style. Change `card.radius` later and every card follows:
 
-```css
-.card {
-  display: grid;
-  gap: var(--card-gap);
-  padding: var(--card-padding-y) var(--card-padding-x);
-  border-radius: var(--card-radius);
-  box-shadow: var(--card-elevation);
-  background: var(--bg-raised-default);
+```tsx
+import type { ReactNode } from "react";
+import { cssVar } from "@acme/design-system/theme";
+
+export function Card({ children }: { children: ReactNode }) {
+  return (
+    <article
+      style={{
+        display: "grid",
+        gap: cssVar("card.gap"),
+        padding: `${cssVar("card.paddingY")} ${cssVar("card.paddingX")}`,
+        borderRadius: cssVar("card.radius"),
+        boxShadow: cssVar("card.elevation"),
+        background: cssVar("bg.raised.default"),
+      }}
+    >
+      {children}
+    </article>
+  );
 }
 ```
 
-### An inline style
+### A grid
 
-`cssVar` turns a path into a `var()`. Use it when part of the style comes from React, such as the number of columns here:
+A grid has no props. `cssVar` turns a token's path into a value for an inline style:
 
 ```tsx
 import type { ReactNode } from "react";
@@ -191,75 +169,20 @@ export function Beans({ names }: { names: string[] }) {
 
 ### A badge in the corner
 
-Keep the layout that never changes in `StyleSheet.create`, and add theme values beside it:
+`position` and its offsets take space tokens. Put a `-` in front to go past the edge:
 
 ```tsx native
 import type { ReactNode } from "react";
-import { StyleSheet, View } from "react-native";
-import { Text } from "@acme/design-system/components";
-import { useTheme } from "@acme/design-system/theme";
+import { Box, Text } from "@acme/design-system/components";
 
 export function WithBadge({ count, children }: { count: number; children: ReactNode }) {
-  const { primitive, semantic } = useTheme();
   return (
-    <View>
+    <Box>
       {children}
-      <View
-        style={[
-          styles.badge,
-          {
-            backgroundColor: semantic.bg.error.strong,
-            borderRadius: primitive.radius.full,
-            paddingHorizontal: primitive.space.xs,
-          },
-        ]}
-      >
+      <Box position="absolute" top="-xs" right="-xs" bg="errorStrong" radius="full" paddingX="xs">
         <Text variant="labelSm" color="onStatus">{count}</Text>
-      </View>
-    </View>
-  );
-}
-
-const styles = StyleSheet.create({
-  badge: { position: "absolute", top: -4, right: -4 },
-});
-```
-
-### A text input
-
-React Native takes a single font name, while a token can hold a list. Use the first:
-
-```tsx native
-import { TextInput } from "react-native";
-import { useTheme } from "@acme/design-system/theme";
-
-interface SearchInputProps {
-  value: string;
-  onChangeText: (text: string) => void;
-}
-
-export function SearchInput({ value, onChangeText }: SearchInputProps) {
-  const { primitive, semantic } = useTheme();
-  const { fontFamily, fontSize } = semantic.textVariant.body.md;
-  return (
-    <TextInput
-      accessibilityLabel="Search"
-      placeholder="Search"
-      placeholderTextColor={semantic.text.tertiary}
-      value={value}
-      onChangeText={onChangeText}
-      style={{
-        height: primitive.size.control.md,
-        paddingHorizontal: primitive.space.md,
-        color: semantic.text.primary,
-        backgroundColor: semantic.bg.raised.default,
-        borderColor: semantic.border.neutral.strong,
-        borderWidth: primitive.borderWidth.thin,
-        borderRadius: primitive.radius.sm,
-        fontFamily: [fontFamily].flat()[0],
-        fontSize,
-      }}
-    />
+      </Box>
+    </Box>
   );
 }
 ```
@@ -345,9 +268,10 @@ export function App({ children }: { children: ReactNode }) {
 
 ## Good to know
 
-- **CSS variables don't work in media queries.** `@media (min-width: var(--breakpoint-desktop))` never matches. Write the number from your `breakpoint` tokens there. In JavaScript, pass `primitive.breakpoint` to `matchMedia`.
+- **Don't write media queries.** Give a prop [a value per breakpoint](/components/flex/#change-with-the-screen) instead. When a different component should render, pass `primitive.breakpoint` to `matchMedia`.
+- **Keyframe animations have no tokens or props.** Use an animation library on your own element, and take its timing from `primitive.duration` and `primitive.easing`.
 - **Raw colours have no CSS variable.** That's on purpose: use `bg`, `text`, `border` and the other semantic groups.
-- **A wrong name fails silently in CSS.** Neither `var()` nor `cssVar()` checks that the token exists. `useTheme()` does, in TypeScript.
-- **On the web, `elevation` from `useTheme()` has two versions.** Use `.web`, or `var(--elevation-raised)`.
+- **A wrong name fails silently in `cssVar()`.** It doesn't check that the token exists. `useTheme()` does, in TypeScript.
+- **On the web, `elevation` from `useTheme()` has two versions.** Use `.web`, or `cssVar("elevation.raised")`.
 - **One mode covers the whole page on the web.** A second `ThemeProvider` further down doesn't change the CSS variables inside it.
-- **When rendering on a server, prefer CSS variables.** The server can't know the visitor's mode, so `useTheme()` may start with the wrong colours.
+- **When rendering on a server, prefer the primitives and `cssVar()`.** The server can't know the visitor's mode, so `useTheme()` may start with the wrong colours.

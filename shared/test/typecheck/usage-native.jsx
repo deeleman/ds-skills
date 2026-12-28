@@ -1,6 +1,6 @@
 // Type-level checks for the React Native components.
 import { Text as NativeText, View } from "react-native";
-import { Box, Column, Row, Text } from "./components/native/index.js";
+import { Box, Column, Row, Text, TextInput } from "./components/native/index.js";
 import { useTheme } from "./theme/index.native.js";
 
 export const valid = (
@@ -11,8 +11,15 @@ export const valid = (
     <Box borderSide="top" borderColor="neutralSubtle" width="full" grow />
     <Text paddingX="md" color="secondary">Padded</Text>
     <Text color="link" underline>Shop</Text>
+    <Box position="absolute" top="-xxs" right="-xxs" zIndex="raised" overflow="hidden" />
+    <TextInput value="" onChangeText={() => undefined} placeholder="Search" placeholderColor="secondary" height="controlMd" borderColor="neutralStrong" multiline />
   </Column>
 );
+
+// @ts-expect-error: sticky is web only
+export const badPosition = <Box position="sticky" />;
+// @ts-expect-error: the placeholder colour is a token
+export const badPlaceholder = <TextInput placeholderTextColor="#999" />;
 
 // @ts-expect-error: a misspelt space token
 export const badSpace = <Box margin="medium" />;

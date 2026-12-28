@@ -50,7 +50,7 @@ describe("web components", () => {
   });
 
   it("drop style and className from untyped callers", () => {
-    for (const name of ["Box", "Text", "Flex", "Row", "Column"]) {
+    for (const name of ["Box", "Text", "TextInput", "Flex", "Row", "Column"]) {
       const props = { id: "x", padding: "lg" };
       assert.equal(html(name, { ...props, style: { padding: 13, color: "red" }, className: "card" }), html(name, props), name);
     }
@@ -114,6 +114,8 @@ describe("web components", () => {
     const markup = html("Box", { states: { hover: every, open: every, selected: every, focusVisible: { ...every, ring: true }, pressed: every, disabled: every } });
     const emittedVariables = new Set([...markup.matchAll(/(--ds-[\w-]+):/g)].map(([, name]) => name));
     assert.equal(emittedVariables.size, 18);
+    assert.match(html("TextInput", {}), /--ds-placeholder-color:var\(--text-tertiary\)/);
+    emittedVariables.add("--ds-placeholder-color");
     for (const [, state, names] of markup.matchAll(/data-ds-([\w-]+)="([^"]+)"/g)) {
       for (const name of names.split(" ")) assert.ok(css.includes(`[data-ds-${state}~="${name}"]`), `${state} ${name}`);
     }
@@ -161,10 +163,71 @@ describe("web components", () => {
     }
   });
 
+  it("Box positions, layers, clips and fades with tokens", () => {
+    assert.equal(
+      html("Box", { position: "sticky", top: "none", right: "-xs", bottom: "full", zIndex: "sticky", overflow: "hidden" }),
+      '<div style="position:sticky;top:var(--space-none);right:calc(-1 * var(--space-xs));bottom:100%;z-index:var(--z-index-sticky);overflow:hidden"></div>',
+    );
+    assert.match(html("Box", { transition: "fast" }), /transition-property:background-color, border-color, box-shadow, color;transition-duration:var\(--duration-fast\);transition-timing-function:var\(--easing-standard\)/);
+    assert.match(html("Box", { transition: { duration: "slow", easing: "exit" } }), /var\(--duration-slow\);transition-timing-function:var\(--easing-exit\)/);
+    assert.equal(html("Box", { position: "nowhere", top: "4px", left: "-nope", overflow: 1, zIndex: 999, transition: "200ms" }), "<div></div>");
+  });
+
+  it("layers a value per breakpoint over the base, through the switches in tokens.css", async () => {
+    const markup = html("Flex", { direction: { base: "column", desktop: "row" }, paddingX: { base: "md", desktop: "xl" } });
+    assert.match(markup, /--ds-desktop-direction:var\(--ds-from-desktop\) row/);
+    assert.match(markup, /flex-direction:var\(--ds-desktop-direction, column\)/);
+    assert.match(markup, /--ds-desktop-padding-x:var\(--ds-from-desktop\) var\(--space-xl\)/);
+    assert.match(markup, /padding-left:var\(--ds-desktop-padding-x, var\(--space-md\)\);padding-right:var\(--ds-desktop-padding-x, /);
+    assert.match(html("Text", { variant: { base: "titleMd", desktop: "titleLg" } }, "x"), /font-size:var\(--ds-desktop-font-size, var\(--text-variant-title-md-font-size\)\)/);
+    const css = emitCss(await loadTokenSet(`${repo}/fixtures/design-system/src/tokens/index.ts`, `${repo}/fixtures/design-system/src/brands/fernwood/index.ts`));
+    for (const breakpoint of keys.breakpoints) assert.ok(css.includes(`--ds-from-${breakpoint}: ;`) && css.includes(`--ds-below-${breakpoint}: ;`), breakpoint);
+  });
+
+  it("ignores a breakpoint value that is not a token, and a value with no base", () => {
+    assert.equal(html("Box", { padding: { base: "md", desktop: "nope", watch: "lg" } }), html("Box", { padding: "md" }));
+    assert.equal(html("Box", { padding: { desktop: "md" } }), "<div></div>");
+  });
+
+  it("hides, and shows again with the display the element had", () => {
+    assert.match(html("Box", { hide: true }), /display:none/);
+    assert.equal(html("Box", { hide: false }), "<div></div>");
+    // A custom property holding only revert-layer would revert itself, so the variables hold nothing but "none".
+    assert.equal(html("Box", { hide: { base: true, desktop: false } }), '<div style="--ds-base-hide:var(--ds-below-desktop) none;display:var(--ds-base-hide, revert-layer)"></div>');
+    const row = html("Row", { hide: { base: false, desktop: true } });
+    assert.match(row, /--ds-desktop-hide:var\(--ds-from-desktop\) none/);
+    assert.match(row, /[";]display:var\(--ds-desktop-hide, flex\)/);
+  });
+
+  it("TextInput clears the browser's field styles and takes a font, colours and states", () => {
+    const markup = html("TextInput", { type: "email", placeholder: "Email", paddingX: "md", borderColor: "neutralStrong", states: { disabled: { bg: "disabled", color: "disabled" } } });
+    assert.match(markup, /^<input type="email" placeholder="Email" data-ds-states="" data-ds-disabled="bg" data-ds-placeholder=""/);
+    assert.match(markup, /box-sizing:border-box/);
+    assert.match(markup, /border-style:solid/);
+    assert.match(markup, /font-family:var\(--text-variant-body-md-font-family\)/);
+    assert.match(markup, /[^-]color:var\(--ds-text-disabled-color, var\(--text-primary\)\)/);
+    assert.match(html("TextInput", {}), /border-style:none/);
+    assert.match(html("TextInput", { as: "textarea", rows: 3 }), /^<textarea rows="3"/);
+    const underlined = html("TextInput", { borderSide: "bottom", borderColor: "neutral" });
+    assert.match(underlined, /border-top-style:none/);
+    assert.match(underlined, /border-bottom-style:solid/);
+  });
+
+  // React 18 hands a ref to forwardRef components only, and the tests run on 19, so check for forwardRef itself.
+  it("every component forwards its ref to the element", () => {
+    for (const [name, component] of Object.entries(web)) {
+      assert.equal(component.$$typeof, Symbol.for("react.forward_ref"), name);
+      const ref = { current: null };
+      let element = component.render({}, ref);
+      while (typeof element.type !== "string") element = element.type.render(element.props, element.props.ref);
+      assert.equal(element.props.ref, ref, name);
+    }
+  });
+
   it("only ever references variables tokens.css defines", async () => {
     const set = await loadTokenSet(`${repo}/fixtures/design-system/src/tokens/index.ts`, `${repo}/fixtures/design-system/src/brands/fernwood/index.ts`);
     const css = emitCss(set);
-    for (const group of ["space", "size", "radius", "borderWidth", "bg", "borderColor", "textColor", "elevation"]) {
+    for (const group of ["space", "size", "radius", "borderWidth", "bg", "borderColor", "textColor", "elevation", "zIndex", "duration", "easing"]) {
       const groupKeys = keys.tokenKeys(group);
       assert.ok(groupKeys.length > 0, group);
       for (const key of groupKeys) {
@@ -204,6 +267,12 @@ describe("native styles", () => {
   it("resolve the link colours", () => {
     assert.equal(native.tokenValue(themes.light, "textColor", "link"), themes.light.semantic.interaction.link.default);
     assert.equal(native.tokenValue(themes.light, "textColor", "linkPressed"), themes.light.semantic.interaction.link.pressed);
+  });
+
+  it("position with space tokens, their negatives and full", () => {
+    const [style] = native.boxStyle(themes.light, { position: "absolute", top: "-xs", left: "full", zIndex: "modal", overflow: "hidden" });
+    assert.deepEqual(style, { position: "absolute", top: -themes.light.primitive.space.xs, left: "100%", zIndex: themes.light.primitive.zIndex.modal, overflow: "hidden" });
+    assert.deepEqual(native.boxStyle(themes.light, { position: "sticky", top: "-nope", overflow: "clip" })[0], {});
   });
 
   it("follow the Theme Mode", () => {

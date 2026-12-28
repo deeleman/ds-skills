@@ -29,6 +29,11 @@ export type BorderColorKey = TokenKey<typeof tokens.semantic.border>;
 export type TextColorKey = TokenKey<typeof tokens.semantic.text> | TokenKey<{ link: typeof tokens.semantic.interaction.link }>;
 export type ElevationKey = TokenKey<typeof tokens.semantic.elevation>;
 export type TextVariantKey = VariantKey<typeof tokens.semantic.textVariant>;
+export type ZIndexKey = TokenKey<typeof tokens.primitive.zIndex>;
+export type DurationKey = TokenKey<typeof tokens.primitive.duration>;
+export type EasingKey = TokenKey<typeof tokens.primitive.easing>;
+/** The project's breakpoints; none on a React Native-only product. */
+export type BreakpointKey = typeof tokens.primitive extends { readonly breakpoint: infer B } ? keyof B & string : never;
 
 type Tree = { readonly [key: string]: unknown };
 const isLeaf = (value: unknown) =>
@@ -63,7 +68,15 @@ const groups = {
   textColor: { ...pathsOf({ link: tokens.semantic.interaction.link }, "interaction"), ...pathsOf(tokens.semantic.text, "text") },
   elevation: pathsOf(tokens.semantic.elevation, "elevation"),
   textVariant: pathsOf(tokens.semantic.textVariant, "textVariant", 2),
+  zIndex: pathsOf(tokens.primitive.zIndex, "zIndex"),
+  duration: pathsOf(tokens.primitive.duration, "duration"),
+  easing: pathsOf(tokens.primitive.easing, "easing"),
 };
+
+/** The breakpoint names, narrowest first. */
+export const breakpoints: string[] = Object.entries((tokens.primitive as { breakpoint?: Record<string, number> }).breakpoint ?? {})
+  .sort(([, a], [, b]) => a - b)
+  .map(([name]) => name);
 
 export type TokenGroup = keyof typeof groups;
 

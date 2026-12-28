@@ -32,6 +32,12 @@ const DIMENSIONS = new Set(["width", "height", "minWidth", "maxWidth", "minHeigh
 const OTHER = {
     bg: ["bg", "backgroundColor"],
     radius: ["radius", "borderRadius"],
+    zIndex: ["zIndex", "zIndex"],
+};
+const OFFSETS = new Set(["inset", "top", "right", "bottom", "left"]);
+const KEYWORDS = {
+    position: new Set(["static", "relative", "absolute"]),
+    overflow: new Set(["visible", "hidden", "scroll"]),
 };
 const SIDES = {
     all: [""],
@@ -45,6 +51,34 @@ const SIDES = {
 const BORDER_PROPS = new Set(["borderColor", "borderWidth", "borderSide"]);
 // Types reject these; they are also dropped here, for untyped callers.
 const FREE_FORM = new Set(["style", "className"]);
+function offsetValue(theme, value) {
+    if (value === "full")
+        return "100%";
+    if (typeof value !== "string" || !value.startsWith("-"))
+        return tokenValue(theme, "space", value);
+    const space = tokenValue(theme, "space", value.slice(1));
+    return typeof space === "number" ? -space : undefined;
+}
+/**
+ * The font of a Text Variant. React Native takes one font family name, a
+ * string weight, and letter spacing in points rather than em.
+ */
+export function variantStyle(theme, variant) {
+    const values = tokenValue(theme, "textVariant", variant);
+    if (!values)
+        return {};
+    const fontSize = values.fontSize;
+    const spacing = values.letterSpacing;
+    return {
+        ...(values.fontFamily !== undefined && { fontFamily: [values.fontFamily].flat()[0] }),
+        ...(values.fontWeight !== undefined && { fontWeight: String(values.fontWeight) }),
+        ...(fontSize !== undefined && { fontSize }),
+        ...(values.lineHeight !== undefined && { lineHeight: values.lineHeight }),
+        ...(spacing !== undefined && {
+            letterSpacing: typeof spacing === "string" && spacing.endsWith("em") ? parseFloat(spacing) * (fontSize ?? 16) : Number.parseFloat(String(spacing)),
+        }),
+    };
+}
 /** Splits token props from the rest, returning the style they make and the remaining props, without `style` and `className`. */
 export function boxStyle(theme, props) {
     const style = {};
@@ -60,6 +94,15 @@ export function boxStyle(theme, props) {
             const resolved = value === "full" ? "100%" : tokenValue(theme, "size", value);
             if (resolved !== undefined)
                 style[name] = resolved;
+        }
+        else if (OFFSETS.has(name)) {
+            const resolved = offsetValue(theme, value);
+            if (resolved !== undefined)
+                style[name] = resolved;
+        }
+        else if (name in KEYWORDS) {
+            if (KEYWORDS[name].has(value))
+                style[name] = value;
         }
         else if (name in OTHER) {
             const [group, property] = OTHER[name];

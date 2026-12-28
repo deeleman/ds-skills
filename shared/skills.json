@@ -21,7 +21,7 @@
     "references": ["project-context.md"]
   },
   "ds-components": {
-    "scripts": ["validate.mjs"],
+    "scripts": ["emit-css.mjs", "validate.mjs"],
     "references": ["project-context.md"]
   },
   "ds-voice": {

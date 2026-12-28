@@ -3,6 +3,7 @@
 // @ts-nocheck
 export { Box } from "./foundations/Box/Box.jsx";
 export { Text } from "./foundations/Text/Text.jsx";
+export { TextInput } from "./foundations/TextInput/TextInput.jsx";
 export { Column } from "./layout/Column/Column.jsx";
 export { Flex } from "./layout/Flex/Flex.jsx";
 export { Row } from "./layout/Row/Row.jsx";

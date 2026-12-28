@@ -21,7 +21,8 @@ const { title, props } = propTables[Astro.props.id];
           <tr>
             <th scope="row">
               <code>{prop.name}</code>
-              {prop.webOnly && <span class="web-only">Web only</span>}
+              {prop.webOnly && <span class="note">Web only</span>}
+              {prop.responsive && <span class="note">Per breakpoint</span>}
             </th>
             <td set:html={inline(prop.accepts)} />
             <td set:html={prop.default ? inline(prop.default) : '–'} />
@@ -41,5 +42,5 @@ const { title, props } = propTables[Astro.props.id];
   tbody tr:last-child > * { border-bottom: 0; }
   thead th { color: var(--text-3); font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; }
   tbody th { font-weight: 400; color: var(--text); }
-  .web-only { display: block; margin-top: 4px; font-size: 12px; color: var(--text-3); white-space: nowrap; }
+  .note { display: block; margin-top: 4px; font-size: 12px; color: var(--text-3); white-space: nowrap; }
 </style>

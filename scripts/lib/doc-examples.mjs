@@ -10,7 +10,7 @@ import { join } from "node:path";
 import { repo } from "./design-system.mjs";
 
 const pages = join(repo, "web", "src", "content", "components");
-const PRIMITIVES = 'import { Box, Column, Flex, Row, Text } from "@acme/design-system/components";\n';
+const PRIMITIVES = 'import { Box, Column, Flex, Row, Text, TextInput } from "@acme/design-system/components";\n';
 
 /** The examples in one page, as `{ file, code }`. File names carry the page and line, so tsc errors point back to it. */
 export function examplesIn(page, markdown) {

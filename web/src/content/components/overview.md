@@ -1,11 +1,11 @@
 ---
 title: Overview
 order: 1
-tagline: Five components that only speak your design tokens.
-description: Set up Box, Text, Flex, Row and Column, learn how token props work, and pick the right one.
+tagline: Six components that only speak your design tokens.
+description: Set up Box, Text, TextInput, Flex, Row and Column, learn how token props work, and pick the right one.
 ---
 
-`/ds-components` installs five Primitive Components in your design system. You build screens and your own components out of them, and every colour, space and size comes from your tokens.
+`/ds-components` installs six Primitive Components in your design system. You build screens and your own components out of them, and every colour, space and size comes from your tokens.
 
 ```tsx
 <Column as="main" padding="lg" gap="md" bg="neutral">
@@ -21,6 +21,7 @@ description: Set up Box, Text, Flex, Row and Column, learn how token props work,
 | You have | Use |
 |---|---|
 | Any text | [`Text`](/components/text/) |
+| A field to type in | [`TextInput`](/components/text-input/) |
 | Things side by side | [`Row`](/components/flex/) |
 | Things stacked | [`Column`](/components/flex/) |
 | A direction that changes | [`Flex`](/components/flex/) |
@@ -32,7 +33,7 @@ description: Set up Box, Text, Flex, Row and Column, learn how token props work,
 
 Replace `@acme/design-system` with the name of your design system package.
 
-**On the web,** load two stylesheets once, where your app starts:
+**On the web,** load two generated stylesheets once, where your app starts. They're the only CSS you need:
 
 ```tsx
 import "@acme/design-system/theme/tokens.css";
@@ -40,7 +41,7 @@ import "@acme/design-system/components/states.css";
 ```
 
 - `tokens.css` holds the token values, for light and dark. Without it, no token styles show.
-- `states.css` makes the `states` prop work. Without it, hover, focus and the other states change nothing, and you get no error.
+- `states.css` makes the `states` prop and `placeholderColor` work. Without it, hover, focus and the other states change nothing, and you get no error.
 
 **On React Native,** wrap your app in the `ThemeProvider`:
 
@@ -58,7 +59,7 @@ export function App({ children }: { children: ReactNode }) {
 Then import the components the same way on both platforms:
 
 ```tsx
-import { Box, Column, Flex, Row, Text } from "@acme/design-system/components";
+import { Box, Column, Flex, Row, Text, TextInput } from "@acme/design-system/components";
 ```
 
 ## How token props work
@@ -83,8 +84,11 @@ When a name ends in `default`, you can leave that part out.
 | `borderWidth` | `borderWidth` | `hairline`, `thin`, `thick` |
 | `radius` | `radius` | `sm`, `md`, `full` |
 | `elevation` | `elevation` | `raised`, `overlay`, `modal` |
-| `variant` on `Text` | `textVariant` | `displayLg`, `titleMd`, `labelSm` |
-| `color` on `Text` | `text`, and `interaction.link` | `primary`, `secondary`, `onBrand`, `link` |
+| `top`, `right`, `bottom`, `left`, `inset` | `space` | `none`, `-xs`, or `full` |
+| `zIndex` | `zIndex` | `sticky`, `overlay`, `modal` |
+| `transition` | `duration` and `easing` | `fast`, `slow` |
+| `variant` on `Text` and `TextInput` | `textVariant` | `displayLg`, `titleMd`, `labelSm` |
+| `color` on `Text` and `TextInput` | `text`, and `interaction.link` | `primary`, `secondary`, `onBrand`, `link` |
 
 These names come from a sample token set. Yours may have more, fewer or different ones.
 
@@ -102,14 +106,14 @@ None of these compile:
 <Text color="#333" />
 ```
 
-## No style or className
+## No CSS to write
 
-The components accept neither. Both are type errors, and both are ignored if untyped code passes them. That way nothing can drift from your tokens unnoticed.
+The components accept no `style` or `className`. Both are type errors, and both are ignored if untyped code passes them. That way nothing can drift from your tokens unnoticed.
 
 When the props don't cover what you need:
 
 - **You need a value that isn't there.** That's a missing token. Add it with `/ds-generate` and the props accept it.
-- **You need a CSS property that isn't there,** such as `position` or a grid. Write a component in your design system that renders its own element, and put the primitives inside it. [Patterns](/components/patterns/#when-the-props-fall-short) has a short example, and [Styling with tokens](/components/styling/) the full guide.
+- **You need a CSS property that isn't there,** such as a grid. Write a component in your design system that renders its own element with an inline style from your tokens, and put the primitives inside it. Don't add a stylesheet. [Patterns](/components/patterns/#when-the-props-fall-short) has a short example, and [Styling with tokens](/components/styling/) the full guide.
 
 ## Web and React Native
 
@@ -117,9 +121,12 @@ Token props are the same on both. These are the differences:
 
 | | Web | React Native |
 |---|---|---|
-| Renders | DOM elements | `View` and `Text` |
+| Renders | DOM elements | `View`, `Text` and `TextInput` |
 | Choose the element with `as` | Yes | No |
 | `states` prop, for hover, focus and more | Yes | No, use [`Pressable`](/components/box/#on-react-native) |
 | `inline` on layout components | Yes | No |
+| `transition` and `hide` | Yes | No |
+| [Values per breakpoint](/components/flex/#change-with-the-screen) | Yes | No |
+| `ref` | The DOM element | The native view |
 | Light and dark | CSS variables, no re-render | `useTheme()`, re-renders |
-| Other props | The element's attributes | `View` or `Text` props |
+| Other props | The element's attributes | `View`, `Text` or `TextInput` props |

@@ -9,6 +9,8 @@ export interface PropDoc {
   description: string;
   /** Set when React Native has no such prop. */
   webOnly?: true;
+  /** Set when the web version also takes a value per breakpoint. */
+  responsive?: true;
 }
 
 export interface PropTable {
@@ -16,10 +18,10 @@ export interface PropTable {
   props: PropDoc[];
 }
 
-export const propTableIds = ['box', 'text', 'flex', 'rowColumn', 'surface', 'size', 'spacing'] as const;
+export const propTableIds = ['box', 'text', 'textInput', 'flex', 'rowColumn', 'surface', 'size', 'spacing', 'position'] as const;
 export type PropTableId = (typeof propTableIds)[number];
 
-const side = (name: string, where: string): PropDoc => ({ name, accepts: 'Space token', description: where });
+const side = (name: string, where: string): PropDoc => ({ name, accepts: 'Space token', description: where, responsive: true });
 
 export const propTables: Record<PropTableId, PropTable> = {
   box: {
@@ -33,23 +35,35 @@ export const propTables: Record<PropTableId, PropTable> = {
     title: 'Text',
     props: [
       { name: 'as', accepts: 'An element name', default: '`span`', description: 'The element to render, such as `p`, `h1` or `label`.', webOnly: true },
-      { name: 'variant', accepts: 'Text Variant, such as `titleMd`', default: '`bodyMd`', description: 'Font family, size, weight, line height and letter spacing, all at once.' },
+      { name: 'variant', accepts: 'Text Variant, such as `titleMd`', default: '`bodyMd`', description: 'Font family, size, weight, line height and letter spacing, all at once.', responsive: true },
       { name: 'color', accepts: 'Text colour token, such as `secondary`, or `link` and `linkPressed`', default: '`primary`', description: 'The text colour.' },
-      { name: 'align', accepts: '`start`, `center`, `end`', description: 'Text alignment.' },
+      { name: 'align', accepts: '`start`, `center`, `end`', description: 'Text alignment.', responsive: true },
       { name: 'truncate', accepts: 'Boolean', default: '`false`', description: 'Cuts the text to one line, ending in an ellipsis.' },
       { name: 'underline', accepts: 'Boolean', description: 'Adds or removes the underline. Left out, the element keeps the one your CSS gives it.' },
       { name: 'states', accepts: 'An object of `color` and `underline` per state', description: 'Text styles for the same states as `Box`, following the link, button or `Box` it sits in. Needs `states.css`.', webOnly: true },
+      { name: 'transition', accepts: 'Duration token, or `{ duration, easing }`', description: 'Fades colour changes.', webOnly: true },
+      { name: 'hide', accepts: 'Boolean', default: '`false`', description: 'Takes the text off the page, for screen readers too.', webOnly: true, responsive: true },
+    ],
+  },
+  textInput: {
+    title: 'Text input',
+    props: [
+      { name: 'as', accepts: '`input` or `textarea`', default: '`input`', description: 'Use `textarea` for more than one line. On React Native, set `multiline` instead.', webOnly: true },
+      { name: 'variant', accepts: 'Text Variant, such as `bodyLg`', default: '`bodyMd`', description: 'The font of the text and the placeholder.', responsive: true },
+      { name: 'color', accepts: 'Text colour token', default: '`primary`', description: 'The colour of the text.' },
+      { name: 'placeholderColor', accepts: 'Text colour token', default: '`tertiary`', description: 'The colour of the placeholder. On the web, needs `states.css`.' },
+      { name: 'states', accepts: 'An object of token styles per state', description: 'What `Box` takes, plus `color`. Needs `states.css`.', webOnly: true },
     ],
   },
   flex: {
     title: 'Layout',
     props: [
-      { name: 'direction', accepts: '`row`, `column`, `rowReverse`, `columnReverse`', default: '`row`', description: 'Which way the children run. `Flex` only: `Row` and `Column` fix it.' },
-      { name: 'align', accepts: '`start`, `center`, `end`, `stretch`, `baseline`', description: 'Position across the direction. Vertical in a `Row`, horizontal in a `Column`.' },
-      { name: 'justify', accepts: '`start`, `center`, `end`, `between`, `around`, `evenly`', description: 'Distribution along the direction.' },
+      { name: 'direction', accepts: '`row`, `column`, `rowReverse`, `columnReverse`', default: '`row`', description: 'Which way the children run. `Flex` only: `Row` and `Column` fix it.', responsive: true },
+      { name: 'align', accepts: '`start`, `center`, `end`, `stretch`, `baseline`', description: 'Position across the direction. Vertical in a `Row`, horizontal in a `Column`.', responsive: true },
+      { name: 'justify', accepts: '`start`, `center`, `end`, `between`, `around`, `evenly`', description: 'Distribution along the direction.', responsive: true },
       { name: 'wrap', accepts: 'Boolean', default: '`false`', description: 'Lets children move to a new line when they run out of space.' },
       { name: 'inline', accepts: 'Boolean', default: '`false`', description: 'Renders `inline-flex`, so the element is only as wide as its content.', webOnly: true },
-      { name: 'gap', accepts: 'Space token, such as `md`', description: 'Space between children.' },
+      { name: 'gap', accepts: 'Space token, such as `md`', description: 'Space between children.', responsive: true },
     ],
   },
   rowColumn: {
@@ -65,6 +79,7 @@ export const propTables: Record<PropTableId, PropTable> = {
       { name: 'borderColor', accepts: 'Border colour token, such as `neutralStrong`', default: '`neutralDefault`, once `borderWidth` is set', description: 'Border colour. Draws a border on its own.' },
       { name: 'borderWidth', accepts: 'Border width token, such as `hairline`', default: '`thin`, once `borderColor` is set', description: 'Border width. Draws a border on its own.' },
       { name: 'borderSide', accepts: '`all`, `top`, `right`, `bottom`, `left`, `x`, `y`', default: '`all`', description: 'Which sides get the border.' },
+      { name: 'transition', accepts: 'Duration token, such as `fast`, or `{ duration, easing }`', description: 'Fades background, border colour, shadow and text colour when they change. Eases with `standard` unless you pick another.', webOnly: true },
     ],
   },
   size: {
@@ -74,6 +89,7 @@ export const propTables: Record<PropTableId, PropTable> = {
         name,
         accepts: 'Size token, such as `controlMd`, or `full`',
         description: name === 'width' || name === 'height' ? `Fixed ${name}. \`full\` is 100% of the parent.` : `${name.startsWith('min') ? 'Smallest' : 'Largest'} ${name.slice(3).toLowerCase()} allowed.`,
+        responsive: true as const,
       })),
       { name: 'grow', accepts: 'Boolean', default: '`false`', description: 'Fills the free space in a flex parent.' },
       { name: 'shrink', accepts: 'Boolean', default: '`true` on the web', description: 'Set `false` to keep this size when a flex parent runs out of space. React Native already behaves this way.' },
@@ -90,6 +106,22 @@ export const propTables: Record<PropTableId, PropTable> = {
       side('marginX', 'Outside, left and right.'),
       side('marginY', 'Outside, top and bottom.'),
       ...['Top', 'Right', 'Bottom', 'Left'].map((s) => side(`margin${s}`, `Outside, ${s.toLowerCase()} only.`)),
+    ],
+  },
+  position: {
+    title: 'Position and visibility',
+    props: [
+      { name: 'position', accepts: '`static`, `relative`, `absolute`; on the web, also `fixed` and `sticky`', description: 'How the element is placed.', responsive: true },
+      { name: 'inset', accepts: 'Space token, its negative such as `-xs`, or `full`', description: 'Distance from all four edges, once `position` is set.', responsive: true },
+      ...['top', 'right', 'bottom', 'left'].map((name) => ({
+        name,
+        accepts: 'Space token, its negative such as `-xs`, or `full`',
+        description: `Distance from the ${name} edge. \`full\` is 100% of the parent.`,
+        responsive: true as const,
+      })),
+      { name: 'zIndex', accepts: 'Layer token, such as `sticky`', description: 'What sits on top of what.' },
+      { name: 'overflow', accepts: '`visible`, `hidden`, `scroll`; on the web, also `clip` and `auto`', description: 'What happens to content that does not fit.' },
+      { name: 'hide', accepts: 'Boolean', default: '`false`', description: 'Takes the element off the page, for screen readers too.', webOnly: true, responsive: true },
     ],
   },
 };
