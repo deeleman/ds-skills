@@ -28,13 +28,13 @@ faq:
   - q: What if I need a value no token covers?
     a: "Add the token with `/ds-generate`, and the props accept it. There is no `style` or `className` to fall back on, so nothing drifts from your token set."
   - q: What if I need a CSS property the props don't cover?
-    a: "Write a component in your design system that renders its own element, styled with your CSS variables or `useTheme()`, and put the primitives inside it."
+    a: "Write a component in your design system that renders its own element, styled with your CSS variables or `useTheme()`, and put the primitives inside it. See [an example](/components/patterns/#when-the-props-fall-short)."
   - q: Does switching to dark mode re-render everything?
     a: Not on the web. The components read CSS variables, so the switch is pure CSS.
   - q: How do I style hover and focus?
     a: "On the web, with the `states` prop on `Box`, `Flex`, `Row` and `Column`, after importing `components/states.css` once. On React Native, use `Pressable` with `useTheme()`."
   - q: What does using them look like?
-    a: "Like `<Column padding=\"lg\" gap=\"md\">`. Every value is one of your token names in camelCase."
+    a: "Like `<Column padding=\"lg\" gap=\"md\">`. Every value is one of your token names in camelCase. The [component guides](/components/) have examples for each one."
 next:
   - skill: ds-component-spec
     why: Plan the components you'll build on top of these primitives.
@@ -59,6 +59,14 @@ next:
 - **One API, two platforms:** React DOM and React Native share the same token props. The web adds `states` for hover, open, focus, pressed and disabled styles.
 - **`Flex` covers layout,** and `Row` and `Column` fix the direction.
 
+The [component guides](/components/) cover every prop, with examples.
+
 ## When to use it
 
 After `/ds-generate`. Run it again to refresh the components when your tokens change.
+
+## Use the components
+
+- [Overview](/components/): set-up, and how token props work.
+- [Box](/components/box/), [Text](/components/text/) and [Flex, Row & Column](/components/flex/): examples and props for each.
+- [Patterns](/components/patterns/): common layouts, and building your own components.
