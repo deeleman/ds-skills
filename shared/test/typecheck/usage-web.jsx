@@ -14,6 +14,8 @@ export const valid = (
     <Box bg="raised" grow shrink={false} maxWidth="full" />
     <Text as="p" paddingY="sm" color="secondary">Padded text</Text>
     <Row as="ul" gap="sm"><li>One</li></Row>
+    <Box as="button" type="button" bg="brandStrong" states={{ hover: { bg: "brandPressed", elevation: "raised" }, open: { borderColor: "neutralStrong" }, focusVisible: { ring: true }, pressed: {}, disabled: { bg: "disabled" } }} />
+    <Row states={{ hover: { bg: "neutralSubtle" } }} />
   </Column>
 );
 
@@ -31,3 +33,11 @@ export const badAttribute = <Box href="/shop" />;
 export const badAs = <Column as="section" bg="white" />;
 // @ts-expect-error: Row with `as` still checks the element's own attributes
 export const badRowAttribute = <Row as="ul" href="/shop" />;
+// @ts-expect-error: a misspelt token inside a state
+export const badStateToken = <Box states={{ hover: { bg: "brandHover" } }} />;
+// @ts-expect-error: states cannot change spacing
+export const badStateProp = <Box states={{ hover: { padding: "lg" } }} />;
+// @ts-expect-error: only focusVisible draws the ring
+export const badStateRing = <Box states={{ hover: { ring: true } }} />;
+// @ts-expect-error: Text has no states
+export const badTextStates = <Text states={{ hover: { bg: "brandPressed" } }} />;

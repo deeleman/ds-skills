@@ -21,6 +21,7 @@ src/components/
     layout/Column/Column.tsx
     style.ts
     index.ts
+    states.css              (web only)
 ```
 
 `layout/` is the same folder `/ds-component-spec` uses for the Layout category, so your own layout components end up next to `Flex`, `Row` and `Column`. You import everything from the package's `./components` entry, so these paths never reach your imports.
@@ -40,7 +41,18 @@ src/components/
   - On the web, the components render DOM elements (choose one with `as`) and read the CSS variables in `tokens.css`, so switching between light and dark needs no re-render.
   - On React Native, they render `View` and `Text` with values from `useTheme()`, including native shadows and font handling.
 - **`Flex` covers layout:** `direction` (a row by default on both platforms), `align`, `justify` and `wrap`. `Row` and `Column` fix the direction.
-- **Escape hatches remain:** `style` and `className` are still there for the rare value no token covers.
+- **States on the web:** `Box`, `Flex`, `Row` and `Column` take a `states` prop with token styles for `hover`, `open`, `focusVisible`, `pressed` and `disabled`. Import `components/states.css` once for it to work. See [ADR 0014](../adr/0014-box-states-use-a-static-stylesheet.md).
+
+  ```tsx
+  <Box
+    as="button"
+    bg="brandStrong"
+    states={{ hover: { bg: "brandPressed" }, focusVisible: { ring: true }, disabled: { bg: "disabled" } }}
+  />
+  ```
+
+  Each state takes `bg`, `borderColor` and `elevation`, and `focusVisible` can draw the token focus ring. React Native has no `states` prop: use `Pressable` with `useTheme()`.
+- **Escape hatches remain:** `style` and `className` are still there for the rare value no token covers. On the web, token props are inline styles, so a plain `.btn:hover` rule cannot override them: use `states`, or keep that property in your CSS altogether.
 
 ## Requirements
 

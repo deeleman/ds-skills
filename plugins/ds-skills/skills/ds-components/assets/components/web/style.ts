@@ -48,6 +48,26 @@ export interface BoxStyleProps extends SpacingProps {
   shrink?: boolean;
 }
 
+/** What a state may change: nothing that shifts the layout. */
+export interface StateStyle {
+  bg?: BgKey;
+  /** Recolours a border the Box already has; it does not add one. */
+  borderColor?: BorderColorKey;
+  elevation?: ElevationKey;
+}
+
+/** Token styles per state, applied by states.css. Later states win: hover, open, focusVisible, pressed, disabled. */
+export interface BoxStates {
+  hover?: StateStyle;
+  /** data-state="open" or aria-expanded="true". */
+  open?: StateStyle;
+  /** Keyboard focus. `ring` draws the interaction.focusRing outline. */
+  focusVisible?: StateStyle & { ring?: boolean };
+  pressed?: StateStyle;
+  /** The disabled attribute or aria-disabled="true". */
+  disabled?: StateStyle;
+}
+
 const SPACE: Record<string, (keyof CSSProperties)[]> = {
   padding: ["padding"],
   paddingX: ["paddingLeft", "paddingRight"],
@@ -72,6 +92,15 @@ const OTHER: Record<string, [TokenGroup, keyof CSSProperties]> = {
   bg: ["bg", "backgroundColor"],
   radius: ["radius", "borderRadius"],
   elevation: ["elevation", "boxShadow"],
+};
+
+// State name -> its name in the attributes and variables states.css reads.
+const STATES: Record<keyof BoxStates, string> = { hover: "hover", open: "open", focusVisible: "focus-visible", pressed: "pressed", disabled: "disabled" };
+
+const STATE_PROPS: Record<keyof StateStyle, [TokenGroup, string]> = {
+  bg: ["bg", "bg"],
+  borderColor: ["borderColor", "border-color"],
+  elevation: ["elevation", "elevation"],
 };
 
 const SIDES: Record<BorderSide, string[]> = {
@@ -125,4 +154,26 @@ export function boxStyle<P extends BoxStyleProps>(props: P): [CSSProperties, Omi
     }
   }
   return [style as CSSProperties, rest as Omit<P, keyof BoxStyleProps>];
+}
+
+/**
+ * The custom properties holding each state's values, and the data-ds-<state>
+ * attributes naming the ones set, which states.css matches on.
+ */
+export function stateStyle(states: BoxStates | undefined): [CSSProperties, Record<string, string>] {
+  const style: Record<string, string> = {};
+  const attributes: Record<string, string> = {};
+  for (const [state, name] of Object.entries(STATES)) {
+    const values: StateStyle & { ring?: boolean } = states?.[state as keyof BoxStates] ?? {};
+    const set: string[] = [];
+    for (const [prop, [group, suffix]] of Object.entries(STATE_PROPS)) {
+      const variable = tokenVar(group, values[prop as keyof StateStyle]);
+      if (!variable) continue;
+      style[`--ds-${name}-${suffix}`] = variable;
+      set.push(suffix);
+    }
+    if (state === "focusVisible" && values.ring) set.push("ring");
+    if (set.length > 0) attributes[`data-ds-${name}`] = set.join(" ");
+  }
+  return [style as CSSProperties, attributes];
 }
