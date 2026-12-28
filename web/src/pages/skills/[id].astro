@@ -4,7 +4,8 @@ import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import CodeBlock from '../../components/CodeBlock.astro';
 import Icon from '../../components/Icon.astro';
-import { getSkills, inline, skillUrl, url, type Skill } from '../../lib/skills';
+import PathTree from '../../components/PathTree.astro';
+import { getSkills, inline, pathSegments, skillUrl, url, type Skill } from '../../lib/skills';
 import { stageById } from '../../data/stages';
 
 export const getStaticPaths = (async () => {
@@ -68,7 +69,20 @@ const toc = [
           </div>
           <div class="io-card io-out">
             <h3><Icon name="out" /> It writes</h3>
-            <ul>{data.writes.map((item) => <li set:html={inline(item)} />)}</ul>
+            <ul>
+              {
+                data.writes.map((item) => {
+                  const segments = pathSegments(item);
+                  return segments ? (
+                    <li class="io-path">
+                      <PathTree segments={segments} />
+                    </li>
+                  ) : (
+                    <li set:html={inline(item)} />
+                  );
+                })
+              }
+            </ul>
           </div>
         </div>
       </section>
@@ -235,7 +249,7 @@ const toc = [
   .block-title { font-size: 1.6rem; margin-bottom: 18px; }
   .block-lead { color: var(--text-2); margin-top: -6px; }
 
-  .io { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .io { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
   .io-card { padding: 20px 22px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow); }
   .io-out { background: var(--tone-bg); border-color: color-mix(in srgb, var(--tone-line) 40%, transparent); }
   .io-card h3 { display: flex; align-items: center; gap: 8px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--text-3); margin-bottom: 12px; }
@@ -243,8 +257,9 @@ const toc = [
   .io-card h3 :global(svg) { width: 16px; height: 16px; }
   .io-card ul { margin: 0; padding-left: 1.1em; color: var(--text-2); font-size: 15px; }
   .io-card li { margin: 6px 0; }
-  .io-card :global(code) { white-space: normal; }
-  @media (max-width: 640px) { .io { grid-template-columns: 1fr; } }
+  .io-card .io-path { list-style: none; margin-left: -1.1em; }
+  .io-card :global(code) { white-space: normal; overflow-wrap: anywhere; }
+  @media (max-width: 640px) { .io { grid-template-columns: minmax(0, 1fr); } }
 
   .examples { display: grid; gap: 18px; }
   .example p { color: var(--text-2); margin: 10px 2px 0; font-size: 15px; }
