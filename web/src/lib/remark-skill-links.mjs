@@ -4,6 +4,8 @@
  * @param {{ base: string, skills: string[] }} options
  */
 export function remarkSkillLinks({ base, skills }) {
+  // Without this, a base of '/' makes '//skills/…', which browsers read as another host.
+  const root = base.replace(/\/$/, '');
   const walk = (node) => {
     if (!node.children) return;
     node.children = node.children.map((child) => {
@@ -11,7 +13,7 @@ export function remarkSkillLinks({ base, skills }) {
       if (skill && skills.includes(skill)) {
         return {
           type: 'link',
-          url: `${base}/skills/${skill}/`,
+          url: `${root}/skills/${skill}/`,
           data: { hProperties: { className: ['skill-ref'] } },
           children: [child],
         };
