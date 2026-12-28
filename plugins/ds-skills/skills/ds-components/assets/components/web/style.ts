@@ -4,19 +4,29 @@
 
 import type { CSSProperties } from "react";
 import { cssVar, cssVariableName } from "{{THEME_DIR}}/css.ts";
-import { breakpoints, tokenPath, type BgKey, type BorderColorKey, type BorderWidthKey, type BreakpointKey, type DurationKey, type EasingKey, type ElevationKey, type RadiusKey, type SizeKey, type SpaceKey, type TextColorKey, type TextVariantKey, type TokenGroup, type ZIndexKey } from "../shared/keys.ts";
+import { breakpoints, containers, tokenPath, type BgKey, type BorderColorKey, type BorderWidthKey, type BreakpointKey, type ContainerKey, type DurationKey, type EasingKey, type ElevationKey, type OverlayKey, type RadiusKey, type SizeKey, type SpaceKey, type TextColorKey, type TextVariantKey, type TokenGroup, type ZIndexKey } from "../shared/keys.ts";
 
 export type BorderSide = "all" | "top" | "right" | "bottom" | "left" | "x" | "y";
 /** A size token, or "full" for the whole of the parent. */
 export type Dimension = SizeKey | "full";
 
-/** One value, or one per breakpoint: `base` applies from zero, and each breakpoint from its min-width up. Needs the switches in tokens.css. */
-export type Responsive<T> = T | ({ base: T } & { [B in BreakpointKey]?: T });
+/**
+ * One value, or one per width: `base` applies from zero, each breakpoint from
+ * its min-width up, and each container width (`containerMd`) from that width
+ * of the nearest `container` Box up. Container widths win over breakpoints.
+ * Needs the switches in tokens.css.
+ */
+export type Responsive<T> = T | ({ base: T } & { [B in BreakpointKey | ContainerKey]?: T });
 export type Position = "static" | "relative" | "absolute" | "fixed" | "sticky";
 export type Overflow = "visible" | "hidden" | "clip" | "auto" | "scroll";
 /** A space token, its negative ("-xs"), or "full" for the whole of the parent. */
 export type Offset = SpaceKey | `-${Exclude<SpaceKey, "none">}` | "full";
 export type Transition = DurationKey | { duration: DurationKey; easing?: EasingKey };
+/** Plays once, when the element appears. */
+export type EntranceAnimation = "fadeIn" | "slideUp" | "slideDown" | "scaleIn";
+/** Plays until the element goes. Its timing is fixed. */
+export type LoopAnimation = "spin" | "pulse";
+export type BoxAnimation = EntranceAnimation | LoopAnimation | { name: EntranceAnimation; duration?: DurationKey; easing?: EasingKey };
 
 export interface SpacingProps {
   padding?: Responsive<SpaceKey>;
@@ -65,6 +75,12 @@ export interface BoxStyleProps extends SpacingProps {
   overflow?: Overflow;
   /** Fades colour, border and shadow changes, over a duration token. Eases with `standard` unless told otherwise. */
   transition?: Transition;
+  /** An entrance (over `normal`, easing with `enter`, unless told otherwise) or a loop. Tones down for people who ask for less motion. Needs states.css. */
+  animation?: BoxAnimation;
+  /** Lets what is inside respond to this element's width, through the container widths. The element itself cannot, and needs a width of its own in a Row. */
+  container?: boolean;
+  /** The colour behind a dialog or popover in the top layer. Needs states.css. */
+  backdrop?: OverlayKey;
   /** Not displayed, nor read by screen readers. Per breakpoint, it shows and hides without a media query. */
   hide?: Responsive<boolean>;
 }
@@ -164,6 +180,14 @@ const SIDES: Record<BorderSide, string[]> = {
 
 const BORDER_PROPS = new Set(["borderColor", "borderWidth", "borderSide"]);
 
+// Animation name -> its @keyframes in states.css.
+const ENTRANCES: Record<EntranceAnimation, string> = { fadeIn: "ds-fade-in", slideUp: "ds-slide-up", slideDown: "ds-slide-down", scaleIn: "ds-scale-in" };
+// The duration tokens time changes of state, too short for a loop.
+const LOOPS: Record<LoopAnimation, CSSProperties> = {
+  spin: { animationName: "ds-spin", animationDuration: "1s", animationTimingFunction: "linear", animationIterationCount: "infinite" },
+  pulse: { animationName: "ds-pulse", animationDuration: "2s", animationTimingFunction: "ease-in-out", animationIterationCount: "infinite" },
+};
+
 // Types reject these; they are also dropped here, for untyped callers.
 const FREE_FORM = new Set(["style", "className"]);
 
@@ -174,11 +198,11 @@ export function tokenVar(group: TokenGroup, key: string | undefined): string | u
 }
 
 /**
- * The CSS value for a prop that may differ per breakpoint, with the custom
- * properties it reads. Each breakpoint's value counts only while its
- * --ds-from-<breakpoint> switch in tokens.css is on; otherwise var() falls
- * through to the next narrower one, and last to `base`. `name` keeps the
- * properties of one element apart.
+ * The CSS value for a prop that may differ per breakpoint or container width,
+ * with the custom properties it reads. Each one's value counts only while its
+ * --ds-from-<name> switch in tokens.css is on; otherwise var() falls through
+ * to the next narrower one, from containers to breakpoints, and last to
+ * `base`. `name` keeps the properties of one element apart.
  */
 export function responsive<T>(name: string, value: Responsive<T> | undefined, resolve: (value: T) => string | undefined): [string | undefined, Record<string, string>] {
   const at = (one: T | undefined) => (one === undefined ? undefined : resolve(one));
@@ -187,11 +211,11 @@ export function responsive<T>(name: string, value: Responsive<T> | undefined, re
   const variables: Record<string, string> = {};
   let current = at(values.base);
   if (current === undefined) return [undefined, {}];
-  for (const breakpoint of breakpoints) {
-    const wider = at(values[breakpoint]);
+  for (const stop of [...breakpoints, ...containers]) {
+    const wider = at(values[stop]);
     if (wider === undefined) continue;
-    const variable = cssVariableName(`ds.${breakpoint}.${name}`);
-    variables[variable] = `${cssVar(`ds.from.${breakpoint}`)} ${wider}`;
+    const variable = cssVariableName(`ds.${stop}.${name}`);
+    variables[variable] = `${cssVar(`ds.from.${stop}`)} ${wider}`;
     current = `var(${variable}, ${current})`;
   }
   return [current, variables];
@@ -216,6 +240,20 @@ export function transitionStyle(transition: Transition | undefined): CSSProperti
   };
 }
 
+/** An animation's inline styles, and its name for the reduced motion rules in states.css. */
+function animationStyle(animation: BoxAnimation | undefined): [CSSProperties, string | undefined] {
+  const { name, duration, easing }: { name?: string; duration?: DurationKey; easing?: EasingKey } =
+    typeof animation === "object" && animation !== null ? animation : { name: animation };
+  if (!name) return [{}, undefined];
+  if (Object.hasOwn(LOOPS, name)) return [LOOPS[name as LoopAnimation], name];
+  if (!Object.hasOwn(ENTRANCES, name)) return [{}, undefined];
+  return [{
+    animationName: ENTRANCES[name as EntranceAnimation],
+    animationDuration: tokenVar("duration", duration) ?? tokenVar("duration", "normal") ?? "250ms",
+    animationTimingFunction: tokenVar("easing", easing) ?? tokenVar("easing", "enter") ?? tokenVar("easing", "standard") ?? "ease",
+  }, name];
+}
+
 /** The display that hides an element. `shown` is the one it has otherwise; left out, the element's own. */
 export function hideStyle(hide: Responsive<boolean> | undefined, shown = "revert-layer"): CSSProperties {
   if (!hide) return {};
@@ -224,16 +262,20 @@ export function hideStyle(hide: Responsive<boolean> | undefined, shown = "revert
   if (values.base === undefined) return {};
   // One variable per range that hides, holding "none". `shown` stays out of
   // them: a custom property set to only revert-layer reverts itself.
-  const stops = ["base", ...breakpoints.filter((breakpoint) => values[breakpoint] !== undefined)];
+  const used = (stops: string[]) => stops.filter((stop) => values[stop] !== undefined);
+  const inside = used(containers);
   const variables: Record<string, string> = {};
   let display = shown;
-  stops.forEach((stop, i) => {
+  const hideBetween = (stops: string[], limit?: string) => stops.forEach((stop, i) => {
     if (!values[stop]) return;
     const next = stops[i + 1];
     const variable = cssVariableName(`ds.${stop}.hide`);
-    variables[variable] = [i > 0 && cssVar(`ds.from.${stop}`), next && cssVar(`ds.below.${next}`), "none"].filter(Boolean).join(" ");
+    variables[variable] = [stop !== "base" && cssVar(`ds.from.${stop}`), next && cssVar(`ds.below.${next}`), limit && cssVar(`ds.below.${limit}`), "none"].filter(Boolean).join(" ");
     display = `var(${variable}, ${display})`;
   });
+  // Container widths win, so the breakpoints count only below the first one.
+  hideBetween(["base", ...used(breakpoints)], inside[0]);
+  hideBetween(inside);
   return Object.keys(variables).length > 0 ? ({ ...variables, display } as CSSProperties) : {};
 }
 
@@ -350,9 +392,28 @@ export function textStateStyle(color: string | undefined, underline: boolean | u
 
 /** The element props a Box renders with. `layout` is how Flex adds its flexbox styles. */
 export function boxProps(props: BoxStyleProps & { states?: BoxStates }, layout?: CSSProperties): Record<string, unknown> {
-  const { states, hide, ...others } = props;
+  const { states, hide, animation, container, backdrop, ...others } = props;
   const [tokenStyle, rest] = boxStyle(others);
   const [stateVars, stateAttributes] = stateStyle(states);
-  // data-ds-states marks a State Scope: Text inside follows this element's state.
-  return { ...rest, ...(states && { "data-ds-states": "" }), ...stateAttributes, style: { ...tokenStyle, ...stateVars, ...layout, ...hideStyle(hide, layout?.display) } };
+  const [animationVars, animationName] = animationStyle(animation);
+  const backdropColor = tokenVar("overlay", backdrop);
+  return {
+    ...rest,
+    // data-ds-states marks a State Scope: Text inside follows this element's state.
+    ...(states && { "data-ds-states": "" }),
+    ...stateAttributes,
+    ...(animationName && { "data-ds-animation": animationName }),
+    // tokens.css sets the container switches on this element's children.
+    ...(container && { "data-ds-container": "" }),
+    ...(backdropColor && { "data-ds-backdrop": "" }),
+    style: {
+      ...tokenStyle,
+      ...stateVars,
+      ...animationVars,
+      ...(container && { containerType: "inline-size" }),
+      ...(backdropColor && { "--ds-backdrop-color": backdropColor }),
+      ...layout,
+      ...hideStyle(hide, layout?.display),
+    },
+  };
 }

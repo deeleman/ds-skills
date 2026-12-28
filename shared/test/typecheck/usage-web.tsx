@@ -24,10 +24,25 @@ export const valid = (
     <Flex direction={{ base: "column", desktop: "row" }} gap={{ base: "sm", desktop: "xl" }} align={{ base: "stretch", desktop: "center" }} />
     <Text variant={{ base: "titleMd", desktop: "titleLg" }} align={{ base: "center", desktop: "start" }} hide={{ base: true, desktop: false }} transition="fast">Wide</Text>
     <TextInput type="email" name="email" placeholder="Email" height="controlMd" paddingX="md" borderColor="neutralStrong" placeholderColor="secondary" states={{ focusVisible: { ring: true }, disabled: { bg: "disabled", color: "disabled" } }} onChange={(event) => event.currentTarget.value} />
-    <TextInput as="textarea" rows={4} variant="bodyLg" />
+    <TextInput as="textarea" rows={4} variant="bodyLg" animation="fadeIn" />
+    <Box container grow><Flex direction={{ base: "column", containerMd: "row" }} padding={{ base: "md", desktop: "lg", containerLg: "xl" }} hide={{ base: false, containerSm: true }} /></Box>
+    <Box as="dialog" backdrop="scrim" animation={{ name: "scaleIn", duration: "slow", easing: "standard" }} />
+    <Row animation="spin" />
   </Column>
 );
 
+// @ts-expect-error: not a preset
+export const badAnimation = <Box animation="wobble" />;
+// @ts-expect-error: a loop's timing is fixed
+export const badLoopTiming = <Box animation={{ name: "spin", duration: "slow" }} />;
+// @ts-expect-error: an entrance takes duration tokens
+export const badAnimationDuration = <Box animation={{ name: "fadeIn", duration: "200ms" }} />;
+// @ts-expect-error: a container width the project does not have
+export const badContainerKey = <Box padding={{ base: "md", containerXl: "sm" }} />;
+// @ts-expect-error: a misspelt overlay token
+export const badBackdrop = <Box as="dialog" backdrop="scrm" />;
+// @ts-expect-error: a text field is no container
+export const badInputContainer = <TextInput container />;
 // @ts-expect-error: a breakpoint the project does not have
 export const badBreakpoint = <Box padding={{ base: "md", watch: "sm" }} />;
 // @ts-expect-error: a misspelt token at a breakpoint

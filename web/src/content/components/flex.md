@@ -3,7 +3,7 @@ title: Flex, Row & Column
 order: 4
 tagline: Layout with token spacing, and no CSS to write.
 description: Arrange children in rows and columns with token gaps, alignment and wrapping.
-props: [flex, rowColumn, surface, size, spacing, position, box]
+props: [flex, rowColumn, surface, size, spacing, position, container, box]
 ---
 
 ## Which one to use
@@ -95,6 +95,25 @@ On the web, give a prop one value per breakpoint instead of writing a media quer
 - **There's no flash on load.** It's plain CSS, so it also works when you render on a server.
 - **If only the `base` value ever shows,** your `tokens.css` is from an older version. Run `/ds-components` again to update it.
 
+## Change with the container
+
+A card in a sidebar has less room than the same card in the main column, on the same screen. Put `container` on a `Box`, and what's inside can respond to that box's width:
+
+```tsx
+<Box container>
+  <Flex direction={{ base: "column", containerMd: "row" }} gap="md" padding={{ base: "md", containerMd: "lg" }}>
+    <Box width="avatarLg" height="avatarLg" bg="brandWeak" radius="md" shrink={false} />
+    <Text>Ethiopia Guji</Text>
+  </Flex>
+</Box>
+```
+
+- **The names are your `container` tokens,** such as `containerSm` and `containerMd`. If you have none, run `/ds-generate` again to add them.
+- **It works for** the same props as breakpoints, and you can mix the two. Container widths win.
+- **Only what's inside responds.** The container can't react to its own width.
+- **The nearest container counts** when one sits inside another.
+- **In a `Row`, give the container `grow` or a `width`.** It no longer takes its width from its content, so it would collapse.
+
 ## Keep lists as lists
 
 On the web, `as` keeps the markup meaningful:
@@ -117,4 +136,4 @@ On the web, `as` keeps the markup meaningful:
 
 ## On React Native
 
-The props are the same, minus `as`, `states`, `inline`, `transition`, `hide` and values per breakpoint. Children don't shrink by default on React Native, so long text in a `Row` can run off the screen. Unlike on the web, there's no prop to turn shrinking on.
+The props are the same, minus `as`, `states`, `inline`, `transition`, `animation`, `container`, `backdrop`, `hide` and values per breakpoint. Children don't shrink by default on React Native, so long text in a `Row` can run off the screen. Unlike on the web, there's no prop to turn shrinking on.

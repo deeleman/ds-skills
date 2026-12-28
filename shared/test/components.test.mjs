@@ -116,6 +116,8 @@ describe("web components", () => {
     assert.equal(emittedVariables.size, 18);
     assert.match(html("TextInput", {}), /--ds-placeholder-color:var\(--text-tertiary\)/);
     emittedVariables.add("--ds-placeholder-color");
+    assert.match(html("Box", { as: "dialog", backdrop: "scrim" }), /^<dialog data-ds-backdrop="" style="--ds-backdrop-color:var\(--overlay-scrim\)">/);
+    emittedVariables.add("--ds-backdrop-color");
     for (const [, state, names] of markup.matchAll(/data-ds-([\w-]+)="([^"]+)"/g)) {
       for (const name of names.split(" ")) assert.ok(css.includes(`[data-ds-${state}~="${name}"]`), `${state} ${name}`);
     }
@@ -197,6 +199,41 @@ describe("web components", () => {
     const row = html("Row", { hide: { base: false, desktop: true } });
     assert.match(row, /--ds-desktop-hide:var\(--ds-from-desktop\) none/);
     assert.match(row, /[";]display:var\(--ds-desktop-hide, flex\)/);
+  });
+
+  it("animates with a preset from states.css, timed by tokens", () => {
+    const css = readFileSync(`${repo}/plugins/ds-skills/skills/ds-components/assets/components/web/states.css`, "utf8");
+    for (const animation of ["fadeIn", "slideUp", "slideDown", "scaleIn", "spin", "pulse"]) {
+      const markup = html("Box", { animation });
+      assert.ok(markup.includes(`data-ds-animation="${animation}"`), animation);
+      const [, name] = markup.match(/animation-name:([\w-]+)/);
+      assert.ok(css.includes(`@keyframes ${name} {`), name);
+    }
+    assert.match(html("Row", { animation: "fadeIn" }), /animation-duration:var\(--duration-normal\);animation-timing-function:var\(--easing-enter\)/);
+    assert.match(html("Box", { animation: { name: "scaleIn", duration: "slow", easing: "standard" } }), /animation-duration:var\(--duration-slow\);animation-timing-function:var\(--easing-standard\)/);
+    assert.match(html("Box", { animation: "spin" }), /animation-iteration-count:infinite/);
+    for (const animation of ["wobble", "toString", null, { duration: "fast" }]) assert.equal(html("Box", { animation }), "<div></div>");
+    assert.equal(html("Box", { backdrop: "nope", container: false }), "<div></div>");
+  });
+
+  it("responds to a container's width, which wins over the breakpoints", async () => {
+    assert.equal(html("Box", { container: true }), '<div data-ds-container="" style="container-type:inline-size"></div>');
+    const markup = html("Box", { padding: { containerMd: "xl", base: "md", desktop: "lg" } });
+    assert.match(markup, /--ds-container-md-padding:var\(--ds-from-container-md\) var\(--space-xl\)/);
+    assert.match(markup, /[";]padding:var\(--ds-container-md-padding, var\(--ds-desktop-padding, var\(--space-md\)\)\)/);
+    assert.deepEqual(keys.containers, ["containerSm", "containerMd", "containerLg"]);
+    const css = emitCss(await loadTokenSet(`${repo}/fixtures/design-system/src/tokens/index.ts`, `${repo}/fixtures/design-system/src/brands/fernwood/index.ts`));
+    for (const name of keys.containers) {
+      const variable = cssVariableName(`ds.from.${name}`);
+      assert.ok(css.includes(`${variable}: ;`) && css.includes(`${variable}: initial;`), variable);
+    }
+  });
+
+  it("hides by breakpoint only below the first container width given", () => {
+    const markup = html("Box", { hide: { base: true, desktop: false, containerSm: false, containerLg: true } });
+    assert.match(markup, /--ds-base-hide:var\(--ds-below-desktop\) var\(--ds-below-container-sm\) none/);
+    assert.match(markup, /--ds-container-lg-hide:var\(--ds-from-container-lg\) none/);
+    assert.match(markup, /;display:var\(--ds-container-lg-hide, var\(--ds-base-hide, revert-layer\)\)/);
   });
 
   it("TextInput clears the browser's field styles and takes a font, colours and states", () => {

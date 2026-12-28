@@ -9,6 +9,7 @@ import { shadow } from "./primitive/shadow.js";
 import { duration, easing } from "./primitive/motion.js";
 import { zIndex } from "./primitive/layer.js";
 import { breakpoint } from "./primitive/breakpoint.js";
+import { container } from "./primitive/container.js";
 import { bg, fg, text, border, interaction, overlay } from "./semantic/color.js";
 import { textVariant } from "./semantic/typography.js";
 import { elevation } from "./semantic/elevation.js";
@@ -30,7 +31,7 @@ import { avatar } from "./component/avatar.js";
 import { switchToken } from "./component/switch.js";
 import { divider } from "./component/divider.js";
 
-export const primitive = /** @type {const} */ ({ color, space, size, radius, borderWidth, fontWeight, fontSize, lineHeight, letterSpacing, shadow, duration, easing, zIndex, breakpoint });
+export const primitive = /** @type {const} */ ({ color, space, size, radius, borderWidth, fontWeight, fontSize, lineHeight, letterSpacing, shadow, duration, easing, zIndex, breakpoint, container });
 export const semantic = /** @type {const} */ ({ bg, fg, text, border, interaction, overlay, textVariant, elevation, layout });
 export const component = /** @type {const} */ ({ badge, tag, chip, tooltip, button, textField, segmentedControl, menu, card, toast, sheet, dialog, avatar, switch: switchToken, divider });
 export { pairs };

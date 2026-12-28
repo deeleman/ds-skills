@@ -30,6 +30,11 @@ describe("buildCatalogue", () => {
     }
   });
 
+  it("lists container widths beside the sizes", () => {
+    const sized = { ...set, primitive: { ...set.primitive, size: { icon: { sm: 16 } }, container: { sm: 320 } } };
+    assert.match(buildCatalogue(sized), /<h3>Container widths<\/h3><ul><li>.*min-width 320px/);
+  });
+
   it("shows each colour family in both modes, and contrast results per mode", () => {
     assert.match(html, /color\.gray/);
     assert.match(html, /<span class="ramp-mode">dark<\/span>/);

@@ -18,6 +18,7 @@ can:
   - Give one API on two platforms. DOM elements reading CSS variables on the web, `View`, `Text` and `TextInput` with `useTheme()` on React Native.
   - Style hover, open, selected, focus, pressed and disabled states with tokens on the web, text colour and underline included, through the `states` prop.
   - Position, layer, fade and change with the screen through props, so you never write a stylesheet or a media query. Breakpoints and fades are web only.
+  - Animate entrances and spinners, respond to the width of a container, and colour a dialog's backdrop, all from tokens and on the web only.
   - Forward `ref` to the element, on React 18 and 19.
   - Ship `.js` and `.jsx` with `.d.ts` types for JavaScript projects, so your editor still catches mistakes.
   - Accept a group's name for its default token, so `bg="raised"` works as well as `bg="raisedDefault"`.
@@ -56,7 +57,7 @@ next:
 ```
 
 - **Props take design tokens only:** spacing, sizes, `bg`, borders, `radius`, `elevation`, plus `variant` and `color` on `Text`.
-- **No CSS to write:** states, transitions, position, breakpoints and placeholders are props. There is no `style` or `className`, so components can't drift from your tokens.
+- **No CSS to write:** states, transitions, animations, position, breakpoints, container widths and placeholders are props. There is no `style` or `className`, so components can't drift from your tokens.
 - **Typos are caught at compile time,** because the prop types come from your token files.
 - **One API, two platforms:** React DOM and React Native share the same token props. The web adds `states` for hover, open, selected, focus, pressed and disabled styles.
 - **`Flex` covers layout,** and `Row` and `Column` fix the direction.

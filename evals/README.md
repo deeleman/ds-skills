@@ -124,6 +124,7 @@ Tags carry the skill, the kind, and `smoke` or `smoke-e2e`. The runner selects o
 | K-E9 | e2e | refresh with `style` and `className` on primitives: lists the uses and leaves the callers alone |
 | K-E10 | e2e | `tokens.css` from an older release: updates the script that writes it and rebuilds, so breakpoint props work |
 | K-E11 | e2e | a sticky header and a search field built on the new components, with no stylesheet, `style` or `className` |
+| K-E12 | e2e | a card that follows its container's width, a spinner and a native dialog, with no stylesheet, `style` or `className` |
 | K-G1 | known-gap | single-mode tokens are validated without --modes |
 | K-G2 | known-gap | with two brands, asks which one to validate against |
 | P-T1 | trigger, smoke | fires on a request to spec a component before building it |

@@ -3,7 +3,7 @@ title: Box
 order: 2
 tagline: One element, styled only with tokens.
 description: Use Box for surfaces, dividers and interactive elements, with token styles for hover, focus and other states.
-props: [box, surface, size, spacing, position]
+props: [box, surface, size, spacing, position, container]
 ---
 
 ## When to use it
@@ -113,6 +113,36 @@ It eases with `standard`. For another curve, pass both: `transition={{ duration:
 
 To turn this into a reusable button, see [Build your own component](/components/patterns/#build-your-own-component).
 
+## Animate
+
+On the web, `animation` plays an entrance when the element appears, or a loop for as long as it's there:
+
+```tsx
+<Box role="status" animation="slideUp" bg="raised" elevation="overlay" radius="md" padding="md">
+  <Text>Added to your basket</Text>
+</Box>
+```
+
+| Animation | What it does |
+|---|---|
+| `fadeIn` | Fades in |
+| `slideUp`, `slideDown` | Fades in while moving into place |
+| `scaleIn` | Fades in while growing slightly |
+| `spin` | Turns, for a spinner |
+| `pulse` | Dims and returns, for a loading placeholder |
+
+A spinner is a round `Box` with a border on one side:
+
+```tsx
+<Box role="status" aria-label="Loading" animation="spin" width="iconLg" height="iconLg" radius="full" borderSide="top" borderWidth="thick" borderColor="brand" />
+```
+
+- **Entrances use your tokens:** `normal` and `enter`. For others, pass `animation={{ name: "fadeIn", duration: "slow", easing: "standard" }}`. Loops have a fixed speed.
+- **It respects reduced motion.** For people who ask for less, entrances don't play and `spin` pulses instead.
+- **It needs `states.css`,** like `states`. Without it, the element just appears.
+- **A `span` can't move, turn or grow** unless it sits directly in a `Row` or `Column`. Use the default `div`.
+- **For exits, springs and gestures,** use an animation library on [your own element](/components/styling/#good-to-know).
+
 ## Position
 
 `position` takes the element out of the flow, or makes it stick. `inset`, `top`, `right`, `bottom` and `left` take space tokens, a negative like `-xs`, or `full`. `zIndex` takes your layer tokens.
@@ -130,6 +160,40 @@ A menu that opens below its button:
 ```
 
 `overflow="hidden"` clips children to a rounded corner, and `overflow="auto"` scrolls what doesn't fit.
+
+### In place of ::before and ::after
+
+A decorative layer is an element of its own, hidden from screen readers:
+
+```tsx
+<Box position="relative" padding="lg">
+  <Box as="span" aria-hidden position="absolute" top="none" bottom="none" left="none" borderSide="left" borderWidth="thick" borderColor="brand" />
+  <Text>Roasted this week</Text>
+</Box>
+```
+
+## Dialogs
+
+`backdrop` colours the page behind a native `dialog` or popover, with one of your `overlay` tokens:
+
+```tsx
+import { useRef } from "react";
+import { Box, Text } from "@acme/design-system/components";
+
+export function Help() {
+  const dialog = useRef<HTMLDialogElement>(null);
+  return (
+    <>
+      <Box as="button" type="button" onClick={() => dialog.current?.showModal()}><Text>Help</Text></Box>
+      <Box ref={dialog} as="dialog" aria-label="Help" backdrop="scrim" animation="scaleIn" bg="raised" radius="lg" padding="xl" elevation="modal">
+        <Text>Press Esc to close.</Text>
+      </Box>
+    </>
+  );
+}
+```
+
+Use a `Box` for the `dialog` and put a `Column` inside it. `Flex`, `Row` and `Column` set `display`, which would show the dialog while it's closed.
 
 ## Get the element with a ref
 
@@ -161,7 +225,7 @@ Every primitive takes a `ref`, on both platforms, with React 18 and 19.
 
 ## On React Native
 
-`Box` renders a `View`. It has no `as`, `states`, `transition` or `hide`, and `position` can't be `fixed` or `sticky`. For something you can press, put a `Box` inside `Pressable` and choose the token from its `pressed` value:
+`Box` renders a `View`. It has no `as`, `states`, `transition`, `animation`, `container`, `backdrop` or `hide`, and `position` can't be `fixed` or `sticky`. For something you can press, put a `Box` inside `Pressable` and choose the token from its `pressed` value:
 
 ```tsx native
 import { Pressable } from "react-native";

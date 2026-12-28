@@ -27,6 +27,7 @@ The exact shape every generated token set has. Names are fixed: a project choose
     primitive/motion.ts             duration, easing
     primitive/layer.ts              zIndex
     primitive/breakpoint.ts         breakpoint (web only)
+    primitive/container.ts          container (optional, web only)
     primitive/opacity.ts            opacity (optional)
     semantic/color.ts               bg, fg, text, border, interaction, overlay, category
     semantic/typography.ts          textVariant
@@ -45,13 +46,13 @@ The exact shape every generated token set has. Names are fixed: a project choose
 `index.ts` imports every file and exports exactly:
 
 ```ts
-export const primitive = { color, space, size, radius, borderWidth, fontWeight, fontSize, lineHeight, letterSpacing, shadow, duration, easing, zIndex, breakpoint } as const;
+export const primitive = { color, space, size, radius, borderWidth, fontWeight, fontSize, lineHeight, letterSpacing, shadow, duration, easing, zIndex, breakpoint, container } as const;
 export const semantic = { bg, fg, text, border, interaction, overlay, category, textVariant, elevation, layout } as const;
 export const component = { badge, tag, chip, tooltip, button, textField, segmentedControl, menu, card, toast, sheet, dialog, avatar, switch: switchToken, divider } as const;
 export { pairs };
 ```
 
-Leave out a group the project does not have (no `category`, no `opacity`, no `breakpoint` on a React Native-only product).
+Leave out a group the project does not have (no `category`, no `opacity`, no `breakpoint` or `container` on a React Native-only product).
 
 ## Primitive tier
 
@@ -71,6 +72,7 @@ Leave out a group the project does not have (no `category`, no `opacity`, no `br
 | `easing` | `standard`, `enter`, `exit` | cubic-bezier control points `[x1, y1, x2, y2]` |
 | `zIndex` | `base`, `raised`, `sticky`, `overlay`, `modal`, `toast` | 0, 10, 100, 1000, 1100, 1200 |
 | `breakpoint` | `tablet`, `desktop` (those in the Form Factors) | min-width px, default 768 and 1024 |
+| `container` | `sm`, `md`, `lg` | min-width px of a `container` Box, for components that respond to the space they are given and not to the screen. Optional, web only: default 320, 480 and 640 |
 | `opacity` | named for the use (`disabled`) | 0–1. Optional: "no opacity tokens" is a valid outcome |
 
 Font families are not primitives: they belong to the Brand Theme.

@@ -21,7 +21,7 @@ What is left, such as a grid or a position computed by a library, is an inline s
 - A `tokens.css` from an older release has no switches, and only `base` values show, with no error. `/ds-components` checks for them and offers to update the script that writes them.
 - Changing Theme Mode also fades elements that have a `transition`.
 - `hide` keeps `revert-layer` out of its variables: a custom property set to only a CSS-wide keyword applies it to itself.
-- Keyframe animations, container queries and pseudo-elements other than the placeholder have no route yet.
+- Keyframe animations, container queries and pseudo-elements other than the placeholder had no route. [ADR 0020](0020-animations-containers-and-backdrops-are-props.md) adds them.
 - `cssVar()` still takes any string, so a misspelt path in an inline style fails silently.
 
 ## Considered Options

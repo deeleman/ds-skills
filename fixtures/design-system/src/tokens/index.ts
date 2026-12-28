@@ -9,6 +9,7 @@ import { shadow } from "./primitive/shadow.ts";
 import { duration, easing } from "./primitive/motion.ts";
 import { zIndex } from "./primitive/layer.ts";
 import { breakpoint } from "./primitive/breakpoint.ts";
+import { container } from "./primitive/container.ts";
 import { bg, fg, text, border, interaction, overlay } from "./semantic/color.ts";
 import { textVariant } from "./semantic/typography.ts";
 import { elevation } from "./semantic/elevation.ts";
@@ -30,7 +31,7 @@ import { avatar } from "./component/avatar.ts";
 import { switchToken } from "./component/switch.ts";
 import { divider } from "./component/divider.ts";
 
-export const primitive = { color, space, size, radius, borderWidth, fontWeight, fontSize, lineHeight, letterSpacing, shadow, duration, easing, zIndex, breakpoint } as const;
+export const primitive = { color, space, size, radius, borderWidth, fontWeight, fontSize, lineHeight, letterSpacing, shadow, duration, easing, zIndex, breakpoint, container } as const;
 export const semantic = { bg, fg, text, border, interaction, overlay, textVariant, elevation, layout } as const;
 export const component = { badge, tag, chip, tooltip, button, textField, segmentedControl, menu, card, toast, sheet, dialog, avatar, switch: switchToken, divider } as const;
 export { pairs };

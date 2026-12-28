@@ -125,8 +125,9 @@ Token props are the same on both. These are the differences:
 | Choose the element with `as` | Yes | No |
 | `states` prop, for hover, focus and more | Yes | No, use [`Pressable`](/components/box/#on-react-native) |
 | `inline` on layout components | Yes | No |
-| `transition` and `hide` | Yes | No |
-| [Values per breakpoint](/components/flex/#change-with-the-screen) | Yes | No |
+| `transition`, `animation` and `hide` | Yes | No |
+| `container` and `backdrop` on `Box` and layout components | Yes | No |
+| Values per [breakpoint](/components/flex/#change-with-the-screen) and [container width](/components/flex/#change-with-the-container) | Yes | No |
 | `ref` | The DOM element | The native view |
 | Light and dark | CSS variables, no re-render | `useTheme()`, re-renders |
 | Other props | The element's attributes | `View`, `Text` or `TextInput` props |

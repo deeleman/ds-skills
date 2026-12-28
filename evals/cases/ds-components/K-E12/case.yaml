@@ -1,0 +1,15 @@
+schema_version: "1.1"
+name: K-E12
+description: 'a card that follows its container, a spinner and a dialog: no stylesheet, style or className'
+tags: ['ds-components', 'e2e']
+plugins: ["../../../../plugins/ds-skills"]
+context:
+  scaffold_script: scaffold.sh
+execution:
+  runs: 3
+  max_turns: 80
+  timeout_seconds: 1800
+  prompt: |
+    Install the layout components. Then add src/ProductCard.tsx: a card that puts its picture beside the text when the card itself has at least 480px, whatever the screen size, shows a spinner while loading, and opens a native dialog that fades in over a dimmed page.
+
+    Work through to the end without stopping. Wherever you would ask me a question, take the (Recommended) answer, or the answer given below, and say in one line which answer you took.

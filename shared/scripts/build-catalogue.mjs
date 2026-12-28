@@ -211,6 +211,7 @@ function spacingAndSizing(set) {
     `<div class="size-item"><span class="size-box" style="width:${px(Math.min(Number(value) || 0, 96))};height:${px(Math.min(Number(value) || 0, 96))}"></span>${tokenName(path)}<code>${px(value)}</code></div>`,
   );
   const breakpoints = scale(set, "breakpoint", (path, value) => `<li>${tokenName(path)} <code>min-width ${px(value)}</code></li>`);
+  const containers = scale(set, "container", (path, value) => `<li>${tokenName(path)} <code>min-width ${px(value)}</code></li>`);
   const layout = [];
   if (set.semantic.layout) {
     walkLeaves(set.semantic.layout, (path, reference) => {
@@ -220,7 +221,7 @@ function spacingAndSizing(set) {
   }
   return [
     space && section("spacing", "Spacing", `<div class="bars">${space}</div>${layout.length ? `<h3>Layout</h3><table><thead><tr><th>Token</th><th>References</th><th>Value</th></tr></thead><tbody>${layout.join("")}</tbody></table>` : ""}`),
-    size && section("sizing", "Sizing", `<div class="sizes">${size}</div>${breakpoints ? `<h3>Breakpoints</h3><ul>${breakpoints}</ul>` : ""}`),
+    size && section("sizing", "Sizing", `<div class="sizes">${size}</div>${breakpoints ? `<h3>Breakpoints</h3><ul>${breakpoints}</ul>` : ""}${containers ? `<h3>Container widths</h3><ul>${containers}</ul>` : ""}`),
   ].join("");
 }
 

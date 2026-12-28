@@ -5,7 +5,7 @@ tagline: Your own elements, still on your tokens.
 description: Style what the primitives can't with cssVar and useTheme, on the web and React Native, without writing CSS.
 ---
 
-You don't write CSS for your product: no stylesheets, no class names. The primitives' props cover position, transitions, states, breakpoints and text inputs. This page is for the few things left, such as a grid or a chart, and shows how to keep those on your tokens too.
+You don't write CSS for your product: no stylesheets, no class names. The primitives' props cover position, transitions, animations, states, breakpoints, containers and text inputs. This page is for the few things left, such as a grid or a chart, and shows how to keep those on your tokens too.
 
 ## Pick the right tool
 
@@ -268,8 +268,8 @@ export function App({ children }: { children: ReactNode }) {
 
 ## Good to know
 
-- **Don't write media queries.** Give a prop [a value per breakpoint](/components/flex/#change-with-the-screen) instead. When a different component should render, pass `primitive.breakpoint` to `matchMedia`.
-- **Keyframe animations have no tokens or props.** Use an animation library on your own element, and take its timing from `primitive.duration` and `primitive.easing`.
+- **Don't write media or container queries.** Give a prop [a value per breakpoint](/components/flex/#change-with-the-screen) or [per container width](/components/flex/#change-with-the-container) instead. When a different component should render, pass `primitive.breakpoint` to `matchMedia`.
+- **Entrances and spinners are [a prop](/components/box/#animate).** For exits, springs and gestures, use an animation library on your own element, and take its timing from `primitive.duration` and `primitive.easing`.
 - **Raw colours have no CSS variable.** That's on purpose: use `bg`, `text`, `border` and the other semantic groups.
 - **A wrong name fails silently in `cssVar()`.** It doesn't check that the token exists. `useTheme()` does, in TypeScript.
 - **On the web, `elevation` from `useTheme()` has two versions.** Use `.web`, or `cssVar("elevation.raised")`.
