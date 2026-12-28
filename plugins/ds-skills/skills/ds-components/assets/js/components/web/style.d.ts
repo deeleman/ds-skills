@@ -42,7 +42,32 @@ export interface BoxStyleProps extends SpacingProps {
     /** Set false to keep this size when a Flex parent runs out of space. */
     shrink?: boolean;
 }
+/** What a state may change: nothing that shifts the layout. */
+export interface StateStyle {
+    bg?: BgKey;
+    /** Recolours a border the Box already has; it does not add one. */
+    borderColor?: BorderColorKey;
+    elevation?: ElevationKey;
+}
+/** Token styles per state, applied by states.css. Later states win: hover, open, focusVisible, pressed, disabled. */
+export interface BoxStates {
+    hover?: StateStyle;
+    /** data-state="open" or aria-expanded="true". */
+    open?: StateStyle;
+    /** Keyboard focus. `ring` draws the interaction.focusRing outline. */
+    focusVisible?: StateStyle & {
+        ring?: boolean;
+    };
+    pressed?: StateStyle;
+    /** The disabled attribute or aria-disabled="true". */
+    disabled?: StateStyle;
+}
 /** A var() for a token prop value, or undefined for a value with no token. */
 export declare function tokenVar(group: TokenGroup, key: string | undefined): string | undefined;
 /** Splits token props from the rest, returning the style they make and the remaining props. */
 export declare function boxStyle<P extends BoxStyleProps>(props: P): [CSSProperties, Omit<P, keyof BoxStyleProps>];
+/**
+ * The custom properties holding each state's values, and the data-ds-<state>
+ * attributes naming the ones set, which states.css matches on.
+ */
+export declare function stateStyle(states: BoxStates | undefined): [CSSProperties, Record<string, string>];

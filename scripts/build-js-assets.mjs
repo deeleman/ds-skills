@@ -7,7 +7,7 @@
 //
 //   ds-generate/assets/theme/*            -> ds-generate/assets/js/theme/*.js + .d.ts
 //   ds-generate/assets/templates/theme-*  -> ds-generate/assets/js/templates/theme-*.js + .d.ts
-//   ds-components/assets/components/**    -> ds-components/assets/js/components/**.js(x) + .d.ts
+//   ds-components/assets/components/**    -> ds-components/assets/js/components/**.js(x) + .d.ts, .css copied as is
 //
 // js/templates/package.json and jsconfig.json are written by hand.
 //
@@ -18,7 +18,7 @@ import { execFileSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
-import { assembleDesignSystem, generateAssets, LANGUAGES, repo } from "./lib/design-system.mjs";
+import { assembleDesignSystem, componentAssets, generateAssets, LANGUAGES, repo } from "./lib/design-system.mjs";
 
 const check = process.argv.includes("--check");
 const { generate, components } = LANGUAGES.javascript;
@@ -104,6 +104,11 @@ try {
   }
   for (const file of listFiles(join(out, "components"))) {
     wanted.set(join(components, "components", file), transform(emitted(join(out, "components"), file), file, "components"));
+  }
+  // tsc leaves stylesheets behind; they are the same in both languages.
+  const source = join(componentAssets, "components");
+  for (const file of listFiles(source).filter((file) => file.endsWith(".css"))) {
+    wanted.set(join(components, "components", file), readFileSync(join(source, file), "utf8"));
   }
 } finally {
   rmSync(out, { recursive: true, force: true });

@@ -27,6 +27,13 @@ const OTHER = {
     radius: ["radius", "borderRadius"],
     elevation: ["elevation", "boxShadow"],
 };
+// State name -> its name in the attributes and variables states.css reads.
+const STATES = { hover: "hover", open: "open", focusVisible: "focus-visible", pressed: "pressed", disabled: "disabled" };
+const STATE_PROPS = {
+    bg: ["bg", "bg"],
+    borderColor: ["borderColor", "border-color"],
+    elevation: ["elevation", "elevation"],
+};
 const SIDES = {
     all: [""],
     top: ["Top"],
@@ -86,4 +93,28 @@ export function boxStyle(props) {
         }
     }
     return [style, rest];
+}
+/**
+ * The custom properties holding each state's values, and the data-ds-<state>
+ * attributes naming the ones set, which states.css matches on.
+ */
+export function stateStyle(states) {
+    const style = {};
+    const attributes = {};
+    for (const [state, name] of Object.entries(STATES)) {
+        const values = states?.[state] ?? {};
+        const set = [];
+        for (const [prop, [group, suffix]] of Object.entries(STATE_PROPS)) {
+            const variable = tokenVar(group, values[prop]);
+            if (!variable)
+                continue;
+            style[`--ds-${name}-${suffix}`] = variable;
+            set.push(suffix);
+        }
+        if (state === "focusVisible" && values.ring)
+            set.push("ring");
+        if (set.length > 0)
+            attributes[`data-ds-${name}`] = set.join(" ");
+    }
+    return [style, attributes];
 }

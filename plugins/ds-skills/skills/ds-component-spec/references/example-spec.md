@@ -30,7 +30,7 @@ The button people press to do something right now: save, send, add to basket. It
 
 | Part | Element | What it does |
 | --- | --- | --- |
-| Root | `button` (`Box as="button"`) | Takes the press, holds the surface, border and focus ring. |
+| Root | `button` (`Box as="button"`) | Takes the press, holds the surface, border and focus ring. Its pressed, disabled and focus styles go in the `states` prop. |
 | Icon start | slot | Optional icon before the label. Decorative: hidden from screen readers. |
 | Label | `Text` | The action, in a verb. Always present. |
 | Spinner | slot | Replaces the start icon while `isLoading`. |

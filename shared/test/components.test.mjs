@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { rmSync } from "node:fs";
+import { readFileSync, rmSync } from "node:fs";
 import { after, before, describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 import { cssVariableName, emitCss } from "../scripts/emit-css.mjs";
@@ -83,6 +83,38 @@ describe("web components", () => {
 
   it("Text truncates to one line", () => {
     assert.match(html("Text", { truncate: true }, "x"), /overflow:hidden;text-overflow:ellipsis;white-space:nowrap/);
+  });
+
+  it("Box turns states into variables, named in an attribute per state", () => {
+    const markup = html("Box", { as: "button", bg: "brandStrong", states: { hover: { bg: "brandPressed", elevation: "raised" }, focusVisible: { ring: true }, disabled: { borderColor: "disabled" } } });
+    assert.match(markup, /background-color:var\(--bg-brand-strong\)/);
+    assert.match(markup, /data-ds-hover="bg elevation"/);
+    assert.match(markup, /--ds-hover-bg:var\(--bg-brand-pressed\);--ds-hover-elevation:var\(--elevation-raised\)/);
+    assert.match(markup, /data-ds-focus-visible="ring"/);
+    assert.match(markup, /data-ds-disabled="border-color"/);
+    assert.match(markup, /--ds-disabled-border-color:var\(--border-disabled\)/);
+    assert.doesNotMatch(markup, /data-ds-(open|pressed)|states=/);
+  });
+
+  it("Box ignores a state value that is not a token, and Row passes states on", () => {
+    assert.equal(html("Box", { states: { hover: { bg: "nope" }, open: {} } }), "<div></div>");
+    assert.match(html("Row", { states: { open: { bg: "neutralSubtle" } } }), /data-ds-open="bg"/);
+  });
+
+  it("states.css has a rule for everything Box can emit, and reads only variables that exist", async () => {
+    const css = readFileSync(`${repo}/plugins/ds-skills/skills/ds-components/assets/components/web/states.css`, "utf8");
+    const every = { bg: "neutralDefault", borderColor: "neutralDefault", elevation: "raised" };
+    const markup = html("Box", { states: { hover: every, open: every, focusVisible: { ...every, ring: true }, pressed: every, disabled: every } });
+    const emittedVariables = new Set([...markup.matchAll(/(--ds-[\w-]+):/g)].map(([, name]) => name));
+    assert.equal(emittedVariables.size, 15);
+    for (const [, state, names] of markup.matchAll(/data-ds-([\w-]+)="([^"]+)"/g)) {
+      for (const name of names.split(" ")) assert.ok(css.includes(`[data-ds-${state}~="${name}"]`), `${state} ${name}`);
+    }
+    const set = await loadTokenSet(`${repo}/fixtures/design-system/src/tokens/index.ts`, `${repo}/fixtures/design-system/src/brands/fernwood/index.ts`);
+    const tokensCss = emitCss(set);
+    const read = new Set([...css.matchAll(/var\((--[\w-]+)\)/g)].map(([, name]) => name));
+    for (const name of emittedVariables) assert.ok(read.has(name), name);
+    for (const name of read) assert.ok(emittedVariables.has(name) || tokensCss.includes(`${name}:`), name);
   });
 
   it("only ever references variables tokens.css defines", async () => {
