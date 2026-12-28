@@ -7,7 +7,7 @@ import { boxProps, type BoxStates, type BoxStyleProps, type NoFreeFormStyle } fr
 export type BoxProps<E extends ElementType = "div"> = BoxStyleProps & NoFreeFormStyle & {
   /** The element to render: "section", "ul", a component. Defaults to "div". */
   as?: E;
-  /** Token styles for hover, open, focusVisible, pressed and disabled. Needs states.css. */
+  /** Token styles for hover, open, selected, focusVisible, pressed and disabled. Text inside can follow the same states. Needs states.css. */
   states?: BoxStates;
 } & Omit<ComponentProps<E>, keyof BoxStyleProps | keyof NoFreeFormStyle | "as" | "states">;
 

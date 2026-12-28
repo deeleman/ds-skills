@@ -3,7 +3,7 @@
 
 import type { ComponentProps, ElementType } from "react";
 import type { TextColorKey, TextVariantKey } from "../../../shared/keys.ts";
-import { boxStyle, tokenVar, type BoxStyleProps, type NoFreeFormStyle, type SpacingProps } from "../../style.ts";
+import { boxStyle, textStateStyle, tokenVar, type BoxStyleProps, type NoFreeFormStyle, type SpacingProps, type TextStates } from "../../style.ts";
 import { tokenPath } from "../../../shared/keys.ts";
 import { cssVar } from "../../{{THEME_DIR}}/css.ts";
 
@@ -15,18 +15,22 @@ export type TextProps<E extends ElementType = "span"> = SpacingProps & NoFreeFor
   align?: "start" | "center" | "end";
   /** Cut to one line with an ellipsis. */
   truncate?: boolean;
-} & Omit<ComponentProps<E>, keyof NoFreeFormStyle | "as" | "color">;
+  /** Underlined or not. Left out, the element keeps the underline your CSS gives it. */
+  underline?: boolean;
+  /** Colour and underline per state of the nearest link, button or Box with `states`, or of this Text when it is a link. Needs states.css. */
+  states?: TextStates;
+} & Omit<ComponentProps<E>, keyof NoFreeFormStyle | "as" | "color" | "states">;
 
 const FIELDS = ["fontFamily", "fontWeight", "fontSize", "lineHeight", "letterSpacing"] as const;
 
-export function Text<E extends ElementType = "span">({ as, variant = "bodyMd" as TextVariantKey, color = "primary" as TextColorKey, align, truncate, ...props }: TextProps<E>) {
+export function Text<E extends ElementType = "span">({ as, variant = "bodyMd" as TextVariantKey, color = "primary" as TextColorKey, align, truncate, underline, states, ...props }: TextProps<E>) {
   const [spacing, rest] = boxStyle(props as BoxStyleProps);
   const variantPath = tokenPath("textVariant", variant);
-  const textStyle: Record<string, string | number | undefined> = {
+  const textStyle: Record<string, unknown> = {
     // Headings and paragraphs lose the browser's margins; spacing comes from tokens.
     margin: 0,
     ...Object.fromEntries(variantPath ? FIELDS.map((field) => [field, cssVar(`${variantPath}.${field}`)]) : []),
-    color: tokenVar("textColor", color),
+    ...textStateStyle(tokenVar("textColor", color), underline, states),
     ...(align && { textAlign: align }),
     ...(truncate && { overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }),
   };

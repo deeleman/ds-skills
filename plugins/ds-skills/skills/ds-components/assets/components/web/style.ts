@@ -4,7 +4,7 @@
 
 import type { CSSProperties } from "react";
 import { cssVar } from "{{THEME_DIR}}/css.ts";
-import { tokenPath, type BgKey, type BorderColorKey, type BorderWidthKey, type ElevationKey, type RadiusKey, type SizeKey, type SpaceKey, type TokenGroup } from "../shared/keys.ts";
+import { tokenPath, type BgKey, type BorderColorKey, type BorderWidthKey, type ElevationKey, type RadiusKey, type SizeKey, type SpaceKey, type TextColorKey, type TokenGroup } from "../shared/keys.ts";
 
 export type BorderSide = "all" | "top" | "right" | "bottom" | "left" | "x" | "y";
 /** A size token, or "full" for the whole of the parent. */
@@ -62,17 +62,32 @@ export interface StateStyle {
   elevation?: ElevationKey;
 }
 
-/** Token styles per state, applied by states.css. Later states win: hover, open, focusVisible, pressed, disabled. */
+/** Token styles per state, applied by states.css. Later states win: hover, open, selected, focusVisible, pressed, disabled. */
 export interface BoxStates {
   hover?: StateStyle;
   /** data-state="open" or aria-expanded="true". */
   open?: StateStyle;
+  /** aria-selected, aria-checked, aria-pressed or aria-current, or data-state="active", "checked" or "on". */
+  selected?: StateStyle;
   /** Keyboard focus. `ring` draws the interaction.focusRing outline. */
   focusVisible?: StateStyle & { ring?: boolean };
   pressed?: StateStyle;
   /** The disabled attribute or aria-disabled="true". */
   disabled?: StateStyle;
 }
+
+/** What a state may change on Text. */
+export interface TextStateStyle {
+  color?: TextColorKey;
+  underline?: boolean;
+}
+
+/**
+ * Text styles per state, with the same states and order as BoxStates. The
+ * state is that of the nearest a, button, summary or Box with `states`,
+ * the Text itself included.
+ */
+export type TextStates = { [S in keyof BoxStates]?: TextStateStyle };
 
 const SPACE: Record<string, (keyof CSSProperties)[]> = {
   padding: ["padding"],
@@ -100,8 +115,8 @@ const OTHER: Record<string, [TokenGroup, keyof CSSProperties]> = {
   elevation: ["elevation", "boxShadow"],
 };
 
-// State name -> its name in the attributes and variables states.css reads.
-const STATES: Record<keyof BoxStates, string> = { hover: "hover", open: "open", focusVisible: "focus-visible", pressed: "pressed", disabled: "disabled" };
+// State name -> its name in the attributes and variables states.css uses, weakest first.
+const STATES: Record<keyof BoxStates, string> = { hover: "hover", open: "open", selected: "selected", focusVisible: "focus-visible", pressed: "pressed", disabled: "disabled" };
 
 const STATE_PROPS: Record<keyof StateStyle, [TokenGroup, string]> = {
   bg: ["bg", "bg"],
@@ -187,10 +202,40 @@ export function stateStyle(states: BoxStates | undefined): [CSSProperties, Recor
   return [style as CSSProperties, attributes];
 }
 
+/**
+ * Text's colour and underline, at rest and per state. states.css switches the
+ * inherited --ds-on-<state> between empty (on) and invalid (off). A value that
+ * reads an invalid one is invalid too, so var() falls through to the next
+ * state, and last to the resting value.
+ */
+export function textStateStyle(color: string | undefined, underline: boolean | undefined, states: TextStates | undefined): CSSProperties {
+  const line = (on: boolean) => (on ? "underline" : "none");
+  const style: Record<string, string> = {};
+  // With no resting value, revert-layer leaves the app's own CSS in charge.
+  let currentColor = color ?? "revert-layer";
+  let currentLine = underline === undefined ? "revert-layer" : line(underline);
+  for (const [state, name] of Object.entries(STATES)) {
+    const values: TextStateStyle = states?.[state as keyof BoxStates] ?? {};
+    const variable = tokenVar("textColor", values.color);
+    if (variable) {
+      style[`--ds-text-${name}-color`] = `var(--ds-on-${name}) ${variable}`;
+      currentColor = `var(--ds-text-${name}-color, ${currentColor})`;
+    }
+    if (typeof values.underline === "boolean") {
+      style[`--ds-text-${name}-underline`] = `var(--ds-on-${name}) ${line(values.underline)}`;
+      currentLine = `var(--ds-text-${name}-underline, ${currentLine})`;
+    }
+  }
+  if (currentColor !== "revert-layer") style.color = currentColor;
+  if (currentLine !== "revert-layer") style.textDecorationLine = currentLine;
+  return style as CSSProperties;
+}
+
 /** The element props a Box renders with. `layout` is how Flex adds its flexbox styles. */
 export function boxProps(props: BoxStyleProps & { states?: BoxStates }, layout?: CSSProperties): Record<string, unknown> {
   const { states, ...others } = props;
   const [tokenStyle, rest] = boxStyle(others);
   const [stateVars, stateAttributes] = stateStyle(states);
-  return { ...rest, ...stateAttributes, style: { ...tokenStyle, ...stateVars, ...layout } };
+  // data-ds-states marks a State Scope: Text inside follows this element's state.
+  return { ...rest, ...(states && { "data-ds-states": "" }), ...stateAttributes, style: { ...tokenStyle, ...stateVars, ...layout } };
 }

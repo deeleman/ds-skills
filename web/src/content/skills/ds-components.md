@@ -16,7 +16,7 @@ examples:
 can:
   - Type every prop to your tokens, so a misspelt or retired token is a compile-time error.
   - Give one API on two platforms. DOM elements reading CSS variables on the web, `View` and `Text` with `useTheme()` on React Native.
-  - Style hover, open, focus, pressed and disabled states with tokens on the web, through the `states` prop.
+  - Style hover, open, selected, focus, pressed and disabled states with tokens on the web, text colour and underline included, through the `states` prop.
   - Ship `.js` and `.jsx` with `.d.ts` types for JavaScript projects, so your editor still catches mistakes.
   - Accept a group's name for its default token, so `bg="raised"` works as well as `bg="raisedDefault"`.
 cannot:
@@ -32,7 +32,7 @@ faq:
   - q: Does switching to dark mode re-render everything?
     a: Not on the web. The components read CSS variables, so the switch is pure CSS.
   - q: How do I style hover and focus?
-    a: "On the web, with the `states` prop on `Box`, `Flex`, `Row` and `Column`, after importing `components/states.css` once. On React Native, use `Pressable` with `useTheme()`."
+    a: "On the web, with the `states` prop, after importing `components/states.css` once. On `Box`, `Flex`, `Row` and `Column` it changes the background, border and shadow. On `Text` it changes the colour and underline, following the button or link the text sits in. On React Native, use `Pressable` with `useTheme()`."
   - q: What does using them look like?
     a: "Like `<Column padding=\"lg\" gap=\"md\">`. Every value is one of your token names in camelCase. The [component guides](/components/) have examples for each one."
 next:
@@ -56,7 +56,7 @@ next:
 - **Props take design tokens only:** spacing, sizes, `bg`, borders, `radius`, `elevation`, plus `variant` and `color` on `Text`.
 - **No free-form styles:** there is no `style` or `className`, so components can't drift from your tokens.
 - **Typos are caught at compile time,** because the prop types come from your token files.
-- **One API, two platforms:** React DOM and React Native share the same token props. The web adds `states` for hover, open, focus, pressed and disabled styles.
+- **One API, two platforms:** React DOM and React Native share the same token props. The web adds `states` for hover, open, selected, focus, pressed and disabled styles.
 - **`Flex` covers layout,** and `Row` and `Column` fix the direction.
 
 The [component guides](/components/) cover every prop, with examples.

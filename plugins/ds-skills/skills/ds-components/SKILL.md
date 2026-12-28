@@ -15,7 +15,7 @@ There is one set per Target Platform, with the same API: **web** renders DOM ele
 2. Find the tokens (`TOKENS_PATH`, else `<DESIGN_SYSTEM_FOLDER>/src/tokens`) and the theme runtime (`<DESIGN_SYSTEM_FOLDER>/src/theme/`). When a key is not set or nothing is there, ask the user for the path, offering the default.
 3. When there are no token files or no theme runtime, say so and offer to run `/ds-generate` first.
 4. Settle the **Code Language** from `CODE_LANGUAGE`. When it is not set, infer it from the token entry (`index.ts` means TypeScript, `index.js` JavaScript), ask only when both exist, and write it to the context block. Below, `<ext>` is `ts` or `js` to match.
-5. Open the tokens `index.<ext>` and check the token set has every group the components read: `primitive.space`, `size`, `radius` and `borderWidth`, and `semantic.bg`, `border`, `text`, `elevation` and `textVariant` with a `body.md` variant (validation does not check for these). Then run `node <this skill>/scripts/validate.mjs <tokens entry> --brand <brand entry>`. When a group is missing or validation fails, tell the user and offer `/ds-generate` to complete the set; the components do not compile without it.
+5. Open the tokens `index.<ext>` and check the token set has every group the components read: `primitive.space`, `size`, `radius` and `borderWidth`, and `semantic.bg`, `border`, `text`, `interaction.link`, `elevation` and `textVariant` with a `body.md` variant (validation does not check for these). Then run `node <this skill>/scripts/validate.mjs <tokens entry> --brand <brand entry>`. When a group is missing or validation fails, tell the user and offer `/ds-generate` to complete the set; the components do not compile without it.
 
 Done when the tokens and theme runtime exist, the Code Language is settled, every group is present and validation passes.
 
@@ -68,15 +68,18 @@ import { Box, Column, Row, Text } from "<package>/components";
 Explain:
 
 - **Web:** `tokens.css` must be loaded once; the components switch with the Theme Mode without re-rendering. Load `<package>/components/states.css` once too, or the `states` prop does nothing.
-- **States (web only):** `Box`, `Flex`, `Row` and `Column` take `states`, with token styles for `hover`, `open` (`data-state="open"` or `aria-expanded="true"`), `focusVisible`, `pressed` and `disabled`:
+- **States (web only):** `Box`, `Flex`, `Row` and `Column` take `states`, with token styles for `hover`, `open` (`data-state="open"` or `aria-expanded="true"`), `selected` (`aria-selected`, `aria-checked`, `aria-pressed` or `aria-current`, or `data-state` of `active`, `checked` or `on`), `focusVisible`, `pressed` and `disabled`:
 
   ```tsx
-  <Box as="button" bg="brandStrong" states={{ hover: { bg: "brandPressed" }, focusVisible: { ring: true } }}>…</Box>
+  <Box as="button" bg="brandStrong" states={{ hover: { bg: "brandPressed" }, focusVisible: { ring: true } }}>
+    <Text color="onBrand" states={{ hover: { underline: true } }}>Add to basket</Text>
+  </Box>
   ```
 
-  - Each state takes `bg`, `borderColor` and `elevation`; `focusVisible` also takes `ring`, the `interaction.focusRing` outline. `borderColor` recolours a border the element already has.
-  - A property outside those three that changes by state needs the component to render its own element (see **No free-form styles**).
-  - `Text` has no `states`, because a label usually follows its parent's state, not its own.
+  - On these four, each state takes `bg`, `borderColor` and `elevation`; `focusVisible` also takes `ring`, the `interaction.focusRing` outline. `borderColor` recolours a border the element already has.
+  - `Text` takes `states` too, with `color` and `underline` per state. It follows the nearest `a`, `button`, `summary` or `Box` with `states`, or itself when it is a link; outside all of them it never changes. `states={{}}` makes any `Box` count.
+  - The token pairs do not cover every text and background a state can combine, so check the contrast of each.
+  - Any other property that changes by state needs the component to render its own element (see **No free-form styles**).
 - **React Native:** render inside `<ThemeProvider>`. There is no `states` prop: use `Pressable` with values from `useTheme()`.
 - **Props:**
   - Token props take token keys only, camelCased from the token paths; a group's `default` token also answers to the group's name (`bg="raised"`).
@@ -86,6 +89,7 @@ Explain:
   - `as` takes an element, or a component that accepts `style`, which is how the token styles reach it. Another primitive (`as={Text}`) drops them.
   - Layout: `width`, `height` and their `min`/`max` forms take size tokens or `"full"`; `grow` and `shrink={false}` control a child in a `Flex`; `borderSide` limits borders to some sides (a divider is `<Box borderSide="bottom" borderWidth="hairline" />`).
   - `Flex` defaults to a row on both platforms; `Text` has no default margins.
+  - `Text` also takes `underline`, and the link colours `link` and `linkPressed`.
   - `tokenKeys(group)` from `components/shared/keys.<ext>` lists the keys a prop accepts, for tools such as Storybook controls.
   - After tokens change, the prop types follow automatically, and type errors point at code still using a retired token.
   - **JavaScript:** the `.d.ts` files carry the same prop types. Editors show them, and the type check (`checkJs`, on in the scaffolded `jsconfig.json`) reports misspelt tokens. The generated `.js` files start with `// @ts-nocheck`, because their `.d.ts` holds their types.

@@ -25,7 +25,8 @@ export type RadiusKey = TokenKey<typeof tokens.primitive.radius>;
 export type BorderWidthKey = TokenKey<typeof tokens.primitive.borderWidth>;
 export type BgKey = TokenKey<typeof tokens.semantic.bg>;
 export type BorderColorKey = TokenKey<typeof tokens.semantic.border>;
-export type TextColorKey = TokenKey<typeof tokens.semantic.text>;
+/** The text colours, and the link colours as "link" and "linkPressed". */
+export type TextColorKey = TokenKey<typeof tokens.semantic.text> | TokenKey<{ link: typeof tokens.semantic.interaction.link }>;
 export type ElevationKey = TokenKey<typeof tokens.semantic.elevation>;
 export type TextVariantKey = VariantKey<typeof tokens.semantic.textVariant>;
 
@@ -58,7 +59,8 @@ const groups = {
   borderWidth: pathsOf(tokens.primitive.borderWidth, "borderWidth"),
   bg: pathsOf(tokens.semantic.bg, "bg"),
   borderColor: pathsOf(tokens.semantic.border, "border"),
-  textColor: pathsOf(tokens.semantic.text, "text"),
+  // Text tokens last, so a project's own text.link wins over interaction.link.
+  textColor: { ...pathsOf({ link: tokens.semantic.interaction.link }, "interaction"), ...pathsOf(tokens.semantic.text, "text") },
   elevation: pathsOf(tokens.semantic.elevation, "elevation"),
   textVariant: pathsOf(tokens.semantic.textVariant, "textVariant", 2),
 };

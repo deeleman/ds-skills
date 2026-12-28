@@ -102,6 +102,10 @@ _Avoid_: Token editor, admin mode, live mode
 One of the five token-driven components `/ds-components` installs: `Box` and `Text` in the `foundations/` folder, and `Flex`, `Row` and `Column` in the `layout/` folder, under each Target Platform. The `foundations/` folder holds only these two base primitives, not the whole of the Foundations. Primitive Components have no Component Spec.
 _Avoid_: Base component, atom
 
+**State Scope**:
+The element whose hover, open, selected, focus, pressed or disabled state a web `Text` follows: the nearest `a`, `button`, `summary` or `Box` with `states`, the `Text` itself included.
+_Avoid_: Group, hover parent
+
 **Component Spec**:
 A Markdown contract for one component (its purpose, anatomy, API, accessibility, design tokens and changelog), written by `/ds-component-spec` for an agent to build from and a person to review. It holds no implementation.
 _Avoid_: Component doc, RFC, design doc

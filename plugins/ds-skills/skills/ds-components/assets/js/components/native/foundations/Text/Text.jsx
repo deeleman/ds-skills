@@ -22,13 +22,14 @@ function variantStyle(values) {
     };
 }
 const ALIGN = { start: "left", center: "center", end: "right" };
-export function Text({ variant = "bodyMd", color = "primary", align, truncate, ...props }) {
+export function Text({ variant = "bodyMd", color = "primary", align, truncate, underline, ...props }) {
     const theme = useTheme();
     const [spacing, rest] = boxStyle(theme, props);
     const textStyle = {
         ...variantStyle(tokenValue(theme, "textVariant", variant)),
         color: tokenValue(theme, "textColor", color),
         ...(align && { textAlign: ALIGN[align] }),
+        ...(underline !== undefined && { textDecorationLine: underline ? "underline" : "none" }),
     };
     return <NativeText {...rest} {...(truncate && { numberOfLines: 1, ellipsizeMode: "tail" })} style={[spacing, textStyle]}/>;
 }

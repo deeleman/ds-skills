@@ -12,6 +12,7 @@ export type TextProps = SpacingProps & NoFreeFormStyle & {
   align?: "start" | "center" | "end";
   /** Cut to one line with an ellipsis. */
   truncate?: boolean;
+  underline?: boolean;
 } & Omit<NativeTextProps, keyof NoFreeFormStyle>;
 
 interface VariantValues {
@@ -41,13 +42,14 @@ function variantStyle(values: VariantValues | undefined): TextStyle {
 
 const ALIGN = { start: "left", center: "center", end: "right" } as const;
 
-export function Text({ variant = "bodyMd" as TextVariantKey, color = "primary" as TextColorKey, align, truncate, ...props }: TextProps) {
+export function Text({ variant = "bodyMd" as TextVariantKey, color = "primary" as TextColorKey, align, truncate, underline, ...props }: TextProps) {
   const theme = useTheme();
   const [spacing, rest] = boxStyle(theme, props);
   const textStyle: TextStyle = {
     ...variantStyle(tokenValue(theme, "textVariant", variant) as VariantValues | undefined),
     color: tokenValue(theme, "textColor", color) as string | undefined,
     ...(align && { textAlign: ALIGN[align] }),
+    ...(underline !== undefined && { textDecorationLine: underline ? "underline" as const : "none" as const }),
   };
   return <NativeText {...rest} {...(truncate && { numberOfLines: 1, ellipsizeMode: "tail" as const })} style={[spacing, textStyle]} />;
 }

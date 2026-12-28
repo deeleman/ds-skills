@@ -27,8 +27,8 @@ const OTHER = {
     radius: ["radius", "borderRadius"],
     elevation: ["elevation", "boxShadow"],
 };
-// State name -> its name in the attributes and variables states.css reads.
-const STATES = { hover: "hover", open: "open", focusVisible: "focus-visible", pressed: "pressed", disabled: "disabled" };
+// State name -> its name in the attributes and variables states.css uses, weakest first.
+const STATES = { hover: "hover", open: "open", selected: "selected", focusVisible: "focus-visible", pressed: "pressed", disabled: "disabled" };
 const STATE_PROPS = {
     bg: ["bg", "bg"],
     borderColor: ["borderColor", "border-color"],
@@ -120,10 +120,41 @@ export function stateStyle(states) {
     }
     return [style, attributes];
 }
+/**
+ * Text's colour and underline, at rest and per state. states.css switches the
+ * inherited --ds-on-<state> between empty (on) and invalid (off). A value that
+ * reads an invalid one is invalid too, so var() falls through to the next
+ * state, and last to the resting value.
+ */
+export function textStateStyle(color, underline, states) {
+    const line = (on) => (on ? "underline" : "none");
+    const style = {};
+    // With no resting value, revert-layer leaves the app's own CSS in charge.
+    let currentColor = color ?? "revert-layer";
+    let currentLine = underline === undefined ? "revert-layer" : line(underline);
+    for (const [state, name] of Object.entries(STATES)) {
+        const values = states?.[state] ?? {};
+        const variable = tokenVar("textColor", values.color);
+        if (variable) {
+            style[`--ds-text-${name}-color`] = `var(--ds-on-${name}) ${variable}`;
+            currentColor = `var(--ds-text-${name}-color, ${currentColor})`;
+        }
+        if (typeof values.underline === "boolean") {
+            style[`--ds-text-${name}-underline`] = `var(--ds-on-${name}) ${line(values.underline)}`;
+            currentLine = `var(--ds-text-${name}-underline, ${currentLine})`;
+        }
+    }
+    if (currentColor !== "revert-layer")
+        style.color = currentColor;
+    if (currentLine !== "revert-layer")
+        style.textDecorationLine = currentLine;
+    return style;
+}
 /** The element props a Box renders with. `layout` is how Flex adds its flexbox styles. */
 export function boxProps(props, layout) {
     const { states, ...others } = props;
     const [tokenStyle, rest] = boxStyle(others);
     const [stateVars, stateAttributes] = stateStyle(states);
-    return { ...rest, ...stateAttributes, style: { ...tokenStyle, ...stateVars, ...layout } };
+    // data-ds-states marks a State Scope: Text inside follows this element's state.
+    return { ...rest, ...(states && { "data-ds-states": "" }), ...stateAttributes, style: { ...tokenStyle, ...stateVars, ...layout } };
 }
