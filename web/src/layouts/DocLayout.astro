@@ -1,0 +1,122 @@
+---
+import Base from './Base.astro';
+import Icon from '../components/Icon.astro';
+import type { StageId } from '../data/stages';
+import { inline } from '../lib/skills';
+
+interface PagerLink {
+  href: string;
+  kicker: string;
+  label: string;
+}
+
+/** A documentation page: hero, article, table of contents and previous/next links. */
+interface Props {
+  title: string;
+  description: string;
+  /** Passed to the sidebar. */
+  current: string;
+  /** Sets the page's colour. */
+  stage: StageId;
+  tagline: string;
+  toc: { slug: string; text: string }[];
+  prev: PagerLink;
+  next: PagerLink;
+}
+
+const { title, description, current, stage, tagline, toc, prev, next } = Astro.props;
+---
+
+<Base title={title} description={description} current={current}>
+  <div class="page" data-stage={stage}>
+    <article class="article">
+      <header class="skill-hero">
+        <div class="hero-glow" aria-hidden="true"></div>
+        <nav class="crumbs" aria-label="Breadcrumb"><slot name="crumbs" /></nav>
+        <h1 class="skill-title">{title}</h1>
+        <p class="skill-tagline" set:html={inline(tagline)} />
+        <p class="skill-desc">{description}</p>
+      </header>
+
+      <slot />
+
+      <nav class="pager" aria-label="Pages">
+        <a href={prev.href} class="pager-link">
+          <small><Icon name="arrowLeft" /> {prev.kicker}</small>
+          <span>{prev.label}</span>
+        </a>
+        <a href={next.href} class="pager-link pager-next">
+          <small>{next.kicker} <Icon name="arrow" /></small>
+          <span>{next.label}</span>
+        </a>
+      </nav>
+    </article>
+
+    <aside class="toc" aria-label="On this page">
+      <p class="toc-title">On this page</p>
+      <ul>
+        {
+          toc.map((item) => (
+            <li>
+              <a href={`#${item.slug}`} data-spy={item.slug}>
+                {item.text}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </aside>
+  </div>
+</Base>
+
+<style>
+  .page {
+    display: grid; grid-template-columns: minmax(0, 760px) 200px; gap: 64px; justify-content: center;
+    padding: 0 40px;
+  }
+  .article { min-width: 0; padding: 56px 0 72px; }
+  @media (max-width: 1240px) { .page { grid-template-columns: minmax(0, 760px); } .toc { display: none; } }
+  @media (max-width: 640px) { .page { padding: 0 16px; } .article { padding-top: 32px; } }
+
+  /* Hero */
+  .skill-hero { position: relative; padding-bottom: 36px; margin-bottom: 40px; border-bottom: 1px solid var(--border); }
+  .hero-glow {
+    position: absolute; inset: -120px -200px auto auto; width: 520px; height: 360px; pointer-events: none; z-index: -1;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--tone-line) 28%, transparent), transparent);
+  }
+  .crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 22px; font-size: 14px; color: var(--text-3); }
+  .crumbs > :global(a) { color: var(--text-2); }
+  .crumbs > :global(a):hover { color: var(--text); }
+  .skill-title {
+    font-family: var(--font-mono); font-size: clamp(2.2rem, 6vw, 3.4rem); letter-spacing: -0.045em;
+    color: var(--tone); margin-bottom: 14px; overflow-wrap: anywhere;
+  }
+  .skill-tagline { font-size: clamp(1.2rem, 2.4vw, 1.45rem); font-weight: 650; letter-spacing: -0.015em; line-height: 1.35; margin-bottom: 12px; }
+  .skill-desc { color: var(--text-2); font-size: 1.0625rem; margin: 0; }
+
+  /* Blocks */
+  .article :global(.block) { margin-top: 56px; scroll-margin-top: 24px; }
+  .article :global(.block-title) { font-size: 1.6rem; margin-bottom: 18px; }
+
+  .pager { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 72px; padding-top: 32px; border-top: 1px solid var(--border); }
+  .pager-link {
+    display: flex; flex-direction: column; gap: 2px; padding: 16px 18px; border-radius: var(--radius);
+    border: 1px solid var(--border); color: var(--text); transition: border-color 0.15s, background 0.15s;
+  }
+  .pager-link:hover { color: var(--text); border-color: var(--border-strong); background: var(--surface); }
+  .pager-link small { display: inline-flex; align-items: center; gap: 6px; color: var(--text-3); font-size: 13px; }
+  .pager-link small :global(svg) { width: 14px; height: 14px; }
+  .pager-link span { font-family: var(--font-mono); font-weight: 700; }
+  .pager-next { text-align: right; align-items: flex-end; }
+
+  /* Table of contents */
+  .toc { position: sticky; top: 0; align-self: start; padding: 64px 0 32px; }
+  .toc-title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-3); margin-bottom: 12px; }
+  .toc ul { list-style: none; margin: 0; padding: 0; border-left: 1px solid var(--border); }
+  .toc a {
+    display: block; padding: 5px 0 5px 14px; margin-left: -1px; border-left: 2px solid transparent;
+    color: var(--text-3); font-size: 14px; transition: color 0.15s, border-color 0.15s;
+  }
+  .toc a:hover { color: var(--text); }
+  .toc a[aria-current] { color: var(--tone); border-left-color: var(--tone); font-weight: 600; }
+</style>

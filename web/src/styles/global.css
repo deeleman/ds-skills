@@ -347,6 +347,10 @@ a > code { color: inherit; }
   padding: 18px 20px; overflow-x: auto; font-size: 13.5px; line-height: 1.7; margin: 0 0 1.4em;
 }
 .prose pre code { font-size: inherit; }
+.prose table { display: block; overflow-x: auto; border-collapse: collapse; margin: 0 0 1.4em; font-size: 15px; line-height: 1.55; }
+.prose th, .prose td { text-align: left; vertical-align: top; padding: 9px 16px 9px 0; border-bottom: 1px solid var(--border); }
+.prose th { color: var(--text); font-weight: 650; white-space: nowrap; }
+.prose td { min-width: 110px; }
 .skill-ref code { transition: border-color 0.15s, background 0.15s; }
 .skill-ref:hover code { border-color: var(--accent); background: var(--accent-soft); }
 

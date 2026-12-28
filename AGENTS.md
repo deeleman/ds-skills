@@ -12,7 +12,7 @@ This repo ships one plugin, `ds-skills`, made of agent skills for generating des
 - `shared/scripts/` holds the dependency-free scripts skills run (colour maths, palette, contrast, extraction, validation, DTCG emission, the reference graph, token source edits, the Edit Mode server, token diffs and token listing), with tests in `shared/test/`. `shared/references/` holds reference docs several skills read, such as the project context format. `shared/skills.json` lists which shared files each skill ships.
 - `evals/` holds the eval suite (`claude plugin eval`) for the skills: cases in `evals/cases/<skill>/<id>/`, golden audits in `evals/fixtures/`. It sits outside the plugin so it never ships (ADR 0005). See `evals/README.md`.
 - `scripts/` holds repo tooling. It is never shipped.
-- `web/` is the marketing and docs site (Astro, its own `package.json`), deployed to GitHub Pages by the Web workflow. Each skill has a page in `web/src/content/skills/<name>.md`; the build fails when those pages and `plugin.json` disagree. Site changes need no changeset.
+- `web/` is the marketing and docs site (Astro, its own `package.json`), deployed to GitHub Pages by the Web workflow. Each skill has a page in `web/src/content/skills/<name>.md`; the build fails when those pages and `plugin.json` disagree. Site changes need no changeset. The Primitive Components are documented in `web/src/content/components/`, with their prop tables in `web/src/data/component-props.ts`: a change to their props updates both. `npm run typecheck` compiles the examples and `npm test` checks the prop names.
 
 ## Rules
 
