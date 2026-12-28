@@ -1,5 +1,16 @@
 # ds-skills
 
+## 1.3.0
+
+### Minor Changes
+
+- [#63](https://github.com/deeleman/ds-skills/pull/63) [`eb3516a`](https://github.com/deeleman/ds-skills/commit/eb3516af1dabf665ca87f48eb7ccd2d33527ec3b) Thanks [@deeleman](https://github.com/deeleman)! - feat: no CSS to write, a TextInput primitive, and refs on React 18
+  
+  - `/ds-components` installs a sixth component, `TextInput`, for web and React Native: a text field with a Text Variant, a text colour and a `placeholderColor`.
+  - The components take `position`, `inset`, `top`, `right`, `bottom`, `left`, `zIndex` and `overflow`. On the web they also take `transition` and `hide`, and a value per breakpoint: `padding={{ base: "md", desktop: "xl" }}`.
+  - `ref` reaches the element on every component. On React 18 it was dropped, and on React Native the types rejected it.
+  - `tokens.css` gains a pair of switches per breakpoint. Run `/ds-components` again to get all of this: it offers to update the script that writes them.
+
 ## 1.2.0
 
 ### Minor Changes
