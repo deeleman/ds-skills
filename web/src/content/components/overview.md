@@ -40,8 +40,8 @@ import "@acme/design-system/theme/tokens.css";
 import "@acme/design-system/components/states.css";
 ```
 
-- `tokens.css` holds the token values, for light and dark. Without it, no token styles show.
-- `states.css` makes the `states` prop and `placeholderColor` work. Without it, hover, focus and the other states change nothing, and you get no error.
+- `tokens.css` holds the token values, for light and dark, and what makes values per breakpoint and container width work. Without it, no token styles show.
+- `states.css` makes `states`, `animation`, `backdrop` and `placeholderColor` work. Without it, they do nothing, and you get no error.
 
 **On React Native,** wrap your app in the `ThemeProvider`:
 
@@ -87,8 +87,12 @@ When a name ends in `default`, you can leave that part out.
 | `top`, `right`, `bottom`, `left`, `inset` | `space` | `none`, `-xs`, or `full` |
 | `zIndex` | `zIndex` | `sticky`, `overlay`, `modal` |
 | `transition` | `duration` and `easing` | `fast`, `slow` |
+| `animation` | `duration` and `easing`, for entrances | `fadeIn`, `slideUp`, `spin` |
+| `backdrop` | `overlay` | `scrim` |
 | `variant` on `Text` and `TextInput` | `textVariant` | `displayLg`, `titleMd`, `labelSm` |
 | `color` on `Text` and `TextInput` | `text`, and `interaction.link` | `primary`, `secondary`, `onBrand`, `link` |
+
+On the web, spacing, sizes, position and layout props also take [one value per breakpoint](/components/flex/#change-with-the-screen) or [per container width](/components/flex/#change-with-the-container), named after your `breakpoint` and `container` tokens.
 
 These names come from a sample token set. Yours may have more, fewer or different ones.
 

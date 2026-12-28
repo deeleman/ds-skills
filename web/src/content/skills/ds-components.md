@@ -36,6 +36,10 @@ faq:
     a: Not on the web. The components read CSS variables, so the switch is pure CSS.
   - q: How do I style hover and focus?
     a: "On the web, with the `states` prop, after importing `components/states.css` once. On `Box`, `Flex`, `Row` and `Column` it changes the background, border and shadow. On `Text` it changes the colour and underline, following the button or link the text sits in. On React Native, use `Pressable` with `useTheme()`."
+  - q: How do I make a layout responsive?
+    a: "On the web, give a prop one value per breakpoint, `gap={{ base: \"sm\", desktop: \"xl\" }}`, or per container width, `gap={{ base: \"sm\", containerMd: \"xl\" }}`. The names are your own tokens. If you have no container widths yet, run `/ds-generate` again to add them. See [the guide](/components/flex/#change-with-the-container)."
+  - q: Can I animate things?
+    a: "On the web, yes. `animation` plays an entrance such as `fadeIn`, timed by your tokens, or a loop such as `spin`, and respects reduced motion. For exits, springs and gestures, use an animation library on your own element."
   - q: What does using them look like?
     a: "Like `<Column padding=\"lg\" gap=\"md\">`. Every value is one of your token names in camelCase. The [component guides](/components/) have examples for each one."
 next:

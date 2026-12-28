@@ -17,6 +17,7 @@ const skills = await getSkills();
 const componentPages = await getComponentPages();
 const home = url();
 const onHome = current === 'home';
+const inComponents = current.startsWith('components/');
 // On the home page these are in-page anchors, which the scroll spy marks as current.
 const guide = [
   { id: 'intro', label: 'Introduction', icon: 'sparkle' },
@@ -59,34 +60,40 @@ const guide = [
         {skills
           .filter((s) => s.data.stage === stage.id)
           .map((s) => (
-            <a
-              class="nav-link mono"
-              href={skillUrl(s.id)}
-              aria-current={current === s.id ? 'page' : undefined}
-              data-stage={s.data.badge === 'optional' ? 'optional' : undefined}
-            >
-              <span class="nav-dot" />/{s.id}
-            </a>
+            <>
+              <a
+                class="nav-link mono"
+                href={skillUrl(s.id)}
+                aria-current={current === s.id ? 'page' : undefined}
+                data-stage={s.data.badge === 'optional' ? 'optional' : undefined}
+              >
+                <span class="nav-dot" />/{s.id}
+              </a>
+              {s.id === 'ds-components' && (
+                <details class="nav-sub" open={inComponents}>
+                  <summary class="nav-link" data-current={inComponents ? '' : undefined}>
+                    <span class="nav-dot" />
+                    Components SDK
+                    <Icon name="caret" class="nav-caret" />
+                  </summary>
+                  <div class="nav-sub-links">
+                    {componentPages.map((page) => (
+                      <a
+                        class="nav-link"
+                        href={componentUrl(page.id)}
+                        aria-current={current === `components/${page.id}` ? 'page' : undefined}
+                      >
+                        {page.data.title}
+                      </a>
+                    ))}
+                  </div>
+                </details>
+              )}
+            </>
           ))}
       </nav>
     ))
   }
-
-  <nav class="nav-group" data-stage="build" aria-label="Components SDK">
-    <span class="nav-label">Components SDK</span>
-    {
-      componentPages.map((page) => (
-        <a
-          class="nav-link"
-          href={componentUrl(page.id)}
-          aria-current={current === `components/${page.id}` ? 'page' : undefined}
-        >
-          <span class="nav-dot" />
-          {page.data.title}
-        </a>
-      ))
-    }
-  </nav>
 
   <nav class="nav-group" aria-label="About">
     <span class="nav-label">About</span>

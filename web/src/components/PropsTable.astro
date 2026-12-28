@@ -22,7 +22,7 @@ const { title, props } = propTables[Astro.props.id];
             <th scope="row">
               <code>{prop.name}</code>
               {prop.webOnly && <span class="note">Web only</span>}
-              {prop.responsive && <span class="note">Per breakpoint</span>}
+              {prop.responsive && <span class="note">Responsive</span>}
             </th>
             <td set:html={inline(prop.accepts)} />
             <td set:html={prop.default ? inline(prop.default) : '–'} />

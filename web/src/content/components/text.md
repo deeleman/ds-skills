@@ -106,7 +106,8 @@ On the web, both need the text to be a block. Use `as="p"` or another block elem
 ## Good to know
 
 - **Margins start at zero.** Headings and paragraphs lose the browser's margins. Put them in a `Column` and use `gap`.
-- **`variant` and `align` can change with the screen,** on the web: `variant={{ base: "titleMd", desktop: "displaySm" }}`. See [Change with the screen](/components/flex/#change-with-the-screen).
+- **`variant` and `align` can change with the space they have,** on the web: with [the screen](/components/flex/#change-with-the-screen), as in `variant={{ base: "titleMd", desktop: "displaySm" }}`, or with [a container](/components/flex/#change-with-the-container), as in `variant={{ base: "titleSm", containerMd: "titleLg" }}`.
+- **It has no `animation`.** Put the `Text` in a `Box` and [animate that](/components/box/#animate).
 - **Spacing is the only box styling it takes.** For a background, border or size, put the `Text` in a `Box`.
 - **Truncating inside a nested `Column`:** in `Row` > `Column` > `Text`, the `Column` won't get narrower than the full text. Give it `minWidth` with your smallest size token to let it shrink.
 

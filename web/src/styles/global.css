@@ -243,6 +243,14 @@ a > code { color: inherit; }
 .nav-link.mono { font-family: var(--font-mono); font-size: 13.5px; }
 .nav-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--tone-line, var(--text-3)); flex: none; }
 .nav-link svg { width: 16px; height: 16px; flex: none; opacity: 0.8; }
+/* A submenu: a <details> whose summary looks like the links around it. */
+.nav-sub > summary { cursor: pointer; list-style: none; user-select: none; }
+.nav-sub > summary::-webkit-details-marker { display: none; }
+.nav-sub .nav-caret { margin-left: auto; transition: rotate 0.15s; }
+.nav-sub[open] .nav-caret { rotate: 180deg; }
+.nav-sub-links { display: flex; flex-direction: column; gap: 1px; margin: 2px 0 4px 13px; padding-left: 8px; border-left: 1px solid var(--border); }
+/* Closed on one of its own pages, the submenu stands in for the current link. */
+.nav-sub:not([open]) > summary[data-current] { background: var(--tone-bg); color: var(--tone); font-weight: 600; }
 .sidebar-foot {
   margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 8px;
   padding: 14px 8px 0; border-top: 1px solid var(--border);
