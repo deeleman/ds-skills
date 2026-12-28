@@ -9,7 +9,8 @@ import { boxProps, textStateStyle, tokenVar, variantStyle, type BoxStates, type 
 /** What Box's states change, and the text colour. */
 export type TextInputStates = { [S in keyof BoxStates]?: BoxStates[S] & { color?: TextColorKey } };
 
-interface TextInputOwnProps extends BoxStyleProps {
+// A field holds no children and has no backdrop.
+interface TextInputOwnProps extends Omit<BoxStyleProps, "container" | "backdrop"> {
   variant?: Responsive<TextVariantKey>;
   color?: TextColorKey;
   /** The placeholder's colour. Needs states.css. */

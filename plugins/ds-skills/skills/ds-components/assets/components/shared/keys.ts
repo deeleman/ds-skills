@@ -34,6 +34,10 @@ export type DurationKey = TokenKey<typeof tokens.primitive.duration>;
 export type EasingKey = TokenKey<typeof tokens.primitive.easing>;
 /** The project's breakpoints; none on a React Native-only product. */
 export type BreakpointKey = typeof tokens.primitive extends { readonly breakpoint: infer B } ? keyof B & string : never;
+/** The project's container widths, as "containerMd"; none without the optional primitive.container group. */
+export type ContainerKey = typeof tokens.primitive extends { readonly container: infer C } ? `container${Capitalize<keyof C & string>}` : never;
+/** The overlay colours, such as "scrim"; none when the project has no semantic.overlay group. */
+export type OverlayKey = typeof tokens.semantic extends { readonly overlay: infer O } ? TokenKey<O> : never;
 
 type Tree = { readonly [key: string]: unknown };
 const isLeaf = (value: unknown) =>
@@ -71,12 +75,16 @@ const groups = {
   zIndex: pathsOf(tokens.primitive.zIndex, "zIndex"),
   duration: pathsOf(tokens.primitive.duration, "duration"),
   easing: pathsOf(tokens.primitive.easing, "easing"),
+  overlay: pathsOf((tokens.semantic as { overlay?: Tree }).overlay ?? {}, "overlay"),
 };
 
+const widths = tokens.primitive as { breakpoint?: Record<string, number>; container?: Record<string, number> };
+const narrowestFirst = (group: Record<string, number> = {}) => Object.entries(group).sort(([, a], [, b]) => a - b).map(([name]) => name);
+
 /** The breakpoint names, narrowest first. */
-export const breakpoints: string[] = Object.entries((tokens.primitive as { breakpoint?: Record<string, number> }).breakpoint ?? {})
-  .sort(([, a], [, b]) => a - b)
-  .map(([name]) => name);
+export const breakpoints: string[] = narrowestFirst(widths.breakpoint);
+/** The container width names as props take them ("containerMd"), narrowest first. */
+export const containers: string[] = narrowestFirst(widths.container).map((name) => join("container", name));
 
 export type TokenGroup = keyof typeof groups;
 

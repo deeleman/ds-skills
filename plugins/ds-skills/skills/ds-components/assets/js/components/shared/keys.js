@@ -40,11 +40,14 @@ const groups = {
     zIndex: pathsOf(tokens.primitive.zIndex, "zIndex"),
     duration: pathsOf(tokens.primitive.duration, "duration"),
     easing: pathsOf(tokens.primitive.easing, "easing"),
+    overlay: pathsOf(tokens.semantic.overlay ?? {}, "overlay"),
 };
+const widths = tokens.primitive;
+const narrowestFirst = (group = {}) => Object.entries(group).sort(([, a], [, b]) => a - b).map(([name]) => name);
 /** The breakpoint names, narrowest first. */
-export const breakpoints = Object.entries(tokens.primitive.breakpoint ?? {})
-    .sort(([, a], [, b]) => a - b)
-    .map(([name]) => name);
+export const breakpoints = narrowestFirst(widths.breakpoint);
+/** The container width names as props take them ("containerMd"), narrowest first. */
+export const containers = narrowestFirst(widths.container).map((name) => join("container", name));
 /** Every key a group accepts, such as the options for a Storybook control. */
 export function tokenKeys(group) {
     return Object.keys(groups[group]);

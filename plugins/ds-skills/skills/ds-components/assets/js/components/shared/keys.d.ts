@@ -38,6 +38,14 @@ export type EasingKey = TokenKey<typeof tokens.primitive.easing>;
 export type BreakpointKey = typeof tokens.primitive extends {
     readonly breakpoint: infer B;
 } ? keyof B & string : never;
+/** The project's container widths, as "containerMd"; none without the optional primitive.container group. */
+export type ContainerKey = typeof tokens.primitive extends {
+    readonly container: infer C;
+} ? `container${Capitalize<keyof C & string>}` : never;
+/** The overlay colours, such as "scrim"; none when the project has no semantic.overlay group. */
+export type OverlayKey = typeof tokens.semantic extends {
+    readonly overlay: infer O;
+} ? TokenKey<O> : never;
 declare const groups: {
     space: Record<string, string>;
     size: Record<string, string>;
@@ -53,9 +61,12 @@ declare const groups: {
     zIndex: Record<string, string>;
     duration: Record<string, string>;
     easing: Record<string, string>;
+    overlay: Record<string, string>;
 };
 /** The breakpoint names, narrowest first. */
 export declare const breakpoints: string[];
+/** The container width names as props take them ("containerMd"), narrowest first. */
+export declare const containers: string[];
 export type TokenGroup = keyof typeof groups;
 /** Every key a group accepts, such as the options for a Storybook control. */
 export declare function tokenKeys(group: TokenGroup): string[];

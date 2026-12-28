@@ -10,7 +10,7 @@ export type TextInputStates = {
         color?: TextColorKey;
     };
 };
-interface TextInputOwnProps extends BoxStyleProps {
+interface TextInputOwnProps extends Omit<BoxStyleProps, "container" | "backdrop"> {
     variant?: Responsive<TextVariantKey>;
     color?: TextColorKey;
     /** The placeholder's colour. Needs states.css. */

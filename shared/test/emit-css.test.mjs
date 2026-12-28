@@ -47,6 +47,14 @@ describe("emitCss", () => {
     assert.doesNotMatch(emitCss({ ...set, primitive }), /--ds-from/);
   });
 
+  it("adds a switch per container width on a container's children, off everywhere else", () => {
+    const sheet = emitCss({ ...set, primitive: { ...set.primitive, container: { md: 480, sm: 320 } } });
+    assert.match(sheet, /:root, \[data-ds-container\] > \* \{\n {2}--ds-from-container-sm: initial;\n {2}--ds-below-container-sm: ;\n {2}--ds-from-container-md: initial;/);
+    assert.match(sheet, /@container \(min-width: 320px\) \{\n {2}\[data-ds-container\] > \* \{\n {4}--ds-from-container-sm: ;\n {4}--ds-below-container-sm: initial;\n {2}\}\n\}\n@container \(min-width: 480px\)/);
+    assert.match(sheet, /--container-sm: 320px;/);
+    assert.doesNotMatch(emitCss(set), /@container|data-ds-container/);
+  });
+
   it("writes a single :root for a single-mode product", () => {
     const darkOnly = emitCss(set, { modes: ["dark"] });
     assert.doesNotMatch(darkOnly, /data-theme/);

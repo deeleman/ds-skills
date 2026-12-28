@@ -170,7 +170,7 @@ export function CardGrid({ children }: { children: ReactNode }) {
 }
 ```
 
-`cssVar` takes the token's full path, such as `space.lg`, and doesn't check it. Don't reach for a stylesheet: states, transitions and breakpoints are props on the primitives, so put a primitive inside your element when you need one.
+`cssVar` takes the token's full path, such as `space.lg`, and doesn't check it. Don't reach for a stylesheet: states, transitions, animations, breakpoints and container widths are props on the primitives, so put a primitive inside your element when you need one.
 
 Libraries that place or animate an element, such as Floating UI, Framer Motion or Radix with `asChild`, often do it through `style` or `className`. The primitives drop both, so give the library its own element and put the primitives inside:
 
@@ -205,6 +205,6 @@ For sticky headers, charts, lists and React Native, see [Styling with tokens](/c
 | Pick the heading level with `as` and the look with `variant` | Choose `h3` because it's the right size |
 | Add a missing value as a token | Copy the value into a component |
 | Change a label's colour with `states` on the `Text` | Track hover in React state |
-| Give a prop a value per breakpoint | Write a media query |
+| Give a prop a value per breakpoint or container width | Write a media or container query |
 | Use props, or `cssVar` in an inline style | Add a stylesheet or a class name |
 | Wrap repeated combinations in a component | Repeat the same six props across screens |

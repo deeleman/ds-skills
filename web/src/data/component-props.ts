@@ -9,7 +9,7 @@ export interface PropDoc {
   description: string;
   /** Set when React Native has no such prop. */
   webOnly?: true;
-  /** Set when the web version also takes a value per breakpoint. */
+  /** Set when the web version also takes a value per breakpoint or container width. */
   responsive?: true;
 }
 
@@ -18,7 +18,7 @@ export interface PropTable {
   props: PropDoc[];
 }
 
-export const propTableIds = ['box', 'text', 'textInput', 'flex', 'rowColumn', 'surface', 'size', 'spacing', 'position'] as const;
+export const propTableIds = ['box', 'text', 'textInput', 'flex', 'rowColumn', 'surface', 'size', 'spacing', 'position', 'container'] as const;
 export type PropTableId = (typeof propTableIds)[number];
 
 const side = (name: string, where: string): PropDoc => ({ name, accepts: 'Space token', description: where, responsive: true });
@@ -80,6 +80,7 @@ export const propTables: Record<PropTableId, PropTable> = {
       { name: 'borderWidth', accepts: 'Border width token, such as `hairline`', default: '`thin`, once `borderColor` is set', description: 'Border width. Draws a border on its own.' },
       { name: 'borderSide', accepts: '`all`, `top`, `right`, `bottom`, `left`, `x`, `y`', default: '`all`', description: 'Which sides get the border.' },
       { name: 'transition', accepts: 'Duration token, such as `fast`, or `{ duration, easing }`', description: 'Fades background, border colour, shadow and text colour when they change. Eases with `standard` unless you pick another.', webOnly: true },
+      { name: 'animation', accepts: '`fadeIn`, `slideUp`, `slideDown`, `scaleIn`, `spin`, `pulse`, or `{ name, duration, easing }` for the first four', description: 'Plays an entrance when the element appears, or a loop. Needs `states.css`.', webOnly: true },
     ],
   },
   size: {
@@ -106,6 +107,13 @@ export const propTables: Record<PropTableId, PropTable> = {
       side('marginX', 'Outside, left and right.'),
       side('marginY', 'Outside, top and bottom.'),
       ...['Top', 'Right', 'Bottom', 'Left'].map((s) => side(`margin${s}`, `Outside, ${s.toLowerCase()} only.`)),
+    ],
+  },
+  container: {
+    title: 'Container and backdrop',
+    props: [
+      { name: 'container', accepts: 'Boolean', default: '`false`', description: 'Lets what is inside respond to this element\'s width, with values such as `containerMd`.', webOnly: true },
+      { name: 'backdrop', accepts: 'Overlay token, such as `scrim`', description: 'The colour behind a `dialog` or popover. Needs `states.css`.', webOnly: true },
     ],
   },
   position: {

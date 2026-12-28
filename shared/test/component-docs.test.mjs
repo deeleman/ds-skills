@@ -28,7 +28,7 @@ describe("documented props match the components", () => {
     it(`${platform}: spacing, surface and size`, () => {
       assert.deepEqual(documented("spacing"), propsIn(style, "export interface SpacingProps").sort());
       // `gap` is typed on every component, but documented where it works: on Flex, Row and Column.
-      assert.deepEqual([...documented("surface", "size", "position"), "gap"].sort(), propsIn(style, "export interface BoxStyleProps").sort());
+      assert.deepEqual([...documented("surface", "size", "position", "container"), "gap"].sort(), propsIn(style, "export interface BoxStyleProps").sort());
     });
     it(`${platform}: Box`, () => {
       const declared = platform === "web" ? propsIn("web/foundations/Box/Box.tsx", "export type BoxProps") : [];

@@ -27,6 +27,7 @@ const GROUP_TYPES = {
   space: "dimension",
   size: "dimension",
   breakpoint: "dimension",
+  container: "dimension",
   radius: "dimension",
   borderWidth: "dimension",
   fontSize: "dimension",

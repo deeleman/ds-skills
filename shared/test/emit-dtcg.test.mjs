@@ -25,6 +25,11 @@ describe("emitDtcg", () => {
     assert.equal(primitive.fontWeight.bold.$type, "fontWeight");
   });
 
+  it("types container widths as dimensions", () => {
+    const withContainers = emitDtcg({ ...set, primitive: { ...set.primitive, container: { sm: 320 } } });
+    assert.deepEqual(get(withContainers["primitive.tokens.json"], "container.sm.$value"), { value: 320, unit: "px" });
+  });
+
   it("keeps values DTCG cannot type, with a note", () => {
     const tight = files["primitive.tokens.json"].letterSpacing.tight;
     assert.equal(tight.$value, "-0.02em");

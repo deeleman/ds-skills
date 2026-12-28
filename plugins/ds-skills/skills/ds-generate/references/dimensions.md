@@ -79,6 +79,8 @@ Shadows from the audit (smallest to largest), each with web and native values: t
 
 z-index from the audit's layers mapped onto the contract's names; durations and easings from the audit's motion, else the Design Audit's motion choice. Without an exit easing in either, use `[0.4, 0, 1, 1]`. Note the reduced-motion rule in the decisions record.
 
+With web among the Target Platforms, write `container` too, whatever the Form Factors: the min-widths of the audit's container queries when it has any, else `{ sm: 320, md: 480, lg: 640 }`. It needs no question. A token set from before this group gains it on the next run.
+
 ## 11. Opacity
 
 Survey the use cases (disabled content, scrims, hover washes). Propose opacity tokens only for a use case that colour tokens do not already cover; "no opacity tokens" is a valid outcome and is recorded.
