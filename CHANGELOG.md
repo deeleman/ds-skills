@@ -1,5 +1,13 @@
 # ds-skills
 
+## 0.11.0
+
+### Minor Changes
+
+- [#46](https://github.com/deeleman/ds-skills/pull/46) [`fa62774`](https://github.com/deeleman/ds-skills/commit/fa62774c89d46382252fc6766deb583adb573f78) Thanks [@deeleman](https://github.com/deeleman)! - feat: `states` prop on the web `Box`
+  
+  The web `Box`, `Flex`, `Row` and `Column` that `/ds-components` installs now take a `states` prop: token styles for `hover`, `open`, `focusVisible`, `pressed` and `disabled`, with an opt-in token focus ring. Run `/ds-components` again to get it, and import `<package>/components/states.css` once in the app. React Native is unchanged.
+
 ## 0.10.0
 
 ### Minor Changes
